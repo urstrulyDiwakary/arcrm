@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CRM Reports - ARCRM</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: Arial, sans-serif;
+      }
+      body {
+        background-color: #f8f9fa;
+        padding: 20px;
+      }
+      .section {
+        margin-bottom: 30px;
+      }
+      .section-title {
+        color: #0ae12e;
+        font-size: 22px;
+        font-weight: bold;
+        margin-bottom: 15px;
+        border-bottom: 2px solid #000000;
+        padding-bottom: 5px;
+      }
+      .report-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        grid-gap: 15px;
+      }
+      .report-card {
+        background: white;
+        padding: 15px;
+        border-radius: 8px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        flex: 1 1 calc(33.333% - 15px);
+        min-width: 300px;
+        position: relative; /* Added to position the menu relative to the card */
+      }
+      .report-card:hover {
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+        cursor: pointer;
+      }
+      .report-card h3 {
+        font-size: 16px;
+        margin-bottom: 5px;
+      }
+      .report-card p {
+        font-size: 14px;
+        color: #666;
+      }
+      @media (max-width: 768px) {
+        .report-card {
+          flex: 1 1 calc(50% - 15px);
+        }
+      }
+      @media (max-width: 480px) {
+        .report-card {
+          flex: 1 1 100%;
+        }
+      }
+
+      .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .edit-button {
+        background-color: #007bff;
+        color: white;
+        border: none;
+        padding: 5px 10px;
+        border-radius: 4px;
+        cursor: pointer;
+      }
+
+      .edit-button:hover {
+        background-color: #0056b3;
+      }
+
+      .menu {
+        position: absolute;
+        top: 35px; /* Adjusted to align with the button */
+        right: 10px; /* Adjusted to align with the card */
+        background: #fff;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        display: none;
+        z-index: 10; /* Ensures the menu appears above other elements */
+        font-size: small;
+      }
+
+      .menu ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+      }
+
+      .menu ul li {
+        padding: 8px 12px;
+        border-bottom: 1px solid #ddd;
+      }
+
+      .menu ul li:last-child {
+        border-bottom: none;
+      }
+
+      .menu ul li a {
+        text-decoration: none;
+        color: #007bff;
+      }
+
+      .menu ul li a:hover {
+        text-decoration: underline;
+      }
+      .modal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 1000;
+      }
+      .modal-content {
+        background-color: #fff;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        width: 400px;
+        max-width: 90%;
+      }
+      .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+      }
+      .modal-header h2 {
+        margin: 0;
+      }
+      .close-button {
+        cursor: pointer;
+        font-size: 20px;
+        font-weight: bold;
+        border: none;
+        background: none;
+      }
+      .modal-body {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .modal-body label {
+        font-weight: bold;
+      }
+      .modal-body input,
+      .modal-body textarea,
+      .modal-body select {
+        width: 100%;
+        padding: 8px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+      }
+      .modal-footer {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 20px;
+      }
+      .modal-footer button {
+        padding: 8px 16px;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+      }
+      .modal-footer #save-button {
+        background-color: #4caf50;
+        color: white;
+      }
+      .modal-footer #close-button {
+        background-color: #f44336;
+        color: white;
+      }
+    </style>
+    <script src="/js/report.js"></script>
+  </head>
+  <body>
+    <div id="reports-container"></div>
+  </body>
+</html>

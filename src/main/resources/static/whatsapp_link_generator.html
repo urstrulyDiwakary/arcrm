@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generate WhatsApp Live Chat Link</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="js/tailwind.js"></script>
+    <!-- Inter Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons (for the send icon) -->
+    <script src="https://unpkg.com/@phosphor-icons/web@2.1.1/dist/phosphor.js"></script>
+
+    <style>
+        /* Custom CSS for whatsapp_link_generator.html */
+
+        /* Apply Inter font and basic styling to body */
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* Base styling for input fields and textareas */
+        .input-field {
+            @apply p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500;
+        }
+
+        /* Styling for the WhatsApp icon in the title (example) */
+        .whatsapp-icon-title {
+            background-color: #22c55e; /* Green 500 */
+            color: white;
+            border-radius: 9999px; /* Full rounded for circle */
+            padding: 4px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px;
+            height: 24px;
+            font-weight: bold;
+            font-size: 0.75rem; /* text-xs */
+            line-height: 1;
+        }
+
+        /* Custom styling for the chat preview's header */
+        .chat-header {
+            background-color: #075E54; /* Darker green for WhatsApp header */
+            color: white;
+        }
+
+        /* Custom styling for the message bubble */
+        .message-bubble {
+            background-color: #dcf8c6; /* Light green for outgoing messages */
+            border-radius: 0.5rem; /* rounded-lg */
+            padding: 0.5rem 0.75rem; /* p-2, px-3 */
+            max-width: 80%;
+            float: right; /* To simulate outgoing messages */
+            box-shadow: 0 1px 0.5px rgba(0, 0, 0, 0.13);
+        }
+
+        /* Clearfix for float layout */
+        .clearfix::after {
+            content: "";
+            clear: both;
+            display: table;
+        }
+
+        /* Custom background for the chat area (optional, using image from placehold.co) */
+        .chat-background {
+            background-image: url('https://placehold.co/400x300/e0e0e0/ffffff?text=Chat+Background');
+            background-size: cover;
+            background-position: center;
+        }
+
+        /* Styling for the chat input area */
+        .chat-input-area {
+            background-color: #f0f0f0; /* Light gray for chat input background */
+            padding: 0.75rem;
+        }
+
+        /* Send message button */
+        .send-message-btn {
+            background-color: #128C7E; /* WhatsApp dark green */
+            border-radius: 9999px; /* Full rounded */
+            padding: 0.75rem;
+            color: white;
+        }
+
+        /* Message box for alerts */
+        #messageBox {
+            /* Tailwind classes are already sufficient, but adding a specific style for clarity */
+            border: 1px solid rgba(66, 153, 225, 0.5); /* blue-500 with opacity */
+        }
+
+        /* Ensure placeholder images have appropriate dimensions if not specified by Tailwind */
+        img[alt="WhatsApp Icon"], img[alt="Profile Icon"] {
+            width: 24px; /* Default small icon size */
+            height: 24px;
+        }
+        img[alt="Profile Icon"] {
+            width: 32px; /* Slightly larger for profile */
+            height: 32px;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 font-inter min-h-screen flex items-center justify-center p-4">
+    <div class="bg-white rounded-lg shadow-xl flex flex-row lg:flex-row w-full max-w-4xl overflow-hidden">
+        <!-- Left Section: Link Generator -->
+        <div class="p-8 w-1/2">
+            <button class="flex items-center text-gray-600 hover:text-gray-800 mb-6" onclick="history.back()">
+                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                Go Back
+            </button>
+            <h1 class="text-xl font-semibold text-gray-800 mb-6 flex items-center">
+                <img src="https://placehold.co/24x24/22C55E/FFFFFF?text=WA" alt="WhatsApp Icon" class="mr-3 rounded-full">
+                Generate WhatsApp Live Chat Link
+            </h1>
+
+            <div class="mb-5">
+                <label for="whatsappNumber" class="block text-gray-700 text-sm font-medium mb-2">Enter your WhatsApp number<span class="text-red-500">*</span></label>
+                <input
+                    type="tel"
+                    id="whatsappNumber"
+                    class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 transition duration-200"
+                    placeholder="e.g., 919998887776"
+                    value="7659872496"
+                >
+                <p class="text-xs text-gray-500 mt-1">Example: 919998887776</p>
+            </div>
+
+            <div class="mb-6">
+                <label for="customMessage" class="block text-gray-700 text-sm font-medium mb-2">Add your custom message<span class="text-red-500">*</span></label>
+                <textarea
+                    id="customMessage"
+                    rows="4"
+                    class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 transition duration-200 resize-none"
+                    placeholder='e.g., "Hello, I am interested to know more about your business".'
+                >HI</textarea>
+                <p class="text-xs text-gray-500 mt-1">Example: "Hello, I am interested to know more about your business".</p>
+            </div>
+
+            <button
+                id="generateLinkBtn"
+                class="w-full bg-green-600 text-white py-3 px-4 rounded-md font-semibold hover:bg-green-700 transition duration-300 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-opacity-75"
+            >
+                Generate my link
+            </button>
+            
+            <div id="generatedLinkContainer" class="mt-6 p-4 bg-gray-50 border border-gray-200 rounded-md hidden">
+                <label for="generatedLink" class="block text-gray-700 text-sm font-medium mb-2">Your WhatsApp Link:</label>
+                <div class="flex items-center">
+                    <input type="text" id="generatedLink" class="flex-grow px-3 py-2 text-sm border border-gray-300 rounded-l-md bg-white-50" readonly>
+                    <button id="copyLinkBtn" class="bg-blue-500 text-white px-4 py-2 rounded-r-md hover:bg-blue-600 transition duration-200" title="Copy to clipboard">
+                        <i class="ph ph-copy text-lg"></i>
+                    </button>
+                </div>
+                <button id="openLinkBtn" class="mt-3 w-full bg-blue-600 text-white py-2 px-4 rounded-md font-semibold hover:bg-blue-700 transition duration-300">
+                    Open Link
+                </button>
+            </div>
+            <div id="messageBox" class="mt-4 p-3 text-sm text-center bg-blue-100 text-blue-800 rounded-md hidden" role="alert"></div>
+        </div>
+
+        <!-- Right Section: Chat Preview -->
+        <div class="p-4 bg-gray-200 w-1/2 flex flex-col justify-between rounded-r-lg" style="background-color: #e5ddd5;">
+            <div class="bg-green-700 text-white p-3 rounded-t-lg flex items-center justify-between">
+                <div class="flex items-center">
+                    <img src="https://placehold.co/32x32/FFFFFF/22C55E?text=WA" alt="Profile Icon" class="rounded-full mr-3">
+                    <div>
+                        <h2 class="font-semibold">Name</h2>
+                        <p class="text-xs opacity-75">Online</p>
+                    </div>
+                </div>
+            </div>
+            <div class="flex-grow p-4 overflow-y-auto" style="background-image: url('https://placehold.co/400x300/e0e0e0/ffffff?text=Chat+Background'); background-size: cover; background-position: center;">
+                <!-- Incoming Message Bubble -->
+                <div id="chatBubble" class="bg-white p-2 rounded-lg max-w-[80%] float-right mb-2 shadow" style="background-color: #dcf8c6;">
+                    <p class="text-sm">HI</p>
+                </div>
+            </div>
+            <div class="p-3 bg-gray-100 flex items-center rounded-b-lg">
+                <div class="flex-grow relative">
+                    <input type="text" placeholder="Send a message :" class="w-full py-2 px-4 rounded-full border border-gray-300 bg-white-50 focus:outline-none focus:ring-1 focus:ring-green-500 text-sm pr-10">
+                    <button class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-green-600">
+                        <i class="ph ph-smiley text-xl"></i>
+                    </button>
+                </div>
+                <button class="ml-2 bg-green-500 p-3 rounded-full text-white shadow-md hover:bg-green-600 transition duration-200">
+                    <i class="ph ph-paper-plane-tilt text-lg"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const whatsappNumberInput = document.getElementById('whatsappNumber');
+            const customMessageInput = document.getElementById('customMessage');
+            const generateLinkBtn = document.getElementById('generateLinkBtn');
+            const generatedLinkContainer = document.getElementById('generatedLinkContainer');
+            const generatedLinkInput = document.getElementById('generatedLink');
+            const copyLinkBtn = document.getElementById('copyLinkBtn');
+            const openLinkBtn = document.getElementById('openLinkBtn');
+            const chatBubble = document.getElementById('chatBubble');
+            const messageBox = document.getElementById('messageBox');
+            const params = new URLSearchParams(window.location.search);
+            const whatsAppNo = params.get('whatsAppNo');
+            if(whatsAppNo){
+                whatsappNumberInput.value = whatsAppNo;
+                whatsappNumberInput.disabled = true;
+            }
+            // Function to display a message in the message box
+            function showMessageBox(message, type = 'info') {
+                messageBox.textContent = message;
+                messageBox.classList.remove('hidden', 'bg-blue-100', 'text-blue-800', 'bg-red-100', 'text-red-800', 'bg-green-100', 'text-green-800');
+                if (type === 'info') {
+                    messageBox.classList.add('bg-blue-100', 'text-blue-800');
+                } else if (type === 'error') {
+                    messageBox.classList.add('bg-red-100', 'text-red-800');
+                } else if (type === 'success') {
+                    messageBox.classList.add('bg-green-100', 'text-green-800');
+                }
+                setTimeout(() => {
+                    messageBox.classList.add('hidden');
+                }, 3000); // Hide after 3 seconds
+            }
+
+            // Function to update the chat preview bubble
+            const updateChatPreview = () => {
+                const message = customMessageInput.value;
+                chatBubble.querySelector('p').textContent = message;
+            };
+
+            // Event listener for input changes to update preview
+            customMessageInput.addEventListener('input', updateChatPreview);
+
+            // Initial update of chat preview
+            updateChatPreview();
+
+            // Event listener for Generate Link button
+            generateLinkBtn.addEventListener('click', () => {
+                const number = whatsappNumberInput.value.replace(/[^0-9]/g, ''); // Remove non-digits
+                const message = encodeURIComponent(customMessageInput.value);
+
+                if (!number) {
+                    showMessageBox('Please enter a WhatsApp number.', 'error');
+                    generatedLinkContainer.classList.add('hidden');
+                    return;
+                }
+
+                const whatsappLink = `https://wa.me/${number}?text=${message}`;
+                generatedLinkInput.value = whatsappLink;
+                generatedLinkContainer.classList.remove('hidden');
+                showMessageBox('Link generated successfully!', 'success');
+            });
+
+            // Event listener for Copy Link button
+            copyLinkBtn.addEventListener('click', () => {
+                generatedLinkInput.select();
+                document.execCommand('copy'); // Fallback for navigator.clipboard which might not work in some contexts
+                showMessageBox('Link copied to clipboard!', 'success');
+            });
+
+            // Event listener for Open Link button
+            openLinkBtn.addEventListener('click', () => {
+                const link = generatedLinkInput.value;
+                if (link) {
+                    window.open(link, '_blank');
+                } else {
+                    showMessageBox('No link to open. Please generate one first.', 'error');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

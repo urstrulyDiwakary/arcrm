@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Users</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background-color: #f8f9fa;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 20px;
+      padding: 15px;
+      background: white;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    }
+
+    .tabs div {
+      cursor: pointer;
+      padding: 10px;
+      font-weight: bold;
+    }
+
+    .tabs .active {
+      border-bottom: 2px solid green;
+    }
+
+    .container {
+      max-width: 1800px;
+      margin: 20px auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+      overflow-x: auto;
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .search-bar,
+    .actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .usersTable {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .usersTable th,
+    .usersTable td {
+      border: 1px solid #ddd;
+      padding: 10px;
+      text-align: left;
+    }
+
+    .usersTable th {
+      background: #f4f4f4;
+    }
+
+    .pagination {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 10px;
+    }
+
+    /* button {
+            padding: 8px 12px;
+            border: none;
+            background: green;
+            color: white;
+            cursor: pointer;
+            border-radius: 5px;
+        } */
+    input,
+    select {
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+      box-sizing: border-box;
+      margin-bottom: 5px;
+    }
+
+    input:focus,
+    select:focus {
+      outline: none;
+      border-color: #28a745;
+      box-shadow: 0 0 5px rgba(40, 167, 69, 0.5);
+    }
+
+    .pagination-controls button {
+      background-color: #f0f0f0;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: background-color 0.3s ease;
+    }
+
+    .pagination-controls button:hover {
+      background-color: #d6d6d6;
+    }
+
+    .pagination-controls button:focus {
+      outline: none;
+      box-shadow: 0 0 5px rgba(40, 167, 69, 0.5);
+    }
+
+    .pagination-controls button#refreshRecords {
+      background-color: #e9f5e9;
+      border-radius: 20px;
+      font-weight: bold;
+    }
+
+    .pagination-controls button#refreshRecords:hover {
+      background-color: #d4ebd4;
+    }
+
+    input.valueInput {
+      width: 350px;
+      /* Adjusted width for advanced inputs */
+    }
+
+    .logic-operator-dropdown-hidden {
+      width: 100px;
+      /* Decreased width for AND/OR dropdown */
+    }
+
+    .fieldType {
+      width: 200px;
+      /* Adjusted width for field type select */
+    }
+
+    .logic-operator-dropdown {
+      width: 100px;
+      /* Decreased width for AND/OR dropdown */
+    }
+
+    .conditionSelect {
+      width: 125px;
+      /* Adjusted width for condition select */
+    }
+
+    .mainAdvancedRow {
+      gap: 15px;
+      /* Adjusted gap for better spacing */
+    }
+
+    .template-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      /* Adjusted spacing between elements */
+    }
+
+    #recordsPerPage {
+      width: 60px;
+      /* Adjusted width for rows per record input */
+      appearance: none;
+      text-align: center;
+    }
+
+    .mainMatchOptions label {
+      font-size: 12px;
+      /* Smaller font size */
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+      /* Prevent wrapping */
+      margin-right: 15px;
+      /* Add spacing between labels */
+    }
+
+    .mainMatchOptions {
+      display: flex;
+      justify-content: flex-start;
+      /* Align horizontally */
+      gap: 10px;
+      /* Add spacing between options */
+      margin-bottom: 10px;
+      /* Add spacing below the options */
+    }
+
+    /* Align radio buttons near the label */
+    .mainMatchOptions label {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      /* Add spacing between the radio button and label text */
+    }
+
+    /* Style Save and Close buttons */
+    button[onclick="saveTemplate()"],
+    button[onclick="closeTemplateDialog()"] {
+      padding: 8px 15px;
+      /* Match padding with other buttons */
+      border-radius: 5px;
+      border: 1px solid #ccc;
+      background-color: #fff;
+      cursor: pointer;
+      font-size: 14px;
+      transition: background-color 0.3s ease;
+    }
+
+    button[onclick="saveTemplate()"]:hover,
+    button[onclick="closeTemplateDialog()"]:hover {
+      background-color: #28a745;
+      color: white;
+      border-color: #28a745;
+    }
+
+    button#moveLeft,
+    button#moveRight,
+    button#moveUp,
+    button#moveDown {
+      background-color: #f0f0f0;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: background-color 0.3s ease;
+    }
+
+    button#moveLeft:hover,
+    button#moveRight:hover,
+    button#moveUp:hover,
+    button#moveDown:hover {
+      background-color: #d6d6d6;
+    }
+
+    button#moveLeft:focus,
+    button#moveRight:focus,
+    button#moveUp:focus,
+    button#moveDown:focus {
+      outline: none;
+      box-shadow: 0 0 5px rgba(40, 167, 69, 0.5);
+    }
+
+    #addTemplateDiv {
+      display: none;
+      padding: 20px;
+      background-color: #fff;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+      margin-left: 20px;
+      margin-right: 20px;
+      position: relative;
+      margin-top: 75px;
+    }
+
+    .sort-dropdown {
+      width: 80%;
+      border: 1px solid #ccc;
+      margin: 10px auto;
+      display: block;
+      text-align: center;
+      appearance: none;
+      background: none;
+    }
+
+    .exportRange {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      gap: 10px;
+    }
+
+    .exportRange label {
+      font-size: 14px;
+      margin-right: 10px;
+    }
+
+    .exportDialog {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    #exportDialog label {
+      display: flex;
+      align-items: center;
+      white-space: nowrap;
+      gap: 10px;
+      /* Add gap between radio button and label text */
+      margin-bottom: 10px;
+      /* Add spacing between rows */
+    }
+
+    .exportOptionDiv {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      margin-bottom: 10px;
+    }
+
+    .templateVisibilityAction {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 20px;
+    }
+
+    .table-container {
+      background: white;
+      padding: 20px;
+      /* Larger padding for web */
+      border-radius: 10px;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+      /* margin: 20px; */
+      overflow-x: auto;
+    }
+
+    .filter-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: white;
+      padding: 10px;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+      margin-bottom: 15px;
+    }
+
+    .pagination-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Search Form Styles */
+    #mainSearchForm {
+      display: none;
+      /* Hidden by default */
+      flex-direction: column;
+      gap: 10px;
+      padding: 10px;
+      /* Larger padding for web */
+      background-color: #fff;
+      border-radius: 5px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      margin-bottom: 10px;
+      margin-top: 75px;
+      margin-left: 20px;
+      margin-right: 20px;
+      /* Remove margin-top to position it directly below the filter bar */
+      position: relative;
+      /* Ensure it stays in the flow */
+      z-index: 1;
+      /* Ensure it is below the topbar */
+    }
+
+    /* Adjust the margin-top of the filter bar when the search form is visible */
+    #mainSearchForm:not([style*="display: none"])+.filter-bar {
+      margin-top: 10px;
+      /* Add space between search form and filter bar */
+    }
+
+    .mainTabButtons {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .mainTabButtons button {
+      padding: 10px 20px;
+      /* Larger padding for web */
+      border: 1px solid #ccc;
+      background-color: #fff;
+      cursor: pointer;
+      font-size: 16px;
+      /* Larger font size for web */
+      border-radius: 5px;
+    }
+
+    .mainTabButtons button.activeTab {
+      background-color: #28a745;
+      color: white;
+      border-color: #28a745;
+    }
+
+    .mainFormContainer {
+      display: none;
+      padding: 20px;
+      /* Larger padding for web */
+      background-color: #fff;
+      border-radius: 5px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .mainFormContainer.visibleForm {
+      display: block;
+    }
+
+    .mainFormGrid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      /* 4 columns for web */
+      gap: 15px;
+      /* Larger gap for web */
+    }
+
+    /* input,
+      select {
+        width: 100%;
+        padding: 8px; /* Larger padding for web 
+        border-radius: 5px;
+        border: 1px solid #ccc;
+        font-size: 14px; /* Larger font size for web 
+        box-sizing: border-box;
+      } */
+
+    input[type="date"] {
+      font-family: Arial, sans-serif;
+    }
+
+    .mainAdvancedRow {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    #advancedFields {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .andLabel {
+      font-weight: bold;
+      color: #555;
+      min-width: 30px;
+      display: flex;
+    }
+
+    .mainActionButtons {
+      margin-top: 15px;
+      padding: 5px 5px;
+      padding-bottom: 15px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .mainActionButtons button {
+      padding: 8px 15px;
+      /* Larger padding for web */
+      border-radius: 5px;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+      /* Larger font size for web */
+      margin-bottom: 10px;
+    }
+
+    .mainActionButtons button:hover {
+      background-color: #28a745;
+      color: white;
+    }
+
+    .mainButtonsContainer {
+      display: flex;
+      justify-content: flex-start;
+      margin-top: 20px;
+      gap: 10px;
+    }
+
+    .mainButtonsContainer button {
+      border-radius: 5px;
+      padding: 8px 15px;
+      /* Larger padding for web */
+      font-size: 14px;
+      /* Larger font size for web */
+      background-color: #fff;
+      border: 1px solid #ccc;
+      cursor: pointer;
+    }
+
+    .mainButtonsContainer button.generateBtn {
+      background-color: #28a745;
+      color: white;
+      border-color: #28a745;
+    }
+
+    .mainButtonsContainer #cancelsearch {
+      background-color: red;
+      color: white;
+    }
+
+    #searchButton,
+    #addButton {
+      background-color: #28a745;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    #searchButton:hover,
+    #addButton:hover {
+      background-color: #218838;
+    }
+
+    /* loading indication  */
+    .loading-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(255, 255, 255, 0.7);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+
+    .loading-spinner {
+      width: 50px;
+      height: 50px;
+      border: 5px solid #f3f3f3;
+      border-top: 5px solid #28a745;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% {
+        transform: rotate(0deg);
+      }
+
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+
+
+    .form-row {
+      display: flex;
+      gap: 20px;
+    }
+
+    .form-group {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-group label {
+      font-size: 13px;
+      color: #555;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      margin-bottom: 3px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="tabs">
+    <div class="active" onclick="loadPage('users')">Users</div>
+    <div onclick="loadPage('organization.html')">Organization</div>
+  </div>
+
+  <div id="loadingContainer" class="loading-container" style="display: none;">
+    <div class="loading-spinner"></div>
+  </div>
+  <!-- Container for content -->
+  <div id="usersContent">
+    <div class="container">
+      <div class="toolbar">
+        <div class="search-bar">
+          <button onclick="toggleSearch()" id="searchButton">Search</button>
+        </div>
+        <div class="actions">
+          <button onclick="loadAddUserPage()" id="addButton">+ Add</button>
+          <!-- ✅ Added onclick to load addusers.html -->
+        </div>
+      </div>
+      <div id="search-main-div">
+        <!-- Search Form (Initially Hidden) -->
+        <div id="mainSearchForm">
+          <!-- Tabs -->
+          <!-- Tabs -->
+          <div class="mainTabButtons">
+            <button id="basicBtn" class="activeTab" onclick="showForm('basic')">
+              Basic
+            </button>
+            <button id="advancedBtn" onclick="showForm('advanced')">
+              Advanced
+            </button>
+          </div>
+
+          <!-- Basic Form -->
+          <form id="basicForm" class="mainFormContainer visibleForm">
+            <div class="mainFormGrid">
+              <input type="email" placeholder="Enter Email" name="email" />
+
+              <input type="text" placeholder="Enter UserName" name="username" />
+
+              <input type="text" placeholder="Enter Profile" name="profile" />
+
+              <input type="text" placeholder="Enter Mobile" name="mobile" />
+
+              <input type="text" placeholder="Enter User Status" name="userStatus" />
+
+              <input type="text" placeholder="Enter Reporting To" name="reportingTo" />
+            </div>
+          </form>
+
+          <!-- Advanced Form -->
+          <form id="advancedForm" class="mainFormContainer">
+            <!-- Match Options -->
+            <div class="mainMatchOptions" id="mainMatchOptions">
+              <label>
+                Match all the following
+                <input type="radio" name="match" value="AND" checked onclick="updateOperators('AND')" /></label>
+
+              <label>
+                Match any of the following
+                <input type="radio" name="match" value="OR" onclick="updateOperators('OR')" /></label>
+            </div>
+
+            <!-- Advanced Fields Container -->
+            <div id="advancedFields">
+              <!-- Initial Row -->
+              <div style="margin-bottom: 10px">
+                <div class="mainAdvancedRow" id="mainAdvancedRow">
+                  <select style="visibility: hidden" class="logic-operator-dropdown-hidden">
+                    <option>ADD</option>
+                  </select>
+                  <select class="fieldType" onchange="handleDateFieldChange(this)">
+                    <option value="email">Email</option>
+                    <option value="username">UserName</option>
+                    <option value="profile">Profile</option>
+                    <option value="mobile">Mobile</option>
+                    <option value="userStatus">User Status</option>
+                    <option value="reportingTo">Reporting To</option>
+                  </select>
+                  <select class="conditionSelect">
+                    <option value="equals">is</option>
+                    <option value="notEquals">is not</option>
+                    <option value="beginsWith">begins with</option>
+                    <option value="endsWith">ends with</option>
+                    <option value="contains">contains</option>
+                    <option value="noContains">not contains</option>
+                    <option value="isEmpty">is empty</option>
+                    <option value="isNotEmpty">is not empty</option>
+                  </select>
+                  <input type="text" class="valueInput" style="visibility: visible" id="advancedValue" />
+                </div>
+              </div>
+              <!-- Action Buttons -->
+              <div class="mainActionButtons">
+                <button onclick="addRow()" type="button">More</button>
+                <button onclick="removeRow()" type="button" style="display: none" id="fewerButton">
+                  Fewer
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <!-- Footer Buttons -->
+          <div class="mainButtonsContainer">
+            <button class="generateBtn" onclick="searchUsers(event)">
+              Generate
+            </button>
+            <button onclick="clearForm()">Clear</button>
+            <button id="cancelsearch" onclick="cancelSearch()">
+              Cancel Search
+            </button>
+          </div>
+        </div>
+      </div>
+      <div id="addTemplateDiv">
+        <div style="margin-bottom: 20px">
+          <label for="templateName">Template Name:</label>
+          <input type="text" id="templateName" placeholder="Enter template name"
+            style="width: 100%; padding: 10px; margin-top: 5px" />
+        </div>
+        <div style="margin-bottom: 20px" class="templateVisibilityAction">
+          <label>
+            <span>Private</span>
+          </label>
+          <input type="checkbox" name="templateVisibility" id="templateVisibility" value="private" checked />
+        </div>
+        <div style="display: flex; gap: 20px">
+          <!-- Web Section -->
+          <div style="
+                flex: 1;
+                border: 1px solid #ccc;
+                border-radius: 8px;
+                position: relative;
+                padding: 10px;
+              ">
+            <div style="
+                  position: absolute;
+                  top: -12px;
+                  left: 10px;
+                  background: #fff;
+                  padding: 0 5px;
+                ">
+              Web
+            </div>
+            <div style="display: flex; gap: 10px">
+              <div style="flex: 1">
+                <table style="
+                      width: 100%;
+                      border-collapse: collapse;
+                      height: 200px;
+                      font-size: 12px;
+                    ">
+                  <tbody id="webFields">
+                    <tr>
+                      <td style="padding: 5px">
+                        <input type="checkbox" value="callerName" />
+                      </td>
+                      <td style="padding: 5px">Caller Name</td>
+                    </tr>
+                    <tr>
+                      <td style="padding: 5px">
+                        <input type="checkbox" value="startTime" />
+                      </td>
+                      <td style="padding: 5px">Start Time</td>
+                    </tr>
+                    <tr>
+                      <td style="padding: 5px">
+                        <input type="checkbox" value="contactName" />
+                      </td>
+                      <td style="padding: 5px">Contact Name</td>
+                    </tr>
+                    <tr>
+                      <td style="padding: 5px">
+                        <input type="checkbox" value="contactPhoneNumber" />
+                      </td>
+                      <td style="padding: 5px">Contact Phone Number</td>
+                    </tr>
+                    <tr>
+                      <td style="padding: 5px">
+                        <input type="checkbox" value="callType" />
+                      </td>
+                      <td style="padding: 5px">Call Type</td>
+                    </tr>
+                    <tr>
+                      <td style="padding: 5px">
+                        <input type="checkbox" value="callDuration" />
+                      </td>
+                      <td style="padding: 5px">Call Duration</td>
+                    </tr>
+                    <tr>
+                      <td style="padding: 5px">
+                        <input type="checkbox" value="feedback" />
+                      </td>
+                      <td style="padding: 5px">Feedback</td>
+                    </tr>
+                    <tr>
+                      <td style="padding: 5px">
+                        <input type="checkbox" value="notes" />
+                      </td>
+                      <td style="padding: 5px">Notes</td>
+                    </tr>
+                    <tr>
+                      <td style="padding: 5px">
+                        <input type="checkbox" value="callerPhoneNo" />
+                      </td>
+                      <td style="padding: 5px">Caller Phone No</td>
+                    </tr>
+                    <tr>
+                      <td style="padding: 5px">
+                        <input type="checkbox" value="endTime" />
+                      </td>
+                      <td style="padding: 5px">End Time</td>
+                    </tr>
+                    <tr>
+                      <td style="padding: 5px">
+                        <input type="checkbox" value="lead" />
+                      </td>
+                      <td style="padding: 5px">Lead</td>
+                    </tr>
+                    <tr>
+                      <td style="padding: 5px">
+                        <input type="checkbox" value="answered" />
+                      </td>
+                      <td style="padding: 5px">Answered</td>
+                    </tr>
+                    <tr>
+                      <td style="padding: 5px">
+                        <input type="checkbox" value="unanswered" />
+                      </td>
+                      <td style="padding: 5px">Unanswered</td>
+                    </tr>
+                    <tr>
+                      <td style="padding: 5px">
+                        <input type="checkbox" value="size" />
+                      </td>
+                      <td style="padding: 5px">Size</td>
+                    </tr>
+                    <tr>
+                      <td style="padding: 5px">
+                        <input type="checkbox" value="callRecordFile" />
+                      </td>
+                      <td style="padding: 5px">Recording</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div style="
+                    display: flex;
+                    flex-direction: column;
+                    justify-content: center;
+                    gap: 10px;
+                  ">
+                <button onclick="moveFields('webFields', 'webSelectedFields')" id="moveLeft">
+                  →
+                </button>
+                <button onclick="moveFields('webSelectedFields', 'webFields')" id="moveRight">
+                  ←
+                </button>
+              </div>
+              <div>
+                <table style="
+                      width: 100%;
+                      border-collapse: collapse;
+                      display: block;
+                      max-height: 300px;
+                      overflow-y: auto;
+                    ">
+                  <thead>
+                    <tr>
+                      <th>
+                        <input type="checkbox" onclick="toggleAllCheckboxes(this, 'webSelectedFields')" />
+                      </th>
+                      <th>Field</th>
+                      <th>Acs Order</th>
+                    </tr>
+                  </thead>
+                  <tbody id="webSelectedFields"></tbody>
+                </table>
+              </div>
+              <div style="
+                    display: flex;
+                    flex-direction: column;
+                    justify-content: center;
+                    gap: 10px;
+                  ">
+                <button onclick="moveFieldUp('webSelectedFields')" id="moveUp">
+                  ↑
+                </button>
+                <button onclick="moveFieldDown('webSelectedFields')" id="moveDown">
+                  ↓
+                </button>
+              </div>
+            </div>
+          </div>
+          <!-- Mobile Section -->
+          <div style="
+                flex: 1;
+                border: 1px solid #ccc;
+                border-radius: 8px;
+                position: relative;
+                padding: 10px;
+              ">
+            <div style="
+                  position: absolute;
+                  top: -12px;
+                  left: 10px;
+                  background: #fff;
+                  padding: 0 5px;
+                ">
+              Mobile
+            </div>
+            <div style="display: flex; gap: 10px">
+              <div style="flex: 1">
+                <table style="
+                      width: 100%;
+                      border-collapse: collapse;
+                      height: 200px;
+                      font-size: 12px;
+                    ">
+                  <tbody id="mobileFields">
+                    <tr>
+                      <td style="padding: 5px">
+                        <input type="checkbox" value="callerName" />
+                      </td>
+                      <td style="padding: 5px">Caller Name</td>
+                    </tr>
+                    <tr>
+                      <td style="padding: 5px">
+                        <input type="checkbox" value="startTime" />
+                      </td>
+                      <td style="padding: 5px">Start Time</td>
+                    </tr>
+                    <tr>
+                      <td style="padding: 5px">
+                        <input type="checkbox" value="contactName" />
+                      </td>
+                      <td style="padding: 5px">Contact Name</td>
+                    </tr>
+                    <tr>
+                      <td style="padding: 5px">
+                        <input type="checkbox" value="contactPhoneNumber" />
+                      </td>
+                      <td style="padding: 5px">Contact Phone Number</td>
+                    </tr>
+                    <tr>
+                      <td style="padding: 5px">
+                        <input type="checkbox" value="callType" />
+                      </td>
+                      <td style="padding: 5px">Call Type</td>
+                    </tr>
+                    <tr>
+                      <td style="padding: 5px">
+                        <input type="checkbox" value="callDuration" />
+                      </td>
+                      <td style="padding: 5px">Call Duration</td>
+                    </tr>
+                    <tr>
+                      <td style="padding: 5px">
+                        <input type="checkbox" value="feedback" />
+                      </td>
+                      <td style="padding: 5px">Feedback</td>
+                    </tr>
+                    <tr>
+                      <td style="padding: 5px">
+                        <input type="checkbox" value="notes" />
+                      </td>
+                      <td style="padding: 5px">Notes</td>
+                    </tr>
+                    <tr>
+                      <td style="padding: 5px">
+                        <input type="checkbox" value="callerPhoneNo" />
+                      </td>
+                      <td style="padding: 5px">Caller Phone No</td>
+                    </tr>
+                    <tr>
+                      <td style="padding: 5px">
+                        <input type="checkbox" value="endTime" />
+                      </td>
+                      <td style="padding: 5px">End Time</td>
+                    </tr>
+                    <tr>
+                      <td style="padding: 5px">
+                        <input type="checkbox" value="lead" />
+                      </td>
+                      <td style="padding: 5px">Lead</td>
+                    </tr>
+                    <tr>
+                      <td style="padding: 5px">
+                        <input type="checkbox" value="answered" />
+                      </td>
+                      <td style="padding: 5px">Answered</td>
+                    </tr>
+                    <tr>
+                      <td style="padding: 5px">
+                        <input type="checkbox" value="unanswered" />
+                      </td>
+                      <td style="padding: 5px">Unanswered</td>
+                    </tr>
+                    <tr>
+                      <td style="padding: 5px">
+                        <input type="checkbox" value="size" />
+                      </td>
+                      <td style="padding: 5px">Size</td>
+                    </tr>
+                    <tr>
+                      <td style="padding: 5px">
+                        <input type="checkbox" value="callRecordFile" />
+                      </td>
+                      <td style="padding: 5px">Recording</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div style="
+                    display: flex;
+                    flex-direction: column;
+                    justify-content: center;
+                    gap: 10px;
+                  ">
+                <button onclick="moveFields('mobileFields', 'mobileSelectedFields')" id="moveLeft">
+                  →
+                </button>
+                <button onclick="moveFields('mobileSelectedFields', 'mobileFields')" id="moveRight">
+                  ←
+                </button>
+              </div>
+              <div>
+                <table style="
+                      width: 100%;
+                      border-collapse: collapse;
+                      display: block;
+                      max-height: 300px;
+                      overflow-y: auto;
+                    ">
+                  <thead>
+                    <tr>
+                      <th>
+                        <input type="checkbox" onclick="toggleAllCheckboxes(this, 'mobileSelectedFields')" />
+                      </th>
+                      <th>Field</th>
+                      <th>Acs Order</th>
+                    </tr>
+                  </thead>
+                  <tbody id="mobileSelectedFields">
+                    <!-- Selected fields will be dynamically populated -->
+                  </tbody>
+                </table>
+              </div>
+              <div style="
+                    display: flex;
+                    flex-direction: column;
+                    justify-content: center;
+                    gap: 10px;
+                  ">
+                <button onclick="moveFieldUp('mobileSelectedFields')" id="moveUp">
+                  ↑
+                </button>
+                <button onclick="moveFieldDown('mobileSelectedFields')" id="moveDown">
+                  ↓
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div style="
+              display: flex;
+              justify-content: flex-end;
+              gap: 10px;
+              margin-top: 20px;
+            ">
+          <button onclick="saveTemplate()" style="display: flex; align-items: center; gap: 5px" id="saveTemplateButton">
+            💾 Save
+          </button>
+          <button onclick="closeTemplateDialog()" style="display: flex; align-items: center; gap: 5px">
+            ❌ Close
+          </button>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <label>User per page:
+          <select id="usersPerPage" onchange="updateUsersPerPage(this.value)">
+            <option value="10">10</option>
+            <option value="15">15</option>
+            <option value="20">20</option>
+            <option value="25" selected>25</option>
+            <option value="100">100</option>
+            <option value="250">250</option>
+            <option value="500">500</option>
+            <option value="1000">1000</option>
+          </select>
+        </label>
+        <div class="pagination-controls">
+          <button onclick="previousPage()">&laquo;</button>
+          <span id="pagination-info"></span>
+          <button onclick="nextPage()">&raquo;</button>
+          <button onclick="refreshUsers()">🔄 Refresh</button>
+        </div>
+        <div class="template-actions">
+          <select id="templateDropdown" onchange="changeTemplate()">
+            <!-- Options will be dynamically populated -->
+          </select>
+          <button onclick="addTemplate()" title="Add Template" style="background: none; border: none; cursor: pointer">
+            ➕
+          </button>
+          <button onclick="editTemplate()" title="Edit Template"
+            style="background: none; border: none; cursor: pointer">
+            ✏️
+          </button>
+          <button onclick="copyTemplate()" title="Copy Template"
+            style="background: none; border: none; cursor: pointer">
+            📋
+          </button>
+          <button onclick="deleteTemplate()" title="Delete Template" style="
+                background: none;
+                border: none;
+                cursor: pointer;
+                display: none;
+              " id="deleteTemplateButton">
+            🗑️
+          </button>
+        </div>
+      </div>
+
+      <div class="container">
+        <table class="usersTable">
+          <thead id="userTableHeader">
+            <tr>
+              <th><input type="checkbox" /></th>
+              <th>NAME</th>
+              <th>EMAIL</th>
+              <th>MOBILE</th>
+              <th>PROFILE</th>
+              <th>REPORTING TO</th>
+            </tr>
+          </thead>
+          <tbody id="userTableBody">
+            <!-- ✅ This will be populated dynamically -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Iframe for loading organization page -->
+  <div style="padding-top: 20px;">
+
+    <iframe id="accountContentFrame" src=""
+      style="width: 100%; height: 100vh; border: none; display: none; border-radius: 10px;"></iframe>
+  </div>
+
+  <script src="/js/users.js"></script>
+
+</body>
+
+</html>

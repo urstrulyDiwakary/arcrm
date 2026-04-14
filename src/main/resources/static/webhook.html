@@ -1,0 +1,3163 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Facebook Mapping</title>
+    <script src="js/tailwind.js"></script>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        font-family: "Inter", sans-serif;
+        background-color: #f3f4f6;
+      }
+      /* Styles for the active tab button, changed to green */
+      .tab-button.active {
+        border-bottom: 2px solid #22c55e; /* Green 500 */
+        color: #22c55e; /* Green 500 */
+        font-weight: 600;
+      }
+      /* Common styles for input fields, focus ring changed to green */
+      .input-field {
+        @apply p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500;
+      }
+      /* Custom styling for pagination buttons */
+      .pagination-button {
+        @apply px-3 py-1 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-100 transition-colors duration-200;
+      }
+      .pagination-button.active {
+        @apply bg-green-500 text-white border-green-500 hover:bg-green-600;
+      }
+      /* Custom toggle switch styling */
+      .toggle-switch {
+        position: relative;
+        display: inline-block;
+        width: 44px; /* Adjusted width */
+        height: 24px; /* Adjusted height */
+      }
+
+      .toggle-switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+      }
+
+      .slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: #ccc;
+        -webkit-transition: 0.4s;
+        transition: 0.4s;
+        border-radius: 34px;
+      }
+
+      .slider:before {
+        position: absolute;
+        content: "";
+        height: 16px; /* Adjusted height */
+        width: 16px; /* Adjusted width */
+        left: 4px;
+        bottom: 4px;
+        background-color: white;
+        -webkit-transition: 0.4s;
+        transition: 0.4s;
+        border-radius: 50%;
+      }
+
+      input:checked + .slider {
+        background-color: #22c55e; /* Green 500 */
+      }
+
+      input:focus + .slider {
+        box-shadow: 0 0 1px #22c55e; /* Green 500 */
+      }
+
+      input:checked + .slider:before {
+        -webkit-transform: translateX(20px); /* Adjusted translation */
+        -ms-transform: translateX(20px); /* Adjusted translation */
+        transform: translateX(20px); /* Adjusted translation */
+      }
+
+      /* Search Form Styles */
+      #mainSearchForm {
+        display: none; /* Hidden by default */
+        flex-direction: column;
+        gap: 10px;
+        padding: 20px; /* Larger padding for web */
+        background-color: #fff;
+        border-radius: 5px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        margin-left: 20px;
+        margin-right: 20px;
+        margin-bottom: 20px;
+        margin-top: 0;
+        /* Remove margin-top to position it directly below the filter bar */
+        position: relative; /* Ensure it stays in the flow */
+        z-index: 1; /* Ensure it is below the topbar */
+      }
+
+      /* Adjust the margin-top of the filter bar when the search form is visible */
+      #mainSearchForm:not([style*="display: none"]) + .filter-bar {
+        margin-top: 20px; /* Add space between search form and filter bar */
+      }
+
+      #addTemplateDiv:not([style*="display: none"]) + .filter-bar {
+        margin-top: 20px; /* Add space between search form and filter bar */
+      }
+
+      .mainTabButtons {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+      }
+
+      .mainTabButtons button {
+        padding: 10px 20px; /* Larger padding for web */
+        border: 1px solid #ccc;
+        background-color: #fff;
+        cursor: pointer;
+        font-size: 16px; /* Larger font size for web */
+        border-radius: 5px;
+      }
+
+      .mainTabButtons button.activeTab {
+        background-color: #28a745;
+        color: white;
+        border-color: #28a745;
+      }
+
+      .mainFormContainer {
+        display: none;
+        padding: 20px; /* Larger padding for web */
+        background-color: #fff;
+        border-radius: 5px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      }
+
+      .mainFormContainer.visibleForm {
+        display: block;
+      }
+
+      .mainFormGrid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr); /* 4 columns for web */
+        gap: 15px; /* Larger gap for web */
+      }
+
+      .mainMatchOptions label {
+        font-size: 12px; /* Smaller font size */
+        display: inline-flex;
+        align-items: center;
+        white-space: nowrap; /* Prevent wrapping */
+        margin-right: 15px; /* Add spacing between labels */
+      }
+
+      .mainMatchOptions {
+        display: flex;
+        justify-content: flex-start; /* Align horizontally */
+        gap: 10px; /* Add spacing between options */
+        margin-bottom: 10px; /* Add spacing below the options */
+      }
+
+      /* Align radio buttons near the label */
+      .mainMatchOptions label {
+        display: flex;
+        align-items: center;
+        gap: 5px; /* Add spacing between the radio button and label text */
+      }
+
+      .templateVisibilityAction {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        width: 20px;
+      }
+
+      input,
+      select {
+        width: 100%;
+        padding: 8px; /* Larger padding for web */
+        border-radius: 5px;
+        border: 1px solid #ccc;
+        font-size: 14px; /* Larger font size for web */
+        box-sizing: border-box;
+      }
+
+      input[type="date"] {
+        font-family: Arial, sans-serif;
+      }
+
+      .mainAdvancedRow {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 10px;
+      }
+
+      #advancedFields {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+
+      .andLabel {
+        font-weight: bold;
+        color: #555;
+        min-width: 30px;
+        display: flex;
+      }
+
+      .mainActionButtons {
+        /* margin-bottom: 5px;  */
+        padding: 5px 5px;
+        padding-bottom: 15px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .mainActionButtons button {
+        padding: 8px 15px; /* Larger padding for web */
+        border-radius: 5px;
+        border: none;
+        cursor: pointer;
+        font-size: 14px; /* Larger font size for web */
+        margin-bottom: 10px;
+      }
+
+      .mainActionButtons button:hover {
+        background-color: #28a745;
+        color: white;
+      }
+
+      .mainButtonsContainer {
+        display: flex;
+        justify-content: flex-start;
+        margin-top: 20px;
+        gap: 10px;
+      }
+
+      .mainButtonsContainer button {
+        border-radius: 5px;
+        padding: 8px 15px; /* Larger padding for web */
+        font-size: 14px; /* Larger font size for web */
+        background-color: #fff;
+        border: 1px solid #ccc;
+        cursor: pointer;
+      }
+
+      .mainButtonsContainer button.generateBtn {
+        background-color: #28a745;
+        color: white;
+        border-color: #28a745;
+      }
+
+      .mainButtonsContainer #cancelsearch {
+        background-color: red;
+        color: white;
+      }
+
+      /* Advanced filter row styles */
+      .advanced-filter-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 1rem;
+        align-items: center;
+        margin-bottom: 1rem;
+        padding: 1rem;
+        border: 1px solid #eee;
+        border-radius: 0.5rem;
+        background-color: #f9f9f9;
+      }
+      .advanced-filter-row:first-child .row-operator-container {
+        display: none; /* Hide operator for the first row */
+      }
+      .advanced-filter-row .remove-row-button {
+        background-color: #dc3545;
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 0.25rem;
+        cursor: pointer;
+        transition: background-color 0.2s ease-in-out;
+      }
+      .advanced-filter-row .remove-row-button:hover {
+        background-color: #c82333;
+      }
+      input.valueInput {
+        width: 350px; /* Adjusted width for advanced inputs */
+      }
+
+      input.valueInputDate {
+        width: 300px; /* Adjusted width for advanced inputs */
+      }
+
+      .logic-operator-dropdown-hidden {
+        width: 100px; /* Decreased width for AND/OR dropdown */
+      }
+      .fieldType {
+        width: 200px; /* Adjusted width for field type select */
+      }
+      .logic-operator-dropdown {
+        width: 100px; /* Decreased width for AND/OR dropdown */
+      }
+      .conditionSelect {
+        width: 125px; /* Adjusted width for condition select */
+      }
+
+      .mainAdvancedRow {
+        gap: 15px; /* Adjusted gap for better spacing */
+      }
+      .template-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px; /* Adjusted spacing between elements */
+      }
+
+      /* Style Save and Close buttons */
+      button[onclick="saveTemplate()"],
+      button[onclick="closeTemplateDialog()"] {
+        padding: 8px 15px; /* Match padding with other buttons */
+        border-radius: 5px;
+        border: 1px solid #ccc;
+        background-color: #fff;
+        cursor: pointer;
+        font-size: 14px;
+        transition: background-color 0.3s ease;
+      }
+
+      button[onclick="saveTemplate()"]:hover,
+      button[onclick="closeTemplateDialog()"]:hover {
+        background-color: #28a745;
+        color: white;
+        border-color: #28a745;
+      }
+
+      button#moveLeft,
+      button#moveRight,
+      button#moveUp,
+      button#moveDown {
+        background-color: #f0f0f0;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 20px;
+        cursor: pointer;
+        font-size: 14px;
+        transition: background-color 0.3s ease;
+      }
+
+      button#moveLeft:hover,
+      button#moveRight:hover,
+      button#moveUp:hover,
+      button#moveDown:hover {
+        background-color: #d6d6d6;
+      }
+
+      button#moveLeft:focus,
+      button#moveRight:focus,
+      button#moveUp:focus,
+      button#moveDown:focus {
+        outline: none;
+        box-shadow: 0 0 5px rgba(40, 167, 69, 0.5);
+      }
+
+      #addTemplateDiv {
+        display: none;
+        padding: 20px;
+        background-color: #fff;
+        border-radius: 8px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        margin-left: 20px;
+        margin-right: 20px;
+        position: relative;
+        margin-top: 30px;
+      }
+      .custom-date-input {
+        width: 200px;
+      }
+    </style>
+  </head>
+  <body class="min-h-screen flex flex-col">
+    <div class="bg-white shadow-md">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+        <nav class="flex space-x-4">
+          <button
+            id="connectAccountTab"
+            class="tab-button px-3 py-2 text-gray-600 hover:text-gray-900 rounded-md transition-colors duration-200"
+          >
+            Connect Accounts
+          </button>
+          <button
+            id="viewLogTab"
+            class="tab-button px-3 py-2 text-gray-600 hover:text-gray-900 rounded-md transition-colors duration-200"
+          >
+            View Log
+          </button>
+        </nav>
+      </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6 flex-grow">
+      <button class="flex items-center text-gray-600 hover:text-gray-900 mb-6" onclick="window.history.back()">
+        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+        Go Back
+    </button>
+
+      <div id="contentArea" class="bg-white p-6 rounded-lg shadow-md">
+        <div id="connectAccountsOverview" class="hidden">
+          <div class="flex justify-end mb-6">
+            <button
+              id="createWebhookBtn"
+              class="bg-green-500 text-white px-4 py-2 rounded-md hover:bg-green-600 transition-colors duration-200 flex items-center"
+            >
+              <svg
+                class="w-5 h-5 mr-2"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M12 6v6m0 0v6m0-6h6m-6 0H6"
+                ></path>
+              </svg>
+              Create Webhook
+            </button>
+          </div>
+          <h2 class="text-xl font-semibold mb-4">Connected Webhooks</h2>
+          <div class="overflow-x-auto">
+            <table
+              class="min-w-full bg-white border border-gray-200 rounded-lg"
+            >
+              <thead>
+                <tr
+                  class="bg-gray-100 text-left text-gray-600 uppercase text-sm leading-normal"
+                >
+                  <th class="py-3 px-6 text-left">#</th>
+                  <th class="py-3 px-6 text-left">Name</th>
+                  <th class="py-3 px-6 text-left">Form ID</th>
+                  <th class="py-3 px-6 text-left">Module</th>
+                  <th class="py-3 px-6 text-left">Last Updated</th>
+                  <th class="py-3 px-6 text-left">Edit</th>
+                  <th class="py-3 px-6 text-left">View Log</th>
+                  <th class="py-3 px-6 text-left">Delete</th>
+                  <th class="py-3 px-6 text-left">On/Off</th>
+                </tr>
+              </thead>
+              <tbody
+                class="text-gray-700 text-sm"
+                id="webhookTableBody"
+              ></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div id="webhookForm" class="hidden">
+          <h2 class="text-xl font-semibold mb-6">Webhook Details</h2>
+          <div class="grid grid-cols-1 gap-6 mb-8">
+            <div>
+              <label
+                for="webhookUrl"
+                class="block text-gray-700 text-sm font-bold mb-2"
+                >Webhook URL</label
+              >
+              <div class="flex items-center">
+                <input
+                  type="text"
+                  id="webhookUrl"
+                  class="input-field flex-grow"
+                  value=""
+                  readonly
+                />
+                <button
+                  id="copyWebhookUrlBtn"
+                  class="bg-green-500 text-white p-2 rounded-md ml-2 hover:bg-green-600 transition-colors duration-200"
+                  title="Copy URL"
+                >
+                  <svg
+                    class="w-5 h-5"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M8 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-2m-6-6L17 5m0 0l-3.5 3.5M17 5l-3 3"
+                    ></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div>
+              <label
+                for="webhookName"
+                class="block text-gray-700 text-sm font-bold mb-2"
+                >Webhook Name</label
+              >
+              <input
+                type="text"
+                id="webhookName"
+                class="input-field w-full"
+                placeholder="Enter webhook name"
+              />
+            </div>
+            <div>
+              <label
+                for="leadSource"
+                class="block text-gray-700 text-sm font-bold mb-2"
+                >Lead Source</label
+              >
+              <input
+                type="text"
+                id="leadSource"
+                class="input-field w-full"
+                placeholder="Enter lead Source"
+                required
+              />
+            </div>
+            <div>
+              <label
+                for="chooseModule"
+                class="block text-gray-700 text-sm font-bold mb-2"
+                >Choose a Module</label
+              >
+              <select id="chooseModule" class="input-field w-full">
+                <option value="Leads">Leads</option>
+                <option value="Contacts">Contacts</option>
+                <option value="Deals">Deals</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex justify-end space-x-4">
+            <button
+              id="saveWebhookBtn"
+              class="bg-green-500 text-white px-6 py-2 rounded-md hover:bg-green-600 transition-colors duration-200 flex items-center"
+            >
+              <svg
+                class="w-5 h-5 mr-2"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"
+                ></path>
+              </svg>
+              Save
+            </button>
+            <button
+              id="cancelWebhookFormBtn"
+              class="bg-gray-200 text-gray-700 px-6 py-2 rounded-md hover:bg-gray-300 transition-colors duration-200 flex items-center"
+            >
+              <svg
+                class="w-5 h-5 mr-2"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M6 18L18 6M6 6l12 12"
+                ></path>
+              </svg>
+              Cancel
+            </button>
+          </div>
+        </div>
+
+        <div id="viewLogView" class="hidden">
+          <h2 class="text-xl font-semibold mb-4">WebHook Log</h2>
+          <div class="mb-6">
+            <div class="flex items-center gap-2 mb-6">
+              <button
+                class="bg-green-500 text-white px-4 py-2 rounded-md hover:bg-green-600 transition-colors duration-200 flex items-center"
+                id="searchBtn"
+                onclick="toggleSearch()"
+              >
+                <svg
+                  class="w-5 h-5 mr-2"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                  ></path>
+                </svg>
+                Search
+              </button>
+            </div>
+
+            <div id="addTemplateDiv" style="display: none">
+              <div style="margin-bottom: 20px">
+                <label for="templateName">Template Name:</label>
+                <input
+                  type="text"
+                  id="templateName"
+                  placeholder="Enter template name"
+                  style="width: 100%; padding: 10px; margin-top: 5px"
+                />
+              </div>
+              <div style="margin-bottom: 20px" class="templateVisibilityAction">
+                <label>
+                  <span>Private</span>
+                </label>
+                <input
+                  type="checkbox"
+                  name="templateVisibility"
+                  id="templateVisibility"
+                  value="private"
+                  checked
+                />
+              </div>
+              <div style="display: flex; gap: 20px">
+                <div
+                  style="
+                    flex: 1;
+                    border: 1px solid #ccc;
+                    border-radius: 8px;
+                    position: relative;
+                    padding: 10px;
+                  "
+                >
+                  <div
+                    style="
+                      position: absolute;
+                      top: -12px;
+                      left: 10px;
+                      background: #fff;
+                      padding: 0 5px;
+                    "
+                  >
+                    Web
+                  </div>
+                  <div style="display: flex; gap: 10px">
+                    <div style="flex: 1">
+                      <table
+                        style="
+                          width: 100%;
+                          border-collapse: collapse;
+                          height: 200px;
+                          font-size: 12px;
+                        "
+                      >
+                        <tbody id="webFields"></tbody>
+                      </table>
+                    </div>
+                    <div
+                      style="
+                        display: flex;
+                        flex-direction: column;
+                        justify-content: center;
+                        gap: 10px;
+                      "
+                    >
+                      <button
+                        onclick="moveFields('webFields', 'webSelectedFields')"
+                        id="moveLeft"
+                      >
+                        →
+                      </button>
+                      <button
+                        onclick="moveFields('webSelectedFields', 'webFields')"
+                        id="moveRight"
+                      >
+                        ←
+                      </button>
+                    </div>
+                    <div>
+                      <table
+                        style="
+                          width: 100%;
+                          border-collapse: collapse;
+                          display: block;
+                          max-height: 300px;
+                          overflow-y: auto;
+                        "
+                      >
+                        <thead>
+                          <tr>
+                            <th>
+                              <input
+                                type="checkbox"
+                                onclick="toggleAllCheckboxes(this, 'webSelectedFields')"
+                              />
+                            </th>
+                            <th>Field</th>
+                            <th>Acs Order</th>
+                          </tr>
+                        </thead>
+                        <tbody id="webSelectedFields"></tbody>
+                      </table>
+                    </div>
+                    <div
+                      style="
+                        display: flex;
+                        flex-direction: column;
+                        justify-content: center;
+                        gap: 10px;
+                      "
+                    >
+                      <button
+                        onclick="moveFieldUp('webSelectedFields')"
+                        id="moveUp"
+                      >
+                        ↑
+                      </button>
+                      <button
+                        onclick="moveFieldDown('webSelectedFields')"
+                        id="moveDown"
+                      >
+                        ↓
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                <div
+                  style="
+                    flex: 1;
+                    border: 1px solid #ccc;
+                    border-radius: 8px;
+                    position: relative;
+                    padding: 10px;
+                  "
+                >
+                  <div
+                    style="
+                      position: absolute;
+                      top: -12px;
+                      left: 10px;
+                      background: #fff;
+                      padding: 0 5px;
+                    "
+                  >
+                    Mobile
+                  </div>
+                  <div style="display: flex; gap: 10px">
+                    <div style="flex: 1">
+                      <table
+                        style="
+                          width: 100%;
+                          border-collapse: collapse;
+                          height: 200px;
+                          font-size: 12px;
+                        "
+                      >
+                        <tbody id="mobileFields"></tbody>
+                      </table>
+                    </div>
+                    <div
+                      style="
+                        display: flex;
+                        flex-direction: column;
+                        justify-content: center;
+                        gap: 10px;
+                      "
+                    >
+                      <button
+                        onclick="moveFields('mobileFields', 'mobileSelectedFields')"
+                        id="moveLeft"
+                      >
+                        →
+                      </button>
+                      <button
+                        onclick="moveFields('mobileSelectedFields', 'mobileFields')"
+                        id="moveRight"
+                      >
+                        ←
+                      </button>
+                    </div>
+                    <div>
+                      <table
+                        style="
+                          width: 100%;
+                          border-collapse: collapse;
+                          display: block;
+                          max-height: 300px;
+                          overflow-y: auto;
+                        "
+                      >
+                        <thead>
+                          <tr>
+                            <th>
+                              <input
+                                type="checkbox"
+                                onclick="toggleAllCheckboxes(this, 'mobileSelectedFields')"
+                              />
+                            </th>
+                            <th>Field</th>
+                            <th>Acs Order</th>
+                          </tr>
+                        </thead>
+                        <tbody id="mobileSelectedFields"></tbody>
+                      </table>
+                    </div>
+                    <div
+                      style="
+                        display: flex;
+                        flex-direction: column;
+                        justify-content: center;
+                        gap: 10px;
+                      "
+                    >
+                      <button
+                        onclick="moveFieldUp('mobileSelectedFields')"
+                        id="moveUp"
+                      >
+                        ↑
+                      </button>
+                      <button
+                        onclick="moveFieldDown('mobileSelectedFields')"
+                        id="moveDown"
+                      >
+                        ↓
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div
+                style="
+                  display: flex;
+                  justify-content: flex-end;
+                  gap: 10px;
+                  margin-top: 20px;
+                "
+              >
+                <button
+                  onclick="saveTemplate()"
+                  style="display: flex; align-items: center; gap: 5px"
+                  id="saveTemplateButton"
+                >
+                  💾 Save
+                </button>
+                <button
+                  onclick="closeTemplateDialog()"
+                  style="display: flex; align-items: center; gap: 5px"
+                >
+                  ❌ Close
+                </button>
+              </div>
+            </div>
+            <div id="search-main-div">
+              <!-- Search Form (Initially Hidden) -->
+              <div id="mainSearchForm">
+                <!-- Tabs -->
+                <!-- Tabs -->
+                <div class="mainTabButtons">
+                  <button
+                    id="basicBtn"
+                    class="activeTab"
+                    onclick="showForm('basic')"
+                  >
+                    Basic
+                  </button>
+                  <button id="advancedBtn" onclick="showForm('advanced')">
+                    Advanced
+                  </button>
+                </div>
+
+                <!-- Basic Form -->
+                <form id="basicForm" class="mainFormContainer visibleForm">
+                  <div class="mainFormGrid">
+                    <input
+                      type="text"
+                      placeholder="Caller Phone No"
+                      name="callerPhoneNo"
+                    />
+                    <input
+                      type="email"
+                      placeholder="Contact Phone No"
+                      name="contactPhoneNumber"
+                    />
+                    <input
+                      type="text"
+                      placeholder="Call Type"
+                      name="callType"
+                    />
+                    <input
+                      type="text"
+                      onfocus="(this.type='date')"
+                      onblur="(this.type='text')"
+                      placeholder="Start Date"
+                      name="startTime"
+                    />
+                    <input
+                      type="text"
+                      onfocus="(this.type='date')"
+                      onblur="(this.type='text')"
+                      placeholder="End Date"
+                      name="endTime"
+                    />
+                    <input type="text" placeholder="Feedback" name="feedback" />
+                    <input
+                      type="text"
+                      placeholder="Caller Name"
+                      name="callerName"
+                    />
+                    <input
+                      type="text"
+                      placeholder="Contact Name"
+                      name="contactName"
+                    />
+                  </div>
+                </form>
+
+                <!-- Advanced Form -->
+                <form id="advancedForm" class="mainFormContainer">
+                  <!-- Match Options -->
+                  <div class="mainMatchOptions" id="mainMatchOptions">
+                    <label>
+                      Match all the following
+                      <input
+                        type="radio"
+                        name="match"
+                        value="AND"
+                        checked
+                        onclick="updateOperators('AND')"
+                    /></label>
+
+                    <label>
+                      Match any of the following
+                      <input
+                        type="radio"
+                        name="match"
+                        value="OR"
+                        onclick="updateOperators('OR')"
+                    /></label>
+                  </div>
+
+                  <!-- Advanced Fields Container -->
+                  <div id="advancedFields">
+                    <!-- Initial Row -->
+                    <div style="margin-bottom: 10px">
+                      <div class="mainAdvancedRow" id="mainAdvancedRow">
+                        <select
+                          style="visibility: hidden"
+                          class="logic-operator-dropdown-hidden"
+                        >
+                          <option>ADD</option>
+                        </select>
+                        <select
+                          class="fieldType"
+                          onchange="handleDateFieldChange(this)"
+                        >
+                          <option value="callerPhoneNo">Caller Phone No</option>
+                          <option value="contactPhoneNumber">
+                            Contact Phone No
+                          </option>
+                          <option value="callType">Call Type</option>
+                          <option value="startTime">Start Date</option>
+                          <option value="endTime">End Date</option>
+                          <option value="contactName">Contact Name</option>
+                        </select>
+                        <select
+                          class="conditionSelect"
+                          onchange="handleConditionChange(this)"
+                        >
+                          <option value="equals">is</option>
+                          <option value="notEquals">is not</option>
+                          <option value="beginsWith">begins with</option>
+                          <option value="endsWith">ends with</option>
+                          <option value="contains">contains</option>
+                          <option value="noContains">not contains</option>
+                          <option value="isEmpty">is empty</option>
+                          <option value="isNotEmpty">is not empty</option>
+                        </select>
+                        <input
+                          type="text"
+                          class="valueInput"
+                          style="visibility: visible"
+                          id="advancedValue"
+                        />
+                      </div>
+                    </div>
+                    <!-- Action Buttons -->
+                    <div class="mainActionButtons">
+                      <button onclick="addRow()" type="button">More</button>
+                      <button
+                        onclick="removeRow()"
+                        type="button"
+                        style="display: none"
+                        id="fewerButton"
+                      >
+                        Fewer
+                      </button>
+                    </div>
+                  </div>
+                </form>
+
+                <!-- Footer Buttons -->
+                <div class="mainButtonsContainer">
+                  <button class="generateBtn" onclick="searchRecords(event)">
+                    Generate
+                  </button>
+                  <button onclick="clearForm()">Clear</button>
+                  <button id="cancelsearch" onclick="cancelSearch()">
+                    Cancel Search
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div
+            class="filter-bar flex flex-wrap items-center justify-between gap-4 mb-4"
+          >
+            <label class="flex items-center gap-2 text-gray-700">
+              Records per page:
+              <select id="recordsPerPage" class="input-field">
+                <option value="10">10</option>
+                <option value="25">25</option>
+                <option value="50" selected>50</option>
+                <option value="100">100</option>
+                <option value="250">250</option>
+                <option value="500">500</option>
+                <option value="1000">1000</option>
+              </select>
+            </label>
+            <div class="pagination-controls flex items-center gap-2">
+              <button class="pagination-button" onclick="previousPage()">
+                «
+              </button>
+              <span id="pagination-info" class="px-2 text-gray-700"
+                >0-0 / 0</span
+              >
+              <button class="pagination-button" onclick="nextPage()">»</button>
+              <button
+                class="bg-gray-200 text-gray-700 px-3 py-1 rounded-md hover:bg-gray-300 transition-colors duration-200 flex items-center"
+                onclick="refreshLog()"
+              >
+                Refresh
+              </button>
+            </div>
+            <div class="template-actions flex items-center gap-2">
+              <select id="templateDropdown" class="input-field">
+                <option value="78">Active Users</option>
+              </select>
+              <button
+                onclick="addTemplate()"
+                title="Add Template"
+                class="text-gray-600 hover:text-gray-900 text-xl"
+                style="background: none; border: none; cursor: pointer"
+              >
+                ➕
+              </button>
+              <button
+                onclick="editTemplate()"
+                title="Edit Template"
+                class="text-gray-600 hover:text-gray-900 text-xl"
+                style="background: none; border: none; cursor: pointer"
+              >
+                ✏️
+              </button>
+              <button
+                onclick="copyTemplate()"
+                title="Copy Template"
+                class="text-gray-600 hover:text-gray-900 text-xl"
+                style="background: none; border: none; cursor: pointer"
+              >
+                📋
+              </button>
+              <button
+                onclick="deleteTemplate()"
+                title="Delete Template"
+                class="text-gray-600 hover:text-gray-900 text-xl"
+                style="background: none; border: none; cursor: pointer"
+                id="deleteTemplateButton"
+              >
+                🗑️
+              </button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table
+              class="min-w-full bg-white border border-gray-200 rounded-lg"
+            >
+              <thead>
+                <tr
+                  class="bg-gray-100 text-left text-gray-600 uppercase text-sm leading-normal"
+                >
+                  <th class="py-3 px-4 text-left"></th>
+                  <th class="py-3 px-4 text-left">RECEIVED DATE</th>
+                  <th class="py-3 px-4 text-left">STATUS</th>
+                  <th class="py-3 px-4 text-left">LEAD GEN ID</th>
+                  <th class="py-3 px-4 text-left">FAILED REASON</th>
+                </tr>
+              </thead>
+              <tbody class="text-gray-700 text-sm" id="logTableBody">
+
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script>
+      // Placeholder for other functions or global variables
+      let currentPage = 0;
+      let totalPages = 0;
+      let templatesArray = []; // To store fetched templates
+      const allFields = [
+        {
+          value: "webHookId",
+          label: "Form ID",
+          type: "text",
+          visible: true,
+          searchId: "webHookId",
+          searchMode: "all",
+        },
+        {
+          value: "createdAt",
+          label: "Created At",
+          type: "datetime",
+          visible: true,
+          searchId: "createdAt",
+          searchMode: "all",
+        },
+        {
+          value: "status",
+          label: "Status",
+          type: "text",
+          visible: true,
+          searchId: "status",
+          searchMode: "all",
+        },
+        {
+          value: "failedReason",
+          label: "Failed Reason",
+          type: "text",
+          visible: true,
+          searchId: "failedReason",
+          searchMode: "all",
+        },
+      ];
+
+      const dateFields = ["createdAt"];
+
+      const dateTimeFields = [];
+
+      function populateLeadFilterDropdown(templates) {
+        const dropdown = document.getElementById("templateDropdown");
+        dropdown.innerHTML = ""; // Clear existing options
+
+        templates.forEach((template) => {
+          const option = document.createElement("option");
+          option.value = template.templateId;
+          option.textContent = template.name;
+          dropdown.appendChild(option);
+        });
+        const storedTemplateId = localStorage.getItem("selectedTemplateId");
+        if (
+          storedTemplateId &&
+          templates.some(
+            (template) => template.templateId === parseInt(storedTemplateId)
+          )
+        ) {
+          dropdown.value = storedTemplateId; // Set default value from localStorage
+        } else if (templates.length > 0) {
+          dropdown.value = templates[0].templateId; // Set default value to the first template
+          localStorage.setItem("selectedTemplateId", templates[0].templateId); // Store the first template ID in localStorage
+        }
+        //   dropdown.value = templates[0].id; // Set default value to the first template
+      }
+
+      // Function to activate tabs and show/hide views
+      function activateTabAndShowView(tabButton, viewDiv) {
+        document
+          .querySelectorAll(".tab-button")
+          .forEach((btn) => btn.classList.remove("active"));
+        document
+          .querySelectorAll("#contentArea > div")
+          .forEach((div) => div.classList.add("hidden")); // Hide all direct children of contentArea
+        tabButton?.classList.add("active");
+        viewDiv.classList.remove("hidden");
+        // goBackBtn.classList.add("hidden"); // Hide go back by default on tab switch
+        // When switching to View Log, ensure addTemplateDiv is hidden by default
+        if (viewDiv.id === "viewLogView") {
+          const addTemplateDiv = document.getElementById("addTemplateDiv");
+          if (addTemplateDiv) {
+            addTemplateDiv.style.display = "none";
+          }
+        }
+      }
+
+      function searchRecords(event) {
+        event.preventDefault();
+        const activeForm = document.querySelector(".activeTab").id;
+        if (activeForm === "basicBtn") {
+          basicRecordsSearch();
+        } else if (activeForm === "advancedBtn") {
+          const recordsPerPage = document.getElementById("recordsPerPage");
+          fetchRecords(currentPage, recordsPerPage.value,getAdvancedSearchFormRows());
+        }
+      }
+
+      function basicRecordsSearch() {
+        const basicForm = document.getElementById("basicForm");
+        const inputs = basicForm.querySelectorAll("input, select, textarea");
+        const queryParams = new URLSearchParams();
+        const recordsPerPage = document.getElementById("recordsPerPage");
+        let pageSize = parseInt(recordsPerPage ? recordsPerPage.value : 50);
+        const searchCriteriaList = {criteriaList:[],operations:[]}
+        inputs.forEach((input,index) => {
+          if (input.name && input.value.trim() !== "") {
+            queryParams.append(input.name, input.value.trim());
+            searchCriteriaList.criteriaList.push({
+              key:input.name,
+              value:input.value.trim(),
+              operation:"equals"
+            })
+            if(index>0){
+              searchCriteriaList.operations.add("AND");
+            }
+          }
+        });
+        fetchRecords(currentPage, recordsPerPage.value, searchCriteriaList);
+      }
+
+      // Placeholder for fetchRecords - this needs to be implemented based on actual API
+      async function fetchRecords(page = 1, size = 50, filters = {}) {
+        console.log("Fetching records...", { page, size, filters });
+        const recordsPerPageSelect = document.getElementById("recordsPerPage");
+        const recordsPerPage = recordsPerPageSelect
+          ? recordsPerPageSelect.value
+          : 50;
+        let url = `/api/webhook-logs/advanced-search?page=${page}&size=${recordsPerPage}`;
+        if (Object.keys(filters).length > 0) {
+          // In a real application, you'd serialize filters into query parameters
+          // For this example, we'll just log them.
+          console.log("Applying filters:", filters);
+          // Example of how you might add them to the URL for a GET request:
+          // url += `&criteriaList=${encodeURIComponent(JSON.stringify(filters.criteriaList))}`;
+          // url += `&operations=${encodeURIComponent(JSON.stringify(filters.operations))}`;
+        }
+        // Mock API call
+        try {
+          const response = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body:
+              Object.keys(filters).length > 0
+                ? JSON.stringify(filters)
+                : undefined,
+          });
+          const data = await response.json();
+          totalPages = data.totalPages; // Assuming API returns total pages
+          const startIndex =
+            data.pageable.pageNumber * data.pageable.pageSize + 1;
+          let endIndex = startIndex + data.content.length - 1;
+          if (endIndex > data.totalElements) {
+            endIndex = data.totalElements;
+          }
+          const paginationInfo = document.getElementById("pagination-info");
+          paginationInfo.innerHTML = `${startIndex} - ${endIndex} / ${data.totalElements}`;
+          renderTable(data.content);
+        } catch (error) {
+          console.error("Error fetching records:", error);
+        }
+      }
+
+      function renderTable(data) {
+        const logTableBody = document.querySelector("#logTableBody");
+        logTableBody.innerHTML = ""; // Clear existing rows
+
+        data.forEach((record) => {
+          const row = document.createElement("tr");
+          row.classList.add("border-b", "border-gray-200", "hover:bg-gray-50");
+
+          const date = new Date(record.createdAt);
+          const formattedDate = date.toLocaleDateString("en-GB", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+          });
+          const formattedTime = date.toLocaleTimeString("en-US", {
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: true,
+          });
+
+          row.innerHTML = `
+                <td class="py-3 px-4">
+                    <input type="checkbox" class="form-checkbox h-4 w-4 text-green-600 rounded" />
+                </td>
+                <td class="py-3 px-4">${formattedDate}<br />${formattedTime}</td>
+                <td class="py-3 px-4">${record.status}</td>
+                <td class="py-3 px-4">${record.webHookId}</td>
+                <td class="py-3 px-4">${record.failedReason}</td>
+            `;
+          logTableBody.appendChild(row);
+        });
+      }
+
+      // Placeholder for refreshLog function
+      function refreshLog() {
+        console.log("Refreshing log...");
+        fetchRecords(
+          currentPage,
+          document.getElementById("recordsPerPage").value
+        );
+      }
+
+      // Placeholder for previousPage function
+      function previousPage() {
+        console.log("Previous page clicked.");
+        if (currentPage > 1) {
+          currentPage--;
+          fetchRecords(
+            currentPage,
+            document.getElementById("recordsPerPage").value,
+            getAdvancedFilters()
+          );
+        }
+      }
+
+      // Placeholder for nextPage function
+      function nextPage() {
+        console.log("Next page clicked.");
+        // In a real app, you'd check against totalPages from the API
+        if (currentPage < totalPages) {
+          currentPage++;
+          fetchRecords(
+            currentPage,
+            document.getElementById("recordsPerPage").value,
+            getAdvancedFilters()
+          );
+        }
+      }
+
+      // Placeholder for getAdvancedFilters function
+      function getAdvancedFilters() {
+        const rows = document.querySelectorAll(".mainAdvancedRow");
+        const conjunctions = [];
+        const searchCriteria = [];
+        rows.forEach((row, index) => {
+          const key = row.querySelector(".fieldType").value;
+          let operation = row.querySelector(".conditionSelect").value;
+          let value = row.querySelector(".valueInput").value;
+
+          if (dateFields.includes(key) || dateTimeFields.includes(key)) {
+            const dateCondition = row.querySelector(".dateCondition").value;
+            if (dateCondition === "Custom") {
+              value = JSON.stringify({
+                startDate:
+                  row
+                    .querySelector("#customDateInputs")
+                    .querySelector(`#${key}startDate`).value +
+                  (dateFields.includes(key) ? "T00:00" : ""),
+                endDate:
+                  row
+                    .querySelector("#customDateInputs")
+                    .querySelector(`#${key}endDate`).value +
+                  (dateFields.includes(key) ? "T23:59" : ""),
+              });
+            } else {
+              value = dateCondition;
+            }
+            operation = dateFields.includes(key) ? "date" : "dateTime";
+          }
+
+          if (key && operation && value) {
+            searchCriteria.push({ key, operation, value });
+          } else if (
+            (operation === "isEmpty" ||
+              operation === "isNotEmpty" ||
+              operation === "isCurrentUser" ||
+              operation === "isNotCurrentUser") &&
+            key &&
+            operation
+          ) {
+            searchCriteria.push({ key, operation });
+          }
+
+          if (index > 0) {
+            const conjunction = row.querySelector(
+              ".logic-operator-dropdown"
+            ).value;
+            if (conjunction) {
+              conjunctions.push(conjunction);
+            }
+          }
+        });
+
+        return {
+          criteriaList: searchCriteria,
+          operations: conjunctions,
+        };
+      }
+
+      function addTemplate() {
+        const addTemplateDiv = document.getElementById("addTemplateDiv");
+
+        if (addTemplateDiv) {
+          //closeSearch();
+          showAdvancedSearch();
+          // document.querySelector('#basicBtn').disabled= true;
+          addTemplateDiv.style.display = "block";
+          const templateNameInput = document.getElementById("templateName");
+          templateNameInput.value = "";
+          const webSelectedFields =
+            document.getElementById("webSelectedFields");
+          const mobileSelectedFields = document.getElementById(
+            "mobileSelectedFields"
+          );
+          const webFields = document.getElementById("webFields");
+          const mobileFields = document.getElementById("mobileFields");
+
+          if (
+            webSelectedFields &&
+            mobileSelectedFields &&
+            webFields &&
+            mobileFields
+          ) {
+            // Clear selected fields
+            webSelectedFields.innerHTML = "";
+            mobileSelectedFields.innerHTML = "";
+
+            // Add all fields back to the left panel
+            webFields.innerHTML = "";
+            mobileFields.innerHTML = "";
+
+            allFields.forEach((field) => {
+              const row = document.createElement("tr");
+              row.innerHTML = `
+                      <td style="padding: 5px;"><input type="checkbox" value="${field.name}" /></td>
+                      <td style="padding: 5px;">${field.label}</td>
+                  `;
+              webFields.appendChild(row);
+
+              const mobileRow = row.cloneNode(true);
+              mobileFields.appendChild(mobileRow);
+            });
+          }
+        } else {
+          console.error("Add Template Div not found in the DOM");
+        }
+      }
+
+      function showAdvancedSearch(searchCriteriaList) {
+        removeExtraAdvancedRows();
+        const basicForm = document.getElementById("basicForm");
+        const advancedForm = document.getElementById("advancedForm");
+        const basicBtn = document.getElementById("basicBtn");
+        const advancedBtn = document.getElementById("advancedBtn");
+
+        if (basicForm) basicForm.style.display = "none";
+        if (advancedForm) advancedForm.style.display = "block";
+        if (basicBtn) basicBtn.style.display = "none";
+        if (advancedBtn) advancedBtn.style.display = "none";
+        if (
+          searchCriteriaList &&
+          searchCriteriaList.criteriaList &&
+          searchCriteriaList.operations
+        ) {
+          populateAdvancedFormRows(searchCriteriaList);
+        }
+        document.querySelector("#mainSearchForm").style.display = "block";
+      }
+      function removeExtraAdvancedRows() {
+        const advancedForm = document.getElementById("advancedForm");
+        const mainAdvancedRow = document.getElementById("mainAdvancedRow");
+        const advancedFormRows =
+          advancedForm.querySelectorAll(".mainAdvancedRow");
+        advancedFormRows.forEach((row) => {
+          if (row !== mainAdvancedRow) {
+            row.remove();
+          }
+        });
+        const fewerButton = document.querySelector("#fewerButton");
+        if (fewerButton) {
+          fewerButton.style.display = "none";
+        }
+      }
+      function moveFields(moveFrom, moveTo) {
+        if (
+          moveFrom === "webFields" ||
+          moveFrom === "mobileFields" ||
+          moveFrom === "editWebFields" ||
+          moveFrom === "editMobileFields"
+        ) {
+          const fromTbody = document.getElementById(moveFrom);
+          const toTbody = document.getElementById(
+            moveFrom === "webFields"
+              ? "webSelectedFields"
+              : "mobileSelectedFields"
+          );
+
+          if (!fromTbody || !toTbody) {
+            console.error("Source or destination table not found in the DOM");
+            return;
+          }
+
+          const selectedRows = Array.from(
+            fromTbody.querySelectorAll("tr input[type='checkbox']:checked")
+          ).map((checkbox) => checkbox.closest("tr"));
+
+          selectedRows.forEach((row) => {
+            const newRow = row.cloneNode(true);
+            const sortDropdown = document.createElement("select");
+            sortDropdown.classList.add("sort-dropdown");
+            const ascOption = document.createElement("option");
+            ascOption.value = "ASC";
+            ascOption.textContent = "ASC";
+            const descOption = document.createElement("option");
+            descOption.value = "DESC";
+            descOption.textContent = "DESC";
+            //   sortDropdown.style.width = "80%";
+            //   sortDropdown.style.border = "1px solid #ccc";
+            //   sortDropdown.style.margin = "10px auto";
+            //   sortDropdown.style.display = "block";
+            //   sortDropdown.style.textAlign = "center";
+            //   sortDropdown.style.appearance = "none";
+            //   sortDropdown.style.background = "none";
+            sortDropdown.appendChild(ascOption);
+            sortDropdown.appendChild(descOption);
+            const sortDropdownCell = document.createElement("td");
+            sortDropdownCell.appendChild(sortDropdown);
+            newRow.appendChild(sortDropdownCell);
+            // newRow.appendChild(sortDropdown);
+            const checkbox = newRow.querySelector("input[type='checkbox']");
+            if (checkbox) {
+              checkbox.checked = false;
+            }
+            toTbody.appendChild(newRow);
+            row.remove();
+          });
+        } else if (
+          moveFrom === "webSelectedFields" ||
+          moveFrom === "mobileSelectedFields" ||
+          moveFrom === "editWebSelectedFields" ||
+          moveFrom === "editMobileSelectedFields"
+        ) {
+          const fromTbody = document.getElementById(moveFrom);
+          const toTbody = document.getElementById(
+            moveFrom === "webSelectedFields" ? "webFields" : "mobileFields"
+          );
+
+          if (!fromTbody || !toTbody) {
+            console.error("Source or destination table not found in the DOM");
+            return;
+          }
+
+          const selectedRows = Array.from(
+            fromTbody.querySelectorAll("tr input[type='checkbox']:checked")
+          ).map((checkbox) => checkbox.closest("tr"));
+
+          selectedRows.forEach((row) => {
+            const newRow = row.cloneNode(true);
+            const sortDropdownCell = newRow.querySelector("td:last-child");
+            if (sortDropdownCell) {
+              sortDropdownCell.remove();
+            }
+            const checkbox = newRow.querySelector("input[type='checkbox']");
+            if (checkbox) {
+              checkbox.checked = false;
+            }
+            toTbody.appendChild(newRow);
+            row.remove();
+          });
+        } else {
+          console.error("Invalid moveFrom value");
+        }
+      }
+
+      function saveTemplate() {
+        let url = "/api/template/add";
+        const saveButton = document.getElementById("saveTemplateButton");
+        if (saveButton && saveButton.getAttribute("data-mode") === "edit") {
+          const templateDropdown = document.getElementById("templateDropdown");
+          if (templateDropdown) {
+            const templateId = templateDropdown.value;
+            url = `/api/template/edit/${templateId}`;
+          }
+        }
+        const templateName = document.getElementById("templateName").value;
+        const webSelectedFields = document
+          .getElementById("webSelectedFields")
+          .querySelectorAll("tr");
+        const mobileSelectedFields = document
+          .getElementById("mobileSelectedFields")
+          .querySelectorAll("tr");
+
+        const isPrivate = document.getElementById("templateVisibility").checked;
+
+        const webFields = Array.from(webSelectedFields).map((row) => {
+          return {
+            fieldName: row.querySelector("td:nth-child(2)").textContent,
+            fieldId: row.querySelector("input[type='checkbox']").value,
+            sortOrder: row.querySelector(".sort-dropdown").value,
+          };
+        });
+
+        const mobileFields = Array.from(mobileSelectedFields).map((row) => {
+          return {
+            fieldName: row.querySelector("td:nth-child(2)").textContent,
+            fieldId: row.querySelector("input[type='checkbox']").value,
+            sortOrder: row.querySelector(".sort-dropdown").value,
+          };
+        });
+
+        const templateData = {
+          name: templateName,
+          webFields: JSON.stringify(webFields),
+          mobileFields: JSON.stringify(mobileFields),
+          searchCriteriaList: JSON.stringify(getAdvancedSearchFormRows()),
+          userId: "Admin_User",
+          privateTemplate: isPrivate,
+          pageId: "webhook_log",
+        };
+
+        fetch(url, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(templateData),
+        })
+          .then((response) => response.text())
+          .then((data) => {
+            alert("Template saved successfully!");
+            location.reload();
+          })
+          .catch((error) => {
+            console.error("Error saving template:", error);
+            alert("Error saving template. Please try again.");
+          });
+      }
+
+      function populateAdvancedFormFields() {
+        const fieldTypeDropdown = document.querySelector(".fieldType");
+        if (fieldTypeDropdown) {
+          fieldTypeDropdown.innerHTML = ""; // Clear existing options
+          allFields.forEach((field) => {
+            if (
+              field.visible === false ||
+              field.searchMode === "basic" ||
+              field.searchMode === "none" ||
+              !field.searchMode
+            ) {
+              return; // Skip rendering if the field is not visible
+            }
+            const option = document.createElement("option");
+            option.value = field.searchId;
+            option.textContent = field.label;
+            fieldTypeDropdown.appendChild(option);
+          });
+        }
+      }
+      function populateBasicFormFields() {
+        const basicFormGrid = document.querySelector(
+          "#basicForm .mainFormGrid"
+        );
+        if (!basicFormGrid) {
+          console.error("Basic form grid not found in the DOM");
+          return;
+        }
+
+        basicFormGrid.innerHTML = ""; // Clear existing fields
+
+        allFields.forEach((field) => {
+          if (
+            field.visible === false ||
+            field.searchMode === "advanced" ||
+            field.searchMode === "none" ||
+            !field.searchMode
+          ) {
+            return; // Skip rendering if the field is not visible or not for basic search
+          }
+
+          const fieldWrapper = document.createElement("div");
+          fieldWrapper.classList.add("form-group");
+
+          const label = document.createElement("label");
+          label.textContent = field.label;
+          label.setAttribute("for", field.name);
+          fieldWrapper.appendChild(label);
+
+          let inputElement;
+
+          switch (field.type) {
+            case "text":
+            case "email":
+            case "number":
+            case "date":
+              inputElement = document.createElement("input");
+              inputElement.type = field.type;
+              break;
+
+            case "textarea":
+              inputElement = document.createElement("textarea");
+              break;
+
+            case "select":
+              inputElement = document.createElement("select");
+              if (field.options) {
+                field.options.split(" | ").forEach((option) => {
+                  const optionElement = document.createElement("option");
+                  optionElement.value = option;
+                  optionElement.textContent = option;
+                  inputElement.appendChild(optionElement);
+                });
+              }
+              break;
+
+            case "checkbox":
+              inputElement = document.createElement("input");
+              inputElement.type = "checkbox";
+              break;
+
+            case "radio":
+              inputElement = document.createElement("div");
+              if (field.options && Array.isArray(field.options)) {
+                field.options.forEach((option) => {
+                  const radioWrapper = document.createElement("div");
+                  const radioInput = document.createElement("input");
+                  radioInput.type = "radio";
+                  radioInput.name = field.name;
+                  radioInput.value = option.value;
+
+                  const radioLabel = document.createElement("label");
+                  radioLabel.textContent = option.label;
+
+                  radioWrapper.appendChild(radioInput);
+                  radioWrapper.appendChild(radioLabel);
+                  inputElement.appendChild(radioWrapper);
+                });
+              }
+              break;
+
+            default:
+              inputElement = document.createElement("input");
+              inputElement.type = "text"; // Default to text input if type is unknown
+              break;
+          }
+
+          if (inputElement) {
+            if (
+              field.type !== "number" &&
+              field.type !== "date" &&
+              field.type !== "dateTime" &&
+              field.type !== "select"
+            ) {
+              inputElement.addEventListener(
+                "input",
+                debounce((event) => {
+                  const inputValue = event.target.value;
+                  if (inputValue.trim() !== "") {
+                    fetch(
+                      `/api/fieldSearch/WebhookLog/${field.searchId}/${inputValue}`
+                    )
+                      .then((response) => response.json())
+                      .then((data) => {
+                        console.log("Search results:", data);
+                        // Create a dropdown to display search results
+                        const dropdown = document.createElement("ul");
+                        dropdown.classList.add("search-results-dropdown");
+
+                        // Populate the dropdown with search results
+                        data.forEach((item) => {
+                          const listItem = document.createElement("li");
+                          listItem.textContent = item; // Adjust based on your data structure
+                          listItem.addEventListener("click", () => {
+                            inputElement.value = item; // Populate the input field with the selected value
+                            dropdown.remove(); // Remove the dropdown after selection
+                          });
+                          dropdown.appendChild(listItem);
+                        });
+                        // Position the dropdown near the input field
+                        dropdown.style.position = "absolute";
+                        dropdown.style.top = `${
+                          inputElement.offsetTop + inputElement.offsetHeight
+                        }px`;
+                        dropdown.style.left = `${inputElement.offsetLeft}px`;
+                        dropdown.style.zIndex = "1000";
+                        dropdown.style.backgroundColor = "#fff";
+                        dropdown.style.border = "1px solid #ccc";
+                        dropdown.style.boxShadow =
+                          "0 4px 6px rgba(0, 0, 0, 0.1)";
+                        dropdown.style.padding = "5px";
+                        dropdown.style.listStyle = "none";
+                        dropdown.style.maxHeight = "150px";
+                        dropdown.style.overflowY = "auto";
+                        dropdown.style.width = `${inputElement.offsetWidth}px`;
+
+                        // Close the dropdown if clicked outside
+                        document.addEventListener("click", (event) => {
+                          if (
+                            !dropdown.contains(event.target) &&
+                            event.target !== inputElement
+                          ) {
+                            dropdown.remove();
+                          }
+                        });
+                        // Remove any existing dropdown and append the new one
+                        const existingDropdown =
+                          inputElement.parentNode.querySelector(
+                            ".search-results-dropdown"
+                          );
+                        if (existingDropdown) {
+                          existingDropdown.remove();
+                        }
+                        inputElement.parentNode.appendChild(dropdown);
+                      })
+                      .catch((error) =>
+                        console.error("Error fetching field search:", error)
+                      );
+                  }
+                }, 3000)
+              ); // Adjust debounce delay as needed
+            }
+
+            // Debounce function
+            function debounce(func, delay) {
+              let timeout;
+              return function (...args) {
+                clearTimeout(timeout);
+                timeout = setTimeout(() => func.apply(this, args), delay);
+              };
+            }
+            inputElement.id = field.name;
+            inputElement.name = field.searchId;
+            fieldWrapper.appendChild(inputElement);
+          }
+
+          basicFormGrid.appendChild(fieldWrapper);
+        });
+      }
+
+      handleDateFieldChange = function (selectElem) {
+        const conditionDropdown = selectElem.nextElementSibling;
+        const valueInput = conditionDropdown.nextElementSibling;
+        const mainAdvancedRow = valueInput.closest(".mainAdvancedRow");
+        // Check if the selected field is a date-related field
+        if (
+          dateFields.includes(selectElem.value) ||
+          dateTimeFields.includes(selectElem.value)
+        ) {
+          // Hide the condition dropdown
+          if (mainAdvancedRow.querySelector(".dateCondition")) {
+            mainAdvancedRow.querySelector(".dateCondition").value = "Today";
+            handleDateConditionChange({
+              target: mainAdvancedRow.querySelector(".dateCondition"),
+            });
+            return;
+          }
+          conditionDropdown.style.display = "none";
+          valueInput.style.display = "none";
+          // Change valueInput type to select and populate it with options
+          const dateCondition = document.createElement("select");
+          dateCondition.classList.add("conditionSelect");
+          dateCondition.id = "advancedValue";
+          dateCondition.classList.add("dateCondition");
+          dateCondition.innerHTML = `
+        <option value="Custom">Custom</option>
+        <option value="Today" selected>Today</option>
+        <option value="Yesterday">Yesterday</option>
+        <option value="Tomorrow">Tomorrow</option>
+        <option value="Last_Week">Last Week</option>
+        <option value="Current_Week">Current week</option>
+        <option value="Next_Week">Next Week</option>
+        <option value="Last_Month">Last Month</option>
+        <option value="Current_Month">Current Month</option>
+        <option value="Next_Month">Next Month</option>
+        <option value="Last_7_Days">Last 7 Days</option>
+        <option value="Next_7_Days">Next 7 Days</option>
+        <option value="Last_30_Days">Last 30 Days</option>
+        <option value="Next_30_Days">Next 30 Days</option>
+        <option value="Last_60_Days">Last 60 Days</option>
+        <option value="Next_60_Days">Next 60 Days</option>
+        <option value="Last_90_Days">Last 90 Days</option>
+        <option value="Next_90_Days">Next 90 Days</option>
+        <option value="1_Quarter">1 Quarter</option>
+        <option value="2_Quarter">2 Quarter</option>
+        <option value="3_Quarter">3 Quarter</option>
+        <option value="4_Quarter">4 Quarter</option>
+        <option value="Last_Quarter">Last Quarter</option>
+        <option value="Current_Quarter">Current Quarter</option>
+        <option value="Next_Quarter">Next Quarter</option>
+        <option value="Current_Year">Current Year</option>
+        <option value="Next_Year">Next Year</option>
+        <option value="Last_Year">Last Year</option>
+        <option value="QTD">QTD(Quarter Start Till Date)</option>
+        <option value="MTD">MTD(Month start to till date)</option>
+        <option value="YTD">YTD(Start of year to till date)</option>
+        <option value="Date_is_not_empty">Date is not empty</option>
+        <option value="Date_is_empty">Date is empty</option>
+    `;
+          mainAdvancedRow.appendChild(dateCondition);
+          dateCondition.addEventListener("change", function (e) {
+            handleDateConditionChange(e);
+          });
+
+          function handleDateConditionChange(e) {
+            const selectedCondition = e.target.value;
+            if (selectedCondition === "Custom") {
+              const customDateInputs = document.createElement("div");
+              customDateInputs.id = "customDateInputs";
+              customDateInputs.innerHTML = `
+      <label for=${
+        selectElem.value + "startDate"
+      } class="custom-date-input">Start Date:</label>
+      <input type=${
+        dateTimeFields.includes(selectElem.value) ? "datetime-local" : "date"
+      } class="custom-date-input" placeholder="Start Date" id=${
+                selectElem.value + "startDate"
+              } />
+      <label for=${
+        selectElem.value + "endDate"
+      } class="custom-date-input">End Date:</label>
+      <input type=${
+        dateTimeFields.includes(selectElem.value) ? "datetime-local" : "date"
+      } class="custom-date-input" placeholder="End Date" id=${
+                selectElem.value + "endDate"
+              } />
+    `;
+              if (mainAdvancedRow) {
+                mainAdvancedRow.appendChild(customDateInputs);
+              }
+            } else {
+              // Remove custom date inputs if they exist
+              const customDateInputs =
+                mainAdvancedRow.querySelector("#customDateInputs");
+              if (customDateInputs) customDateInputs.remove();
+            }
+          }
+        } else {
+          // Restore default condition options
+          conditionDropdown.style.display = "block"; // Show the condition dropdown
+          valueInput.style.display = "block"; // Show the value input
+          conditionDropdown.innerHTML = `
+                <option value="equals">is</option>
+                  <option value="notEquals">is not</option>
+                  <option value="beginsWith">begins with</option>
+                  <option value="endsWith">ends with</option>
+                  <option value="contains">contains</option>
+                  <option value="noContains">not contains</option>
+                  <option value="isEmpty">is empty</option>
+                  <option value="isNotEmpty">is not empty</option>
+            `;
+          conditionDropdown.innerHTML =
+            conditionDropdown.innerHTML +
+            `${
+              selectElem.value === "leadOwner"
+                ? `<option value="isCurrentUser">is current user</option>
+      <option value="isNotCurrentUser">is not current user</option>
+      <option value="reportsTo">reports to</option>`
+                : ""
+            }`;
+          valueInput.type = "text"; // Change input type back to text
+          mainAdvancedRow
+            .querySelectorAll(".custom-date-input")
+            .forEach((input) => {
+              input.remove(); // Remove custom date inputs if they exist
+            });
+          mainAdvancedRow
+            .querySelectorAll(".dateCondition")
+            .forEach((select) => {
+              select.remove(); // Remove date condition select if it exists
+            });
+          handleConditionChange(conditionDropdown);
+        }
+
+        // Call handleConditionChange to hide/show input based on current condition.
+      };
+
+      // NEW: Define handleConditionChange globally
+      function handleConditionChange(conditionSelect) {
+        // Find the parent row
+        const row = conditionSelect.closest(".mainAdvancedRow");
+
+        // Ensure the row was found
+        if (!row) {
+          console.error("Could not find parent row for conditionSelect");
+          return;
+        }
+
+        // Find the valueInput within the row
+        const valueInput = row.querySelector(".valueInput");
+
+        // Ensure the valueInput was found
+        if (!valueInput) {
+          console.error("Could not find valueInput in the row");
+          return;
+        }
+
+        const selectedCondition = conditionSelect.value;
+        console.log("14. Selected condition:", selectedCondition);
+
+        if (
+          selectedCondition === "isEmpty" ||
+          selectedCondition === "isNotEmpty" ||
+          selectedCondition === "isCurrentUser" ||
+          selectedCondition === "isNotCurrentUser"
+        ) {
+          valueInput.style.display = "none"; // Hide input for these conditions
+        } else {
+          valueInput.style.display = "block"; // Show input for other conditions
+        }
+      }
+
+      function populateAdvancedFormRows(searchCriteriaList) {
+        const advancedForm = document.getElementById("advancedForm");
+        const mainAdvancedRow = document.getElementById("mainAdvancedRow");
+
+        searchCriteriaList.criteriaList.forEach((criteria, index) => {
+          const newRow = mainAdvancedRow.cloneNode(true);
+          newRow.style.display = "block";
+
+          // Set field type and value
+          const fieldTypeSelect = newRow.querySelector(".fieldType");
+          fieldTypeSelect.value = criteria.key;
+          fieldTypeSelect.innerText = criteria.fieldName;
+
+          // Handle condition and value input
+          const conditionSelect = newRow.querySelector(".conditionSelect");
+          const valueInput = newRow.querySelector(".valueInput");
+
+          if (
+            criteria.operation === "date" ||
+            criteria.operation === "dateTime"
+          ) {
+            // Replace conditionSelect with dateCondition dropdown
+            const dateCondition = document.createElement("select");
+            dateCondition.classList.add("conditionSelect", "dateCondition");
+            dateCondition.innerHTML = `
+      <option value="Custom">Custom</option>
+      <option value="Today" selected>Today</option>
+      <option value="Yesterday">Yesterday</option>
+      <option value="Tomorrow">Tomorrow</option>
+      <option value="Last_Week">Last Week</option>
+      <option value="Current_Week">Current week</option>
+      <option value="Next_Week">Next Week</option>
+      <option value="Last_Month">Last Month</option>
+      <option value="Current_Month">Current Month</option>
+      <option value="Next_Month">Next Month</option>
+      <option value="Last_7_Days">Last 7 Days</option>
+      <option value="Next_7_Days">Next 7 Days</option>
+      <option value="Last_30_Days">Last 30 Days</option>
+      <option value="Next_30_Days">Next 30 Days</option>
+      <option value="Last_60_Days">Last 60 Days</option>
+      <option value="Next_60_Days">Next 60 Days</option>
+      <option value="Last_90_Days">Last 90 Days</option>
+      <option value="Next_90_Days">Next 90 Days</option>
+      <option value="1_Quarter">1 Quarter</option>
+      <option value="2_Quarter">2 Quarter</option>
+      <option value="3_Quarter">3 Quarter</option>
+      <option value="4_Quarter">4 Quarter</option>
+      <option value="Last_Quarter">Last Quarter</option>
+      <option value="Current_Quarter">Current Quarter</option>
+      <option value="Next_Quarter">Next Quarter</option>
+      <option value="Current_Year">Current Year</option>
+      <option value="Next_Year">Next Year</option>
+      <option value="Last_Year">Last Year</option>
+      <option value="QTD">QTD(Quarter Start Till Date)</option>
+      <option value="MTD">MTD(Month start to till date)</option>
+      <option value="YTD">YTD(Start of year to till date)</option>
+      <option value="Date_is_not_empty">Date is not empty</option>
+      <option value="Date_is_empty">Date is empty</option>
+      `;
+            conditionSelect.replaceWith(dateCondition);
+
+            // Handle custom date inputs if "Custom" is selected
+            dateCondition.addEventListener("change", function (e) {
+              const selectedCondition = e.target.value;
+              const customDateInputs =
+                newRow.querySelector("#customDateInputs");
+
+              if (selectedCondition === "Custom") {
+                if (!customDateInputs) {
+                  const customInputs = document.createElement("div");
+                  customInputs.id = "customDateInputs";
+                  customInputs.innerHTML = `
+          <label for="${
+            criteria.key
+          }startDate" class="custom-date-input">Start Date:</label>
+          <input type="${
+            criteria.operation === "date" ? "date" : "datetime-local"
+          }" class="custom-date-input" id="${criteria.key}startDate" />
+          <label for="${
+            criteria.key
+          }endDate" class="custom-date-input">End Date:</label>
+          <input type="${
+            criteria.operation === "date" ? "date" : "datetime-local"
+          }" class="custom-date-input" id="${criteria.key}endDate" />
+        `;
+                  newRow.appendChild(customInputs);
+                }
+              } else if (customDateInputs) {
+                customDateInputs.remove();
+              }
+            });
+          } else {
+            // Set condition and value for non-date fields
+            conditionSelect.value = criteria.operation;
+            valueInput.value = criteria.value;
+          }
+
+          // Set logic operator
+          const logicOperatorDropdown = document.createElement("select");
+          logicOperatorDropdown.classList.add("logic-operator-dropdown");
+          const andOption = document.createElement("option");
+          andOption.value = "AND";
+          andOption.textContent = "AND";
+          const orOption = document.createElement("option");
+          orOption.value = "OR";
+          orOption.textContent = "OR";
+          if (index > 0) {
+            searchCriteriaList.operations[index - 1] === "AND"
+              ? (andOption.selected = true)
+              : (orOption.selected = true);
+          }
+          logicOperatorDropdown.appendChild(andOption);
+          logicOperatorDropdown.appendChild(orOption);
+          newRow.appendChild(logicOperatorDropdown);
+
+          // Add remove button
+          const removeButton = document.createElement("button");
+          removeButton.textContent = "Remove";
+          removeButton.classList.add("remove-row-button");
+          removeButton.addEventListener("click", function () {
+            newRow.remove();
+          });
+          newRow.appendChild(removeButton);
+
+          advancedForm.appendChild(newRow);
+        });
+      }
+
+      function getAdvancedSearchFormRows() {
+        const rows = document.querySelectorAll(".mainAdvancedRow");
+        const conjunctions = [];
+        const searchCriteria = [];
+        rows.forEach((row, index) => {
+          const key = row.querySelector(".fieldType").value;
+          let operation = row.querySelector(".conditionSelect").value;
+          let value = row.querySelector(".valueInput").value;
+
+          if (dateFields.includes(key) || dateTimeFields.includes(key)) {
+            const dateCondition = row.querySelector(".dateCondition").value;
+            if (dateCondition === "Custom") {
+              value = JSON.stringify({
+                startDate:
+                  row
+                    .querySelector("#customDateInputs")
+                    .querySelector(`#${key}startDate`).value +
+                  (dateFields.includes(key) ? "T00:00" : ""),
+                endDate:
+                  row
+                    .querySelector("#customDateInputs")
+                    .querySelector(`#${key}endDate`).value +
+                  (dateFields.includes(key) ? "T23:59" : ""),
+              });
+            } else {
+              value = dateCondition;
+            }
+            operation = dateFields.includes(key) ? "date" : "dateTime";
+          }
+
+          if (key && operation && value) {
+            searchCriteria.push({ key, operation, value });
+          } else if (
+            (operation === "isEmpty" ||
+              operation === "isNotEmpty" ||
+              operation === "isCurrentUser" ||
+              operation === "isNotCurrentUser") &&
+            key &&
+            operation
+          ) {
+            searchCriteria.push({ key, operation });
+          }
+
+          if (index > 0) {
+            const conjunction = row.querySelector(
+              ".logic-operator-dropdown"
+            ).value;
+            if (conjunction) {
+              conjunctions.push(conjunction);
+            }
+          }
+        });
+
+        return {
+          criteriaList: searchCriteria,
+          operations: conjunctions,
+        };
+      }
+      function editTemplate() {
+        const addTemplateDiv = document.getElementById("addTemplateDiv");
+        if (addTemplateDiv) {
+          addTemplateDiv.style.display = "block";
+          //closeSearch();
+          const templateDropdown = document.getElementById("templateDropdown");
+          if (templateDropdown) {
+            const selectedTemplateId = templateDropdown.value;
+            console.log("Selected Template ID:", selectedTemplateId);
+
+            // Fetch selected fields for editing
+            fetch("/api/template/" + selectedTemplateId)
+              .then((response) => {
+                if (!response.ok) {
+                  throw new Error("Network response was not ok");
+                }
+                return response.json();
+              })
+              .then((response) => {
+                const templateName =
+                  addTemplateDiv.querySelector("#templateName");
+                if (templateName) {
+                  templateName.value = response.name;
+                }
+                const templateVisibility = addTemplateDiv.querySelector(
+                  "#templateVisibility"
+                );
+                if (templateVisibility) {
+                  templateVisibility.checked = response.privateTemplate;
+                }
+                const selectedWebFields = JSON.parse(response.webFields);
+                const selectedMobileFields = JSON.parse(response.mobileFields);
+                const searchCriteriaList = JSON.parse(
+                  response.searchCriteriaList
+                );
+                // showAdvancedSearch(searchCriteriaList);
+                // Filter out selected fields
+                const remainingWebFields = allFields.filter(
+                  (field) =>
+                    !selectedWebFields.some(
+                      (selectedField) => selectedField.fieldId === field.value
+                    )
+                );
+
+                const remainingMobileFields = allFields.filter(
+                  (field) =>
+                    !selectedMobileFields.some(
+                      (selectedField) => selectedField.fieldId === field.value
+                    )
+                );
+
+                // Render remaining fields in webFields and mobileFields
+                const webFields = document.getElementById("webFields");
+                const mobileFields = document.getElementById("mobileFields");
+                const saveButton =
+                  document.getElementById("saveTemplateButton");
+                if (saveButton) {
+                  saveButton.setAttribute("data-mode", "edit");
+                }
+                if (webFields && mobileFields) {
+                  webFields.innerHTML = "";
+                  mobileFields.innerHTML = "";
+
+                  remainingWebFields.forEach((field) => {
+                    const row = document.createElement("tr");
+                    row.innerHTML = `
+                                                          <td style="padding: 5px;"><input type="checkbox" value="${field.value}" /></td>
+                                                          <td style="padding: 5px;">${field.label}</td>
+                                                  `;
+                    webFields.appendChild(row);
+                  });
+
+                  remainingMobileFields.forEach((field) => {
+                    const row = document.createElement("tr");
+                    row.innerHTML = `
+                                                              <td style="padding: 5px;"><input type="checkbox" value="${field.value}" /></td>
+                                                              <td style="padding: 5px;">${field.label}</td>
+                                                      `;
+                    mobileFields.appendChild(row.cloneNode(true));
+                  });
+                }
+
+                // Render selected fields in webSelectedFields and mobileSelectedFields
+                const webSelectedFields =
+                  document.getElementById("webSelectedFields");
+                const mobileSelectedFields = document.getElementById(
+                  "mobileSelectedFields"
+                );
+
+                if (webSelectedFields && mobileSelectedFields) {
+                  webSelectedFields.innerHTML = "";
+                  mobileSelectedFields.innerHTML = "";
+
+                  selectedWebFields.forEach((field) => {
+                    const row = document.createElement("tr");
+                    row.innerHTML = `
+                                          <td style="padding: 5px;"><input type="checkbox" value="${
+                                            field.fieldId
+                                          }" /></td>
+                                          <td style="padding: 5px;">${
+                                            field.fieldName
+                                          }</td>
+                                          <td style="padding: 5px;">
+                                                  <select class="sort-dropdown">
+                                                          <option value="ASC" ${
+                                                            field.sortOrder ===
+                                                            "ASC"
+                                                              ? "selected"
+                                                              : ""
+                                                          }>ASC</option>
+                                                          <option value="DESC" ${
+                                                            field.sortOrder ===
+                                                            "DESC"
+                                                              ? "selected"
+                                                              : ""
+                                                          }>DESC</option>
+                                                  </select>
+                                          </td>
+                                  `;
+                    webSelectedFields.appendChild(row);
+                  });
+
+                  selectedMobileFields.forEach((field) => {
+                    const row = document.createElement("tr");
+                    row.innerHTML = `
+                                          <td style="padding: 5px;"><input type="checkbox" value="${
+                                            field.fieldId
+                                          }" /></td>
+                                          <td style="padding: 5px;">${
+                                            field.fieldName
+                                          }</td>
+                                          <td style="padding: 5px;">
+                                                  <select class="sort-dropdown">
+                                                          <option value="ASC" ${
+                                                            field.sortOrder ===
+                                                            "ASC"
+                                                              ? "selected"
+                                                              : ""
+                                                          }>ASC</option>
+                                                          <option value="DESC" ${
+                                                            field.sortOrder ===
+                                                            "DESC"
+                                                              ? "selected"
+                                                              : ""
+                                                          }>DESC</option>
+                                                  </select>
+                                          </td>
+                                  `;
+                    mobileSelectedFields.appendChild(row);
+                  });
+                }
+              })
+              .catch((error) => {
+                console.error("Error fetching edit fields:", error);
+              });
+          } else {
+            console.error("Template dropdown not found in the DOM");
+          }
+        } else {
+          console.error("Add Template Div not found in the DOM");
+        }
+      }
+
+      function closeTemplateDialog() {
+        const addTemplateDiv = document.getElementById("addTemplateDiv");
+        if (addTemplateDiv) {
+          addTemplateDiv.style.display = "none";
+          document.querySelector("#mainSearchForm").style.display = "none";
+        } else {
+          console.error("Add Template Div not found in the DOM");
+        }
+      }
+
+      function copyTemplate() {
+        const addTemplateDiv = document.getElementById("addTemplateDiv");
+        if (addTemplateDiv) {
+          addTemplateDiv.style.display = "block";
+          //closeSearch();
+          const templateDropdown = document.getElementById("templateDropdown");
+          if (templateDropdown) {
+            const selectedTemplateId = templateDropdown.value;
+            console.log("Selected Template ID:", selectedTemplateId);
+
+            // Fetch selected fields for editing
+            fetch("/api/template/" + selectedTemplateId)
+              .then((response) => {
+                if (!response.ok) {
+                  throw new Error("Network response was not ok");
+                }
+                return response.json();
+              })
+              .then((response) => {
+                const templateName =
+                  addTemplateDiv.querySelector("#templateName");
+                if (templateName) {
+                  templateName.value = "";
+                }
+
+                const templateVisibility = addTemplateDiv.querySelector(
+                  "#templateVisibility"
+                );
+                if (templateVisibility) {
+                  templateVisibility.checked = response.privateTemplate;
+                }
+                const selectedWebFields = JSON.parse(response.webFields);
+                const selectedMobileFields = JSON.parse(response.mobileFields);
+
+                // Filter out selected fields
+                const remainingWebFields = allFields.filter(
+                  (field) =>
+                    !selectedWebFields.some(
+                      (selectedField) => selectedField.fieldId === field.value
+                    )
+                );
+
+                const remainingMobileFields = allFields.filter(
+                  (field) =>
+                    !selectedMobileFields.some(
+                      (selectedField) => selectedField.fieldId === field.value
+                    )
+                );
+                const saveButton =
+                  document.getElementById("saveTemplateButton");
+                if (saveButton) {
+                  saveButton.setAttribute("data-mode", "save");
+                }
+                // Render remaining fields in webFields and mobileFields
+                const webFields = document.getElementById("webFields");
+                const mobileFields = document.getElementById("mobileFields");
+
+                if (webFields && mobileFields) {
+                  webFields.innerHTML = "";
+                  mobileFields.innerHTML = "";
+
+                  remainingWebFields.forEach((field) => {
+                    const row = document.createElement("tr");
+                    row.innerHTML = `
+                                                          <td style="padding: 5px;"><input type="checkbox" value="${field.value}" /></td>
+                                                          <td style="padding: 5px;">${field.label}</td>
+                                                  `;
+                    webFields.appendChild(row);
+                  });
+
+                  remainingMobileFields.forEach((field) => {
+                    const row = document.createElement("tr");
+                    row.innerHTML = `
+                                                              <td style="padding: 5px;"><input type="checkbox" value="${field.value}" /></td>
+                                                              <td style="padding: 5px;">${field.label}</td>
+                                                      `;
+                    mobileFields.appendChild(row.cloneNode(true));
+                  });
+                }
+
+                // Render selected fields in webSelectedFields and mobileSelectedFields
+                const webSelectedFields =
+                  document.getElementById("webSelectedFields");
+                const mobileSelectedFields = document.getElementById(
+                  "mobileSelectedFields"
+                );
+
+                if (webSelectedFields && mobileSelectedFields) {
+                  webSelectedFields.innerHTML = "";
+                  mobileSelectedFields.innerHTML = "";
+
+                  selectedWebFields.forEach((field) => {
+                    const row = document.createElement("tr");
+                    row.innerHTML = `
+                                          <td style="padding: 5px;"><input type="checkbox" value="${
+                                            field.fieldId
+                                          }" /></td>
+                                          <td style="padding: 5px;">${
+                                            field.fieldName
+                                          }</td>
+                                          <td style="padding: 5px;">
+                                                  <select class="sort-dropdown" style="appearance: none; -moz-appearance: none; -webkit-appearance: none;">
+                                                          <option value="ASC" ${
+                                                            field.sortOrder ===
+                                                            "ASC"
+                                                              ? "selected"
+                                                              : ""
+                                                          }>ASC</option>
+                                                          <option value="DESC" ${
+                                                            field.sortOrder ===
+                                                            "DESC"
+                                                              ? "selected"
+                                                              : ""
+                                                          }>DESC</option>
+                                                  </select>
+                                          </td>
+                                  `;
+                    webSelectedFields.appendChild(row);
+                  });
+
+                  selectedMobileFields.forEach((field) => {
+                    const row = document.createElement("tr");
+                    row.innerHTML = `
+                                          <td style="padding: 5px;"><input type="checkbox" value="${
+                                            field.fieldId
+                                          }" /></td>
+                                          <td style="padding: 5px;">${
+                                            field.fieldName
+                                          }</td>
+                                          <td style="padding: 5px;">
+                                                  <select class="sort-dropdown" style="appearance: none; -moz-appearance: none; -webkit-appearance: none;">
+                                                          <option value="ASC" ${
+                                                            field.sortOrder ===
+                                                            "ASC"
+                                                              ? "selected"
+                                                              : ""
+                                                          }>ASC</option>
+                                                          <option value="DESC" ${
+                                                            field.sortOrder ===
+                                                            "DESC"
+                                                              ? "selected"
+                                                              : ""
+                                                          }>DESC</option>
+                                                  </select>
+                                          </td>
+                                  `;
+                    mobileSelectedFields.appendChild(row);
+                  });
+                }
+              })
+              .catch((error) => {
+                console.error("Error fetching edit fields:", error);
+              });
+          } else {
+            console.error("Template dropdown not found in the DOM");
+          }
+        } else {
+          console.error("Add Template Div not found in the DOM");
+        }
+      }
+
+      function deleteTemplate() {
+        const templateDropdown = document.getElementById("templateDropdown");
+        if (templateDropdown) {
+          const selectedTemplateId = templateDropdown.value;
+          console.log("Selected Template ID:", selectedTemplateId);
+
+          fetch(`/api/template/delete/${selectedTemplateId}`, {
+            method: "DELETE",
+          })
+            .then((response) => {
+              if (!response.ok) {
+                throw new Error("Network response was not ok");
+              }
+              return response.text();
+            })
+            .then((data) => {
+              alert("Template deleted successfully!");
+              location.reload();
+            })
+            .catch((error) => {
+              console.error("Error deleting template:", error);
+              alert("Error deleting template. Please try again.");
+            });
+        } else {
+          console.error("Template dropdown not found in the DOM");
+        }
+      }
+
+      function moveFieldUp(value) {
+        const tableBody = document.getElementById(value);
+        if (!tableBody) {
+          console.error("Table body not found in the DOM");
+          return;
+        }
+
+        const selectedRows = Array.from(
+          tableBody.querySelectorAll("tr input[type='checkbox']:checked")
+        ).map((checkbox) => checkbox.closest("tr"));
+
+        selectedRows.forEach((row) => {
+          const previousRow = row.previousElementSibling;
+          if (previousRow) {
+            tableBody.insertBefore(row, previousRow);
+          }
+        });
+      }
+
+      function moveFieldDown(value) {
+        const tableBody = document.getElementById(value);
+        if (!tableBody) {
+          console.error("Table body not found in the DOM");
+          return;
+        }
+
+        const selectedRows = Array.from(
+          tableBody.querySelectorAll("tr input[type='checkbox']:checked")
+        ).map((checkbox) => checkbox.closest("tr"));
+
+        selectedRows.reverse().forEach((row) => {
+          const nextRow = row.nextElementSibling;
+          if (nextRow) {
+            tableBody.insertBefore(nextRow, row);
+          }
+        });
+      }
+
+      function toggleSearch() {
+        // Toggle visibility of the search form on button click
+        closeTemplateDialog();
+        const searchForm = document.getElementById("mainSearchForm");
+        if (
+          searchForm.style.display === "" ||
+          searchForm.style.display === "none"
+        ) {
+          searchForm.style.display = "block";
+          const basicForm = document.getElementById("basicForm");
+          const advancedForm = document.getElementById("advancedForm");
+          const basicBtn = document.getElementById("basicBtn");
+          const advancedBtn = document.getElementById("advancedBtn");
+
+          if (basicForm) basicForm.style.display = "block";
+          if (advancedForm) advancedForm.style.display = "none";
+          if (basicBtn) basicBtn.style.display = "block";
+          if (advancedBtn) advancedBtn.style.display = "block";
+          //   document.querySelector('#basicBtn').classList.remove("hidden");
+        } else {
+          searchForm.style.display = "none";
+        }
+      }
+
+      function showForm(formName) {
+        const basicForm = document.getElementById("basicForm");
+        const advancedForm = document.getElementById("advancedForm");
+        const basicBtn = document.getElementById("basicBtn");
+        const advancedBtn = document.getElementById("advancedBtn");
+        if (formName === "basic") {
+          basicForm.style.display = "block";
+          basicBtn.classList.add("activeTab");
+          advancedForm.style.display = "none";
+          advancedBtn.classList.remove("activeTab");
+        } else if (formName === "advanced") {
+          basicForm.style.display = "none";
+          basicBtn.classList.remove("activeTab");
+          advancedForm.style.display = "block";
+          advancedBtn.classList.add("activeTab");
+        }
+      }
+
+      function addRow() {
+        const mainAdvancedRow = document.getElementById("mainAdvancedRow");
+        if (mainAdvancedRow) {
+          const newRow = mainAdvancedRow.cloneNode(true);
+          newRow.id = ""; // Clear the ID to avoid duplicates
+          const lastDropdown = newRow.querySelector(
+            ".logic-operator-dropdown-hidden"
+          );
+          if (lastDropdown) {
+            lastDropdown.remove();
+          }
+          const dropdown = document.createElement("select");
+          dropdown.classList.add("logic-operator-dropdown");
+          const andOption = document.createElement("option");
+          andOption.value = "AND";
+          andOption.textContent = "AND";
+          const orOption = document.createElement("option");
+          orOption.value = "OR";
+          orOption.textContent = "OR";
+
+          const mainMatchOptions = document.querySelector(
+            'input[name="match"]'
+          );
+          if (mainMatchOptions && mainMatchOptions.checked) {
+            andOption.selected = true;
+          } else {
+            orOption.selected = true;
+          }
+          dropdown.appendChild(andOption);
+          dropdown.appendChild(orOption);
+          newRow.insertBefore(dropdown, newRow.firstChild);
+          const fewerButton = document.querySelector("#fewerButton");
+          if (fewerButton) {
+            fewerButton.style.display = "block";
+          }
+          newRow.style["margin-top"] = "10px";
+          handleDateFieldChange(newRow.querySelector(".fieldType"));
+          mainAdvancedRow.parentNode.appendChild(newRow);
+        }
+      }
+
+      function removeRow() {
+        const mainAdvancedRow = document.getElementById("mainAdvancedRow");
+        const rows =
+          mainAdvancedRow.parentNode.querySelectorAll(".mainAdvancedRow");
+        if (rows.length > 1) {
+          rows[rows.length - 1].remove();
+          if (rows.length == 2) {
+            const fewerButton = document.querySelector("#fewerButton");
+            if (fewerButton) {
+              fewerButton.style.display = "none";
+            }
+          }
+        } else {
+          alert("At least one row should be present.");
+        }
+      }
+
+      function updateOperators(value) {
+        const rows = document.querySelectorAll(".mainAdvancedRow");
+        rows.forEach((row) => {
+          const logicOperatorDropdown = row.querySelector(
+            ".logic-operator-dropdown"
+          );
+          if (logicOperatorDropdown) {
+            logicOperatorDropdown.value = value;
+          }
+        });
+      }
+      // --- Tab Switching and Initial Load ---
+      document.addEventListener("DOMContentLoaded", () => {
+        const params = new URLSearchParams(window.location.search);
+        const leadSource = params.get("leadSource");
+        const connectAccountTab = document.getElementById("connectAccountTab");
+        const viewLogTab = document.getElementById("viewLogTab");
+        const connectAccountsOverview = document.getElementById(
+          "connectAccountsOverview"
+        );
+        const viewLogView = document.getElementById("viewLogView");
+        // const goBackBtn = document.getElementById("goBackBtn");
+         // Get references to action buttons
+            const createWebhookBtn = document.getElementById('createWebhookBtn');
+            const cancelWebhookFormBtn = document.getElementById('cancelWebhookFormBtn');
+            const saveWebhookBtn = document.getElementById('saveWebhookBtn');
+            const copyWebhookUrlBtn = document.getElementById('copyWebhookUrlBtn');
+
+            // Form fields
+            const webhookUrlInput = document.getElementById('webhookUrl');
+            const webhookNameInput = document.getElementById('webhookName');
+            const leadSourceInput = document.getElementById('leadSource');
+            const chooseModuleSelect = document.getElementById('chooseModule');
+            const webhookTableBody = document.getElementById('webhookTableBody');
+
+            let currentWebhookId = null; // To store the ID of the webhook being edited
+
+        // Event Listeners for tab switching
+        connectAccountTab.addEventListener("click", () => {
+          activateTabAndShowView(connectAccountTab, connectAccountsOverview);
+          fetchAndRenderWebhooks(); // Call your webhook fetching function here
+        });
+
+        viewLogTab.addEventListener("click", () => {
+          activateTabAndShowView(viewLogTab, viewLogView);
+          fetch("/api/template/all?pageId=webhook_log")
+            .then((response) => response.json())
+            .then((data) => {
+              templates = data.templates; // Store templates in global variable
+              populateLeadFilterDropdown(templates);
+            })
+            .then(() => {
+              // Call advanced-search API
+              const selectedTemplateId =
+                document.getElementById("templateDropdown").value;
+              const selectedTemplate = templates.find(
+                (template) =>
+                  template.templateId === parseInt(selectedTemplateId)
+              );
+
+              if (selectedTemplate) {
+                const searchCriteriaList = JSON.parse(
+                  selectedTemplate.searchCriteriaList
+                    ? selectedTemplate.searchCriteriaList
+                    : '{"criteriaList": [],"operations": []}'
+                );
+                populateAdvancedFormFields();
+                populateBasicFormFields();
+                fetchRecords(
+                  currentPage,
+                  document.getElementById("recordsPerPage").value,
+                  searchCriteriaList
+                ); // Fetch and render logs
+              }
+            })
+            .catch((error) =>
+              console.error("Error fetching templates:", error)
+            );
+        });
+
+        // Other event listeners (createWebhookBtn, saveWebhookBtn, etc.) would go here.
+        // For demonstration, we will only implement the view log section's data rendering.
+
+        // Initial rendering for basic and advanced filters
+
+        const searchBtn = document.getElementById("searchBtn");
+        const recordsPerPageSelect = document.getElementById("recordsPerPage");
+
+        // Utility to format date for display
+        function formatDateForDisplay(isoString) {
+          if (!isoString) return "";
+          const date = new Date(isoString);
+          const options = {
+            year: "numeric",
+            month: "short",
+            day: "2-digit",
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: true,
+          };
+          return (
+            date.toLocaleDateString("en-US", options).replace(",", "") +
+            "<br />" +
+            date.toLocaleTimeString("en-US", {
+              hour: "2-digit",
+              minute: "2-digit",
+              hour12: true,
+            })
+          );
+        }
+
+
+            // Function to generate a random 6-digit number
+            const generateRandomSixDigitNumber = () => {
+                return Math.floor(100000 + Math.random() * 900000);
+            };
+
+            // Function to fetch and render webhooks
+            const fetchAndRenderWebhooks = async () => {
+                try {
+                    const response = await fetch(`/api/webhooks/getall${leadSource?`?leadSource=${leadSource}`:''}`);
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    const webhooks = await response.json();
+                    renderWebhooks(webhooks);
+                } catch (error) {
+                    console.error('Error fetching webhooks:', error);
+                    webhookTableBody.innerHTML = `<tr><td colspan="9" class="py-4 px-6 text-center text-red-500">Error loading webhooks. Please try again.</td></tr>`;
+                }
+            };
+
+            // Function to render webhooks in the table
+            const renderWebhooks = (webhooks) => {
+                webhookTableBody.innerHTML = ''; // Clear existing rows
+                if (webhooks.length === 0) {
+                    webhookTableBody.innerHTML = `<tr><td colspan="9" class="py-4 px-6 text-center text-gray-500">No webhooks found. Click "Create Webhook" to add one.</td></tr>`;
+                    return;
+                }
+
+                webhooks.forEach((webhook, index) => {
+                    const row = `
+                        <tr class="border-b border-gray-200 hover:bg-gray-50">
+                            <td class="py-3 px-6">${index + 1}</td>
+                            <td class="py-3 px-6">${webhook.name || 'N/A'}</td>
+                            <td class="py-3 px-6">${webhook.id || 'N/A'}</td>
+                            <td class="py-3 px-6">${webhook.module || 'N/A'}</td>
+                            <td class="py-3 px-6">${webhook.lastUpdated || 'NA'}</td>
+                            <td class="py-3 px-6">
+                                <button class="text-green-500 hover:text-green-700 edit-webhook-btn" data-id="${webhook.id}" data-name="${webhook.name}" data-module="${webhook.module}">EDIT</button>
+                            </td>
+                            <td class="py-3 px-6">
+                                <button class="text-green-500 hover:text-green-700 view-log-webhook-btn" data-id="${webhook.id}">VIEW LOG</button>
+                            </td>
+                            <td class="py-3 px-6">
+                                <button class="text-red-500 hover:text-red-700 delete-webhook-btn" data-id="${webhook.id}">DELETE</button>
+                            </td>
+                            <td class="py-3 px-6">
+                                <label class="toggle-switch">
+                                    <input type="checkbox" ${webhook.status === 'active' ? 'checked' : ''}>
+                                    <span class="slider"></span>
+                                </label>
+                            </td>
+                        </tr>
+                    `;
+                    webhookTableBody.innerHTML += row;
+                });
+
+                // Re-attach event listeners after rendering new rows
+                attachWebhookActionListeners();
+            };
+
+            // Attach listeners for edit and view log buttons
+            const attachWebhookActionListeners = () => {
+                document.querySelectorAll('.edit-webhook-btn').forEach(button => {
+                    button.onclick = () => {
+                        const id = button.dataset.id;
+                        const name = button.dataset.name;
+                        const module = button.dataset.module;
+                        editWebhook(id, name, module);
+                    };
+                });
+
+                document.querySelectorAll('.view-log-webhook-btn').forEach(button => {
+                    button.onclick = () => {
+                        // In a real application, you'd filter logs by webhook ID
+                        activateTabAndShowView(viewLogTab, viewLogView);
+                    };
+                });
+
+                document.querySelectorAll('.delete-webhook-btn').forEach(button => {
+                    button.onclick = async () => {
+                        const id = button.dataset.id;
+                        if (confirm('Are you sure you want to delete this webhook?')) {
+                            await deleteWebhook(id);
+                        }
+                    };
+                });
+            };
+
+            // Function to handle webhook deletion
+            const deleteWebhook = async (id) => {
+                try {
+                    const response = await fetch(`/api/webhooks/delete/${id}`, {
+                        method: 'DELETE',
+                    });
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    alert('Webhook deleted successfully!');
+                    fetchAndRenderWebhooks(); // Refresh the list
+                } catch (error) {
+                    console.error('Error deleting webhook:', error);
+                    alert('Failed to delete webhook.');
+                }
+            };
+
+
+            // Event listener for "Connect Accounts" tab
+            connectAccountTab.addEventListener('click', () => {
+                activateTabAndShowView(connectAccountTab, connectAccountsOverview);
+                fetchAndRenderWebhooks(); // Refresh data when tab is clicked
+            });
+
+
+            // Event listener for "Create Webhook" button (from Connect Accounts Overview)
+            createWebhookBtn.addEventListener('click', async () => {
+                const newId = generateRandomSixDigitNumber();
+                const newWebhookUrl = `${window.location.origin}/api/webhook-lead?id=${newId}`;
+
+                try {
+                    const response = await fetch('/api/webhooks/create', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ url: newWebhookUrl, id: newId, leadSource:leadSource?leadSource:null }),
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+
+                    const result = await response.json();
+                    console.log('Webhook creation API response:', result);
+
+                    // Populate form with new URL and ID for display/editing
+                    webhookUrlInput.value = newWebhookUrl;
+                    currentWebhookId = newId; // Set the current ID for saving
+                    webhookNameInput.value = ''; // Clear name for new webhook
+                    chooseModuleSelect.value = 'Leads'; // Default module
+                    leadSourceInput.value = leadSource?leadSource:'';
+                    activateTabAndShowView(null, webhookForm, true); // Show webhook form
+                } catch (error) {
+                    console.error('Error creating webhook:', error);
+                    alert('Failed to generate webhook URL or call creation API. Please try again.');
+                }
+            });
+
+            // Function to handle editing a webhook
+            const editWebhook = (id, name, module) => {
+                currentWebhookId = id;
+                webhookUrlInput.value = `${window.location.origin}/Customize/Webhooks/webhook.php?id=${id}`;
+                webhookNameInput.value = name;
+                chooseModuleSelect.value = module;
+                
+                activateTabAndShowView(null, webhookForm, true);
+            };
+
+            // Event listener for "Save" button in Webhook Form
+            saveWebhookBtn.addEventListener('click', async () => {
+                const name = webhookNameInput.value;
+                const module = chooseModuleSelect.value;
+                const url = webhookUrlInput.value; // The URL remains the same after creation
+
+                if (!currentWebhookId) {
+                    alert('Error: No webhook ID found for saving.');
+                    return;
+                }
+
+                try {
+                    const response = await fetch(`/api/webhooks/update/${currentWebhookId}`, {
+                        method: 'PUT', // or POST depending on your API
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ url: url, id: currentWebhookId, name: name, module: module }),
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+
+                    const result = await response.json();
+                    console.log('Webhook update API response:', result);
+                    alert('Webhook saved successfully!');
+                    activateTabAndShowView(connectAccountTab, connectAccountsOverview); // Go back to list
+                    fetchAndRenderWebhooks(); // Refresh the list
+                } catch (error) {
+                    console.error('Error saving webhook:', error);
+                    alert('Failed to save webhook. Please try again.');
+                }
+            });
+
+
+            // Event listener for "Cancel" button in Webhook Form
+            cancelWebhookFormBtn.addEventListener('click', () => {
+                activateTabAndShowView(connectAccountTab, connectAccountsOverview);
+                fetchAndRenderWebhooks(); // Refresh the list in case of cancelled edits
+            });
+
+
+            // Copy Webhook URL button
+            copyWebhookUrlBtn.addEventListener('click', () => {
+                webhookUrlInput.select();
+                document.execCommand('copy');
+                console.log("Webhook URL copied to clipboard!");
+                alert("Webhook URL copied to clipboard!");
+            });
+
+        // Function to render basic filter fields dynamically
+        function renderBasicFilterFieldsUI() {
+          basicFiltersContainer.innerHTML = "";
+          allFields.forEach((field) => {
+            const fieldDiv = document.createElement("div");
+            fieldDiv.classList.add("flex", "flex-col");
+            fieldDiv.innerHTML = `
+              <label for="basic-${
+                field.fieldId
+              }" class="block text-gray-700 text-sm font-bold mb-2">${
+              field.fieldName
+            }</label>
+              <input type="text" id="basic-${
+                field.fieldId
+              }" class="input-field w-full" placeholder="Enter ${field.fieldName.toLowerCase()}" />
+            `;
+            basicFiltersContainer.appendChild(fieldDiv);
+          });
+        }
+
+        // Function to add a new row for advanced filters
+        function addAdvancedFilterRow() {
+          const advancedFilterRowsContainer = document.getElementById(
+            "advancedFilterRowsContainer"
+          );
+          const rowCount = advancedFilterRowsContainer.children.length;
+
+          const row = document.createElement("div");
+          row.classList.add("advanced-filter-row");
+          row.innerHTML = `
+            <div class="row-operator-container ${
+              rowCount === 0 ? "hidden" : ""
+            }">
+              <select class="input-field w-full operator-select">
+                <option value="AND">AND</option>
+                <option value="OR">OR</option>
+              </select>
+            </div>
+            <select class="input-field w-full field-select">
+              ${allFields
+                .map(
+                  (field) =>
+                    `<option value="${field.fieldId}">${field.fieldName}</option>`
+                )
+                .join("")}
+            </select>
+            <select class="input-field w-full condition-select">
+              <option value="equals">Equals</option>
+              <option value="contains">Contains</option>
+              <option value="startsWith">Starts With</option>
+              <option value="endsWith">Ends With</option>
+            </select>
+            <input type="text" class="input-field w-full value-input" placeholder="Value" />
+            <button class="remove-row-button">Remove</button>
+          `;
+          advancedFilterRowsContainer.appendChild(row);
+
+          // Add event listener for remove button
+          row
+            .querySelector(".remove-row-button")
+            .addEventListener("click", (e) => {
+              e.target.closest(".advanced-filter-row").remove();
+              // After removing, check if the first row's operator needs to be hidden
+              const firstRowOperator =
+                advancedFilterRowsContainer.querySelector(
+                  ".advanced-filter-row .row-operator-container"
+                );
+              if (firstRowOperator) {
+                firstRowOperator.classList.add("hidden");
+              }
+            });
+
+          // Show operator for subsequent rows if this is not the first row and there's more than one row now
+          if (rowCount > 0) {
+            const firstRowOperator = advancedFilterRowsContainer.querySelector(
+              ".advanced-filter-row:first-child .row-operator-container"
+            );
+            if (
+              firstRowOperator &&
+              firstRowOperator.classList.contains("hidden") &&
+              advancedFilterRowsContainer.children.length > 1
+            ) {
+              firstRowOperator.classList.remove("hidden");
+            }
+          }
+        }
+
+        // Function to toggle match type (AND/OR) display
+        function toggleMatchType(selectedRadio) {
+          const rows = document.querySelectorAll(".advanced-filter-row");
+          rows.forEach((row, index) => {
+            const operatorContainer = row.querySelector(
+              ".row-operator-container"
+            );
+            if (operatorContainer) {
+              if (index === 0) {
+                operatorContainer.classList.add("hidden"); // Always hide for the first row
+              } else {
+                operatorContainer.classList.remove("hidden");
+                operatorContainer.querySelector(".operator-select").value =
+                  selectedRadio.value;
+              }
+            }
+          });
+        }
+
+       
+
+        // Set initial view to "Connect Accounts" on page load and fetch data
+        activateTabAndShowView(connectAccountTab, connectAccountsOverview);
+        fetchAndRenderWebhooks();
+        //renderBasicFilterFieldsUI(); // Render basic filter fields on page load
+
+        // addMoreFilterBtn.addEventListener('click', addAdvancedFilterRow);
+        // basicFilterBtn.addEventListener('click', () => {
+        //   basicFiltersContainer.classList.remove('hidden');
+        //   advancedFiltersContainer.classList.add('hidden');
+        //   renderBasicFilterFieldsUI();
+        // });
+        // advancedFilterBtn.addEventListener('click', () => {
+        //   basicFiltersContainer.classList.add('hidden');
+        //   advancedFiltersContainer.classList.remove('hidden');
+        //   addAdvancedFilterRow(); // Add first row on switch to advanced filters
+        // });
+        // matchTypeRadioBtns.forEach(radio => {
+        //   radio.addEventListener('change', () => {
+        //     toggleMatchType(radio);
+        //   });
+        // });
+      });
+    </script>
+  </body>
+</html>

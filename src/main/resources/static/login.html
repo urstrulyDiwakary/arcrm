@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARCRM - Login</title>
+    <link rel="icon" href="image/header-logo.png" type="image/png" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap');
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+        body {
+            display: flex;
+            height: 100vh;
+            background: #f4f7f6;
+            overflow: hidden;
+        }
+        .left-panel {
+            flex: 1.2;
+            background: url('image/papa.jpeg') no-repeat center center/cover;
+            color: white;
+            padding: 50px;
+            display: flex;
+            flex-direction: column;
+             justify-content: flex-start; /* Aligns content from the top */
+            min-height: 100%; /* Ensures the panel takes full height */
+        }
+        .left-panel h1 {
+            font-size: 36px;
+            font-weight: bold;
+            margin-top: 250px; /* Increased to push heading further down */
+        }
+        .left-panel p {
+            margin-top: 20px; /* Increased to push paragraph down */
+        }
+        .left-panel ul {
+            list-style: none;
+            margin-top: 10px; /* Increased to push list down */
+        }
+        .left-panel h1 {
+            font-size: 36px;
+            font-weight: bold;
+        }
+        .left-panel ul {
+            list-style: none;
+            margin-top: 15px;
+        }
+        .left-panel ul li {
+            font-size: 18px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+        }
+        .left-panel ul li::before {
+            content: '\2022';
+            color: #28a745;
+            font-size: 20px;
+            margin-right: 10px;
+        }
+        .right-panel {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: white;
+        }
+        .login-box {
+            width: 350px;
+            text-align: center;
+        }
+        .login-box h2 {
+            font-size: 28px;
+            color: #28a745;
+            font-weight: bold;
+        }
+        .login-box p {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 20px;
+        }
+        .login-box input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border-radius: 6px;
+            border: 1px solid #ddd;
+            font-size: 16px;
+            transition: 0.3s;
+        }
+        .login-box input:focus {
+            border-color: #28a745;
+            outline: none;
+        }
+        .login-box .login-btn {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 12px;
+            width: 100%;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .login-box .login-btn:hover {
+            background: #218838;
+        }
+        .recover-password {
+            margin-top: 10px;
+            color: #28a745;
+            font-size: 14px;
+            cursor: pointer;
+            display: block;
+            transition: 0.3s;
+        }
+        .recover-password:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="left-panel">
+        
+    </div>
+    <div class="right-panel">
+        <div class="login-box">
+            <h2>AR CRM</h2>
+            <p>Welcome back,<br>Please sign in to your account.</p>
+            <form action="/perform_login" method="POST">
+                <input type="text" name="username" placeholder="Email here..." required>
+                <div style="position: relative;">
+                    <input type="password" name="password" placeholder="Password here..." required style="padding-right: 40px;">
+                    <span onclick="togglePasswordVisibility()" style="position: absolute; right: 10px; top: 25px; transform: translateY(-50%); cursor: pointer;">
+                        <i class="fas fa-eye"></i>
+                    </span>
+                </div>
+                <script>
+                    function togglePasswordVisibility() {
+                        const passwordInput = document.querySelector('input[name="password"]');
+                        if (passwordInput.type === 'password') {
+                            passwordInput.type = 'text';
+                        } else {
+                            passwordInput.type = 'password';
+                        }
+                    }
+                </script>
+                <a class="recover-password" href="reset-password.html" target="_blank">Recover Password</a>
+                <button type="submit" class="login-btn">Login to Dashboard</button>
+            </form>
+        </div>
+    </div>
+    <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'92010ea2685abad1',t:'MTc0MTkyNjg1MC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script>
+</body>
+</html>

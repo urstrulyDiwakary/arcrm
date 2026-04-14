@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ARCRM</title>
+    <link rel="icon" href="image/header-logo.png" type="image/png" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1/dist/sockjs.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
+
+    <style>
+      /* CSS Code from paste-2.txt combined */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: Arial, sans-serif;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        overflow-x: hidden; /* Prevent horizontal scrolling */
+      }
+
+      body {
+        display: flex;
+        height: 100vh;
+        background-color: #f4f5f7;
+      }
+
+      .sidebar {
+        width: 65px; /* Default collapsed width */
+        background-color: #1f2937;
+        color: white;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        position: fixed; /* Fixed position */
+        top: 50px; /* Below the top bar */
+        left: 0;
+        bottom: 0;
+        transition: width 0.3s; /* Smooth transition */
+        overflow-x: hidden;
+        z-index: 1000; /* Ensure it's above the iframe */
+      }
+
+      .sidebar:hover {
+        width: 270px; /* Expanded width */
+        z-index: 1021;
+        position: fixed;
+      }
+
+      .sidebar.collapsed {
+        width: 60px;
+      }
+
+      .sidebar h2 {
+        opacity: 0;
+        transition: 0.3s;
+        font-size: 16px;
+      }
+
+      .sidebar:hover h2 {
+        opacity: 1;
+      }
+
+      .sidebar h2,
+      .menu-item span {
+        transition: opacity 0.3s;
+      }
+
+      .sidebar.collapsed h2,
+      .sidebar.collapsed .menu-item span {
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .menu-item {
+        padding: 12px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 25px;
+        transition: background 0.3s;
+        border-radius: 5px;
+      }
+
+      .menu-item:hover {
+        background-color: #374151;
+      }
+
+      .submenu {
+        display: none;
+        position: relative;
+        top: 50px;
+        background: rgb(235, 245, 245);
+        color: rgb(0, 0, 0);
+        padding: 1px;
+        box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2);
+        border-radius: 8px;
+        width: 200px;
+        z-index: 1000;
+        margin-left: 65px;
+      }
+
+      .submenu h3 {
+        background-color: rgb(235, 245, 245);
+        padding: 4px;
+        border-radius: 5px 5px 0 0;
+        margin: 0;
+        margin-bottom: 15px;
+      }
+
+      .submenu-item {
+        padding: 10px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        cursor: pointer;
+        border-radius: 5px;
+        transition: background 0.3s;
+      }
+
+      .submenu-item:hover {
+        background: #e5e7eb;
+      }
+
+      .content {
+        flex: 1;
+        padding: 0; /* Remove padding */
+        height: auto;
+        min-height: calc(100vh - 50px); /* Adjust for top bar height */
+        /* overflow: auto; */
+        display: flex;
+        flex-direction: column;
+        align-items: stretch; /* Stretch to fill width */
+        justify-content: flex-start;
+        margin-left: 65px; /* Match sidebar's collapsed width */
+        transition: margin-left 0.3s; /* Smooth transition */
+      }
+
+      .sidebar:hover + .content {
+        margin-left: 250px; /* Match sidebar's expanded width */
+      }
+
+      iframe {
+        width: 100%;
+        height: calc(100vh - 50px); /* Adjust for top bar height */
+        border: none;
+        background: white;
+        margin-top: 50px;
+      }
+      .top-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: #1e2a38;
+        color: white;
+        padding: 5px 20px;
+        font-size: 18px;
+        width: 100%;
+        height: 50px;
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 10000;
+        box-sizing: border-box;
+      }
+
+      .logo-img {
+        width: auto;
+        height: 40px;
+        display: block;
+        object-fit: contain;
+      }
+
+      .app-title {
+        font-size: 18px;
+        font-weight: bold;
+        text-align: center;
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+      }
+
+      .header-controls {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .search-input {
+        padding: 5px;
+        border-radius: 5px;
+        border: none;
+        outline: none;
+      }
+
+      .search-btn {
+        background: green;
+        color: white;
+        border: none;
+        padding: 10px;
+        border-radius: 50%;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .notification-icon {
+        font-size: 18px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .profile-icon {
+        background: green;
+        color: white;
+        border: none;
+        border-radius: 50%;
+        padding: 10px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-weight: bold;
+        cursor: pointer;
+      }
+
+      .logout-btn {
+        background: white;
+        color: black;
+        padding: 5px 10px;
+        border-radius: 5px;
+        text-decoration: none;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .logout-btn:hover {
+        background: #e5e7eb;
+      }
+      .search-input {
+        width: 200px;
+        padding: 5px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- Static Header -->
+    <div class="top-bar">
+      <div class="logo">
+        <img src="/image/logo.png" class="logo-img" alt="ARCRM Logo" />
+      </div>
+      <div class="app-title">ARCRM</div>
+      <div class="header-controls">
+        <input
+          type="text"
+          class="search-input"
+          id="searchInput"
+          placeholder="Search..."
+          style="display: none"
+        />
+        <button class="search-btn" onclick="toggleSearch()">
+          <i class="fas fa-search"></i>
+        </button>
+        <i
+          class="fas fa-bell notification-icon"
+          onclick="showNotifications()"
+        ></i>
+        <button class="profile-icon" onclick="openProfileMenu()">
+          <i class="fas fa-user"></i>
+        </button>
+      </div>
+    </div>
+
+    <div class="sidebar" id="sidebar">
+      <h2>CRM</h2>
+      <div class="menu-item" onclick="loadPage('dashboard')">
+        <i class="fas fa-home"></i> <span>Dashboards</span>
+      </div>
+      <div class="menu-item" onclick="loadPage('leads')">
+        <i class="fas fa-user"></i> <span>Leads</span>
+      </div>
+      <div class="menu-item" onclick="loadPage('site visits')">
+        <i class="fas fa-car"></i> <span>Site Visits</span>
+      </div>
+      <div class="menu-item" onclick="loadPage('reports')">
+        <i class="fas fa-chart-bar"></i> <span>Reports</span>
+      </div>
+      <h2>CALLS</h2>
+      <div class="menu-item" onclick="loadPage('call history')">
+        <i class="fas fa-phone"></i> <span>Call History</span>
+      </div>
+      <div class="menu-item" onclick="loadPage('call analytics')">
+        <i class="fas fa-chart-line"></i> <span>Call Analytics</span>
+      </div>
+      <div class="menu-item" onclick="loadPage('Call Toppers')">
+        <i class="fas fa-medal"></i> <span>Call Toppers</span>
+      </div>
+      <div id="accountSettings" style="display: none">
+        <h2>ACCOUNT</h2>
+        <div class="menu-item" onclick="toggleSettings()">
+          <i class="fas fa-cog"></i> <span>Settings</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="submenu" id="settingsMenu">
+      <h3>CRM Settings</h3>
+      <div class="submenu-item" onclick="loadPage('users')">
+        <i class="fas fa-user"></i> Account
+      </div>
+      <div class="submenu-item" onclick="loadPage('administration')">
+        <i class="fas fa-cogs"></i> Administration
+      </div>
+      <div class="submenu-item" onclick="loadPage('notifications')">
+        <i class="fas fa-bell"></i> Notifications
+      </div>
+      <div class="submenu-item" onclick="loadPage('integration')">
+        <i class="fas fa-plug"></i> Integrations
+      </div>
+      <div class="submenu-item" onclick="loadPage('custom_forms')">
+        <i class="fas fa-edit"></i> Custom Forms
+      </div>
+    </div>
+
+    <div class="content" id="content">
+      <iframe id="contentFrame" src="dashboard.html"></iframe>
+    </div>
+
+    <script>
+      let inSettingsSection = false;
+
+      function loadPage(page, updateHash = true) {
+        const iframe = document.getElementById("contentFrame");
+        const currentSrc = iframe.src.split("/").pop();
+
+        if (currentSrc !== page) {
+          iframe.src = `${page}.html`;
+          localStorage.setItem("currentPage", page);
+
+          if (updateHash) {
+            location.hash = page;
+          }
+        }
+
+        const settingsPages = [
+          "users",
+          "administration",
+          "notifications",
+          "integration",
+          "custom_forms",
+        ];
+        inSettingsSection = settingsPages.includes(page);
+
+        if (inSettingsSection) {
+          document.getElementById("settingsMenu").style.display = "block";
+          document.getElementById("sidebar").classList.add("collapsed");
+          document.getElementById("content").style.marginLeft = "0px"; // Adjust iframe margin
+        } else {
+          hideSettingsMenu();
+          document.getElementById("content").style.marginLeft = "65px"; // Reset iframe margin
+        }
+      }
+
+      function toggleSettings() {
+        const menu = document.getElementById("settingsMenu");
+        if (menu.style.display === "block") {
+          loadPage("users");
+        } else {
+          menu.style.display = "block";
+          document.getElementById("sidebar").classList.add("collapsed");
+          loadPage("users");
+        }
+      }
+
+      function toggleSearch() {
+        const input = document.getElementById("searchInput");
+        input.style.display = input.style.display === "none" || input.style.display === ""? "block" : "none";
+        if (input.style.display === "block") input.focus();
+      }
+
+      function hideSettingsMenu() {
+        document.getElementById("settingsMenu").style.display = "none";
+        document.getElementById("sidebar").classList.remove("collapsed");
+        inSettingsSection = false;
+      }
+
+      window.addEventListener("hashchange", function () {
+        const hash = location.hash.substring(1);
+        loadPage(hash || "dashboard", false);
+      });
+
+      document.addEventListener("DOMContentLoaded", async function () {
+        const savedPage =
+          location.hash.substring(1) ||
+          localStorage.getItem("currentPage") ||
+          "dashboard";
+        loadPage(savedPage, false);
+        await getCurrentUsername();
+        connectWebSocket();
+        getProfile();
+      });
+      async function getCurrentUsername() {
+        try {
+          const response = await fetch("/api/getCurrentUser");
+          if (!response.ok) {
+            throw new Error(`HTTP error! Status: ${response.status}`);
+          }
+          const data = await response.json();
+          localStorage.setItem("userDetails", JSON.stringify(data));
+          return data.email;
+        } catch (error) {
+          console.error("Error fetching current username:", error);
+          return "Guest"; // Fallback username
+        }
+      }
+      // Handle clicks properly
+      document.addEventListener("click", function (event) {
+        const clickedMenuItem = event.target.closest(".menu-item");
+        const clickedSubmenuItem = event.target.closest(".submenu-item");
+        const clickedSettingsCog = event.target.closest(".fa-cog");
+
+        if (clickedSubmenuItem) {
+          // Clicked a submenu item - keep menu open
+          return;
+        }
+
+        if (clickedSettingsCog) {
+          // Clicked the settings cog - let toggleSettings handle it
+          return;
+        }
+
+        if (clickedMenuItem && !clickedMenuItem.querySelector(".fa-cog")) {
+          // Clicked a non-settings menu item - hide settings
+          hideSettingsMenu();
+        } else if (!clickedMenuItem && !clickedSubmenuItem) {
+          // Clicked outside - hide settings unless we're in settings section
+          if (!inSettingsSection) {
+            hideSettingsMenu();
+          }
+        }
+      });
+
+      // // Restore state on page load
+      // document.addEventListener('DOMContentLoaded', function() {
+      //     const currentPage = localStorage.getItem('currentPage') || 'dashboard';
+      //     loadPage(currentPage);
+      // });
+
+      // Initialize menu items
+      document.querySelectorAll(".menu-item[data-page]").forEach((item) => {
+        item.addEventListener("click", function () {
+          loadPage(this.getAttribute("data-page"));
+        });
+      });
+
+      // Handle sidebar hover
+      const sidebar = document.getElementById("sidebar");
+      sidebar.addEventListener("mouseenter", function () {
+        if (this.classList.contains("collapsed")) {
+          this.classList.remove("collapsed");
+        }
+      });
+
+      // New added function (to check profile is ADMIN or not)
+      async function getProfile() {
+        try {
+          const response = await fetch("/api/getProfile");
+
+          if (!response.ok) {
+            throw new Error(`HTTP error! Status: ${response.status}`);
+          }
+          const profile = await response.text();
+          let accountIcon = document.getElementById("accountSettings");
+          if (profile === "ADMIN") {
+            accountIcon.style.display = "block";
+          } else {
+            accountIcon.style.display = "none";
+          }
+        } catch (error) {
+          console.error("Error fetching leads:", error);
+        }
+      }
+
+      function performSearch() {
+        const searchInput = document.querySelector(".search-input");
+        if (searchInput.style.visibility === "visible") {
+          searchInput.style.visibility = "hidden"; // Hide input if already visible
+          return;
+        } else {
+          searchInput.value = ""; // Clear previous search input
+        }
+        searchInput.style.visibility = "visible"; // Show input
+        searchInput.focus();
+        searchInput.addEventListener("keydown", function (event) {
+          if (event.key === "Enter") {
+            const query = searchInput.value.trim();
+            if (query) {
+              // Perform search logic here
+              alert("Searching for: " + query);
+            }
+            searchInput.style.display = "none"; // Hide input after search
+          }
+        });
+      }
+
+      function showNotifications() {
+        if (document.getElementById("notificationMenu")) {
+          document.body.removeChild(
+            document.getElementById("notificationMenu")
+          );
+          return; // If menu already exists, remove it
+        }
+        getCurrentUsername().then((username) => {
+          fetch(
+            "/api/send-notifications/fetch-web-notifications?username=" +
+              encodeURIComponent(username),
+            {
+              method: "GET",
+              headers: {
+                "Content-Type": "application/json",
+              },
+            }
+          )
+            .then((response) => response.json())
+            .then((data) => {
+              if (data.length === 0) {
+                alert("No new notifications");
+                return;
+              }
+
+              const notificationMenu = document.createElement("div");
+              notificationMenu.id = "notificationMenu";
+              notificationMenu.style.position = "absolute";
+              notificationMenu.style.top = "50px";
+              notificationMenu.style.right = "20px";
+              notificationMenu.style.backgroundColor = "#fff";
+              notificationMenu.style.border = "1px solid #ccc";
+              notificationMenu.style.borderRadius = "5px";
+              notificationMenu.style.boxShadow = "0 2px 5px rgba(0, 0, 0, 0.2)";
+              notificationMenu.style.maxHeight = "300px";
+              notificationMenu.style.overflowY = "auto";
+              notificationMenu.style.zIndex = "10000";
+              notificationMenu.style.padding = "10px";
+
+              data.forEach((item) => {
+                const [type, text] = item.split("#MODULE#");
+                const notificationItem = document.createElement("div");
+                notificationItem.style.padding = "10px";
+                notificationItem.style.cursor = "pointer";
+                notificationItem.style.borderBottom = "1px solid #eee";
+                notificationItem.textContent = `${text}`;
+                notificationItem.addEventListener("click", () => {
+                  if (type.toLowerCase() === "lead") {
+                    loadPage("leads");
+                  } else {
+                    loadPage("site visits");
+                  }
+                  document.body.removeChild(notificationMenu);
+                });
+                notificationMenu.appendChild(notificationItem);
+              });
+
+              document.body.appendChild(notificationMenu);
+            })
+            .catch((error) => {
+              console.error("Error fetching notifications:", error);
+              alert("Failed to fetch notifications");
+            });
+        });
+      }
+      function openProfileMenu() {
+        const profileMenu = document.createElement("div");
+        profileMenu.style.position = "absolute";
+        profileMenu.style.top = "50px";
+        profileMenu.style.right = "20px";
+        profileMenu.style.backgroundColor = "#fff";
+        profileMenu.style.border = "1px solid #ccc";
+        profileMenu.style.borderRadius = "5px";
+        profileMenu.style.boxShadow = "0 2px 5px rgba(0, 0, 0, 0.2)";
+        profileMenu.style.zIndex = "10000";
+        profileMenu.style.padding = "10px";
+        profileMenu.style.width = "200px";
+        const userDetails = JSON.parse(localStorage.getItem("userDetails"));
+        const username = userDetails.username;
+        //   const usernameItem = document.createElement("div");
+        //   usernameItem.style.padding = "10px";
+        //   usernameItem.style.borderBottom = "1px solid #eee";
+        //   usernameItem.textContent = `Logged in as: ${username}`;
+        //   profileMenu.appendChild(usernameItem);
+        const closeButton = document.createElement("button");
+        closeButton.textContent = "×";
+        closeButton.style.backgroundColor = "transparent";
+        closeButton.style.color = "red";
+        closeButton.style.border = "none";
+        closeButton.style.fontStyle = "bold";
+        closeButton.style.fontSize = "25px";
+        closeButton.style.cursor = "pointer";
+        closeButton.style.marginLeft = "auto";
+        closeButton.addEventListener("click", () => {
+          document.body.removeChild(profileMenu);
+        });
+
+        const usernameContainer = document.createElement("div");
+        usernameContainer.style.display = "flex";
+        usernameContainer.style.alignItems = "center";
+        usernameContainer.style.justifyContent = "space-between";
+        usernameContainer.style.padding = "10px";
+        usernameContainer.style.borderBottom = "1px solid #eee";
+
+        const usernameText = document.createElement("span");
+        usernameText.textContent = `Logged in as: ${username}`;
+        usernameContainer.appendChild(usernameText);
+        usernameContainer.appendChild(closeButton);
+
+        profileMenu.appendChild(usernameContainer);
+        profileMenu.appendChild(closeButton);
+        const changePasswordLink = document.createElement("a");
+        changePasswordLink.href = "#";
+        changePasswordLink.textContent = "Change Password";
+        changePasswordLink.style.display = "block";
+        changePasswordLink.style.padding = "10px";
+        changePasswordLink.style.color = "#007bff";
+        changePasswordLink.style.textDecoration = "none";
+        changePasswordLink.addEventListener("mouseover", () => {
+          changePasswordLink.style.textDecoration = "underline";
+        });
+        changePasswordLink.addEventListener("click", (event) => {
+          openChangePasswordDialog(event);
+        });
+        changePasswordLink.addEventListener("mouseout", () => {
+          changePasswordLink.style.textDecoration = "none";
+        });
+        profileMenu.appendChild(changePasswordLink);
+
+        const remoteSupportLink = document.createElement("a");
+        remoteSupportLink.href =
+          "https://wa.me/+917659872496?text=Hi, I need remote support";
+        remoteSupportLink.textContent = "Remote Support";
+        remoteSupportLink.style.display = "block";
+        remoteSupportLink.style.padding = "10px";
+        remoteSupportLink.style.color = "#007bff";
+        remoteSupportLink.style.textDecoration = "none";
+        remoteSupportLink.addEventListener("mouseover", () => {
+          remoteSupportLink.style.textDecoration = "underline";
+        });
+        remoteSupportLink.addEventListener("mouseout", () => {
+          remoteSupportLink.style.textDecoration = "none";
+        });
+        profileMenu.appendChild(remoteSupportLink);
+
+        const supportTicketLink = document.createElement("a");
+        supportTicketLink.href = "/support-ticket.html";
+        supportTicketLink.textContent = "Support Ticket";
+        supportTicketLink.style.display = "block";
+        supportTicketLink.style.padding = "10px";
+        supportTicketLink.style.color = "#007bff";
+        supportTicketLink.style.textDecoration = "none";
+        supportTicketLink.addEventListener("mouseover", () => {
+          supportTicketLink.style.textDecoration = "underline";
+        });
+        supportTicketLink.addEventListener("mouseout", () => {
+          supportTicketLink.style.textDecoration = "none";
+        });
+        profileMenu.appendChild(supportTicketLink);
+        const logoutLink = document.createElement("a");
+        logoutLink.href = "#";
+        logoutLink.textContent = "Logout";
+        logoutLink.style.display = "block";
+        logoutLink.style.padding = "10px";
+        logoutLink.style.color = "#007bff";
+        logoutLink.style.textDecoration = "none";
+        logoutLink.addEventListener("mouseover", () => {
+          logoutLink.style.textDecoration = "underline";
+        });
+        logoutLink.addEventListener("mouseout", () => {
+          logoutLink.style.textDecoration = "none";
+        });
+        logoutLink.addEventListener("click", () => {
+          logout();
+        });
+        profileMenu.appendChild(logoutLink);
+
+        document.body.appendChild(profileMenu);
+
+        // Close the menu when clicking outside
+        // document.addEventListener("click", function closeMenu(event) {
+        //   if (!profileMenu.contains(event.target)) {
+        // 	document.body.removeChild(profileMenu);
+        // 	document.removeEventListener("click", closeMenu);
+        //   }
+        // });
+      }
+
+      function openChangePasswordDialog(event) {
+        event.preventDefault();
+        const modal = document.createElement("div");
+        modal.style.position = "fixed";
+        modal.style.top = "50%";
+        modal.style.left = "50%";
+        modal.style.transform = "translate(-50%, -50%)";
+        modal.style.backgroundColor = "#fff";
+        modal.style.border = "1px solid #ccc";
+        modal.style.borderRadius = "5px";
+        modal.style.boxShadow = "0 2px 5px rgba(0, 0, 0, 0.2)";
+        modal.style.zIndex = "10000";
+        modal.style.padding = "20px";
+        modal.style.width = "300px";
+
+        const modalTitle = document.createElement("h3");
+        modalTitle.textContent = "Change Password";
+        modalTitle.style.marginBottom = "20px";
+        modal.appendChild(modalTitle);
+
+        const currentPasswordInput = document.createElement("input");
+        currentPasswordInput.type = "password";
+        currentPasswordInput.placeholder = "Current Password";
+        currentPasswordInput.style.display = "block";
+        currentPasswordInput.style.width = "100%";
+        currentPasswordInput.style.marginBottom = "10px";
+        currentPasswordInput.style.padding = "5px";
+        modal.appendChild(currentPasswordInput);
+
+        const newPasswordInput = document.createElement("input");
+        newPasswordInput.type = "password";
+        newPasswordInput.placeholder = "New Password";
+        newPasswordInput.style.display = "block";
+        newPasswordInput.style.width = "100%";
+        newPasswordInput.style.marginBottom = "10px";
+        newPasswordInput.style.padding = "5px";
+        modal.appendChild(newPasswordInput);
+
+        const confirmPasswordInput = document.createElement("input");
+        confirmPasswordInput.type = "password";
+        confirmPasswordInput.placeholder = "Confirm Password";
+        confirmPasswordInput.style.display = "block";
+        confirmPasswordInput.style.width = "100%";
+        confirmPasswordInput.style.marginBottom = "20px";
+        confirmPasswordInput.style.padding = "5px";
+        modal.appendChild(confirmPasswordInput);
+
+        const buttonContainer = document.createElement("div");
+        buttonContainer.style.display = "flex";
+        buttonContainer.style.justifyContent = "space-between";
+
+        const cancelButton = document.createElement("button");
+        cancelButton.textContent = "Cancel";
+        cancelButton.style.backgroundColor = "#ccc";
+        cancelButton.style.border = "none";
+        cancelButton.style.padding = "10px";
+        cancelButton.style.borderRadius = "5px";
+        cancelButton.style.cursor = "pointer";
+        cancelButton.addEventListener("click", () => {
+          document.body.removeChild(modal);
+        });
+        buttonContainer.appendChild(cancelButton);
+
+        const saveButton = document.createElement("button");
+        saveButton.textContent = "Save";
+        saveButton.style.backgroundColor = "#4CAF50";
+        saveButton.style.color = "#fff";
+        saveButton.style.border = "none";
+        saveButton.style.padding = "10px";
+        saveButton.style.borderRadius = "5px";
+        saveButton.style.cursor = "pointer";
+        saveButton.addEventListener("click", () => {
+          changePasword(
+            currentPasswordInput.value,
+            newPasswordInput.value,
+            confirmPasswordInput.value
+          );
+          document.body.removeChild(modal);
+        });
+        buttonContainer.appendChild(saveButton);
+
+        modal.appendChild(buttonContainer);
+        document.body.appendChild(modal);
+      }
+
+      async function changePasword(
+        currentPassword,
+        newPassword,
+        confirmPassword
+      ) {
+        if (newPassword !== confirmPassword) {
+          alert("New password and confirm password do not match.");
+          return;
+        }
+
+        try {
+          const response = await fetch("/api/change-password", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              currentPassword: currentPassword,
+              newPassword: newPassword,
+              userId: JSON.parse(localStorage.getItem("userDetails")).userid,
+            }),
+          });
+
+          if (!response.ok) {
+            throw new Error(`HTTP error! Status: ${response.status}`);
+          }
+
+          const data = await response.json();
+          alert(data.message);
+        } catch (error) {
+          console.error("Error changing password:", error);
+          alert("Failed to change password. Please try again.");
+        }
+      }
+
+      async function logout() {
+        const email = await getCurrentUsername();
+
+        const screen = "Logout Screen";
+        const details = "User logged out";
+        const activity = "LOGOUT";
+        const isMobile = /android|iphone|ipad|ipod|windows phone/i.test(
+          navigator.userAgent
+        );
+        const device = isMobile ? "Mobile" : "Web";
+
+        try {
+          const res = await fetch("https://api.ipify.org?format=json");
+          const ipData = await res.json();
+
+          const auditLog = {
+            user: email,
+            activity: activity,
+            details: details,
+            device: device,
+            location: ipData.ip,
+            screen: screen,
+          };
+
+          await fetch("/api/audit-log", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify(auditLog),
+          });
+        } catch (e) {
+          console.error("IP fetch or audit log failed:", e);
+        } finally {
+          localStorage.clear();
+          window.location.href = "perform_logout";
+        }
+      }
+
+      let stompClient = null;
+
+      function connectWebSocket(username) {
+        const socket = new SockJS("/ws");
+        stompClient = Stomp.over(socket);
+
+        stompClient.connect({}, function (frame) {
+          console.log("Connected: " + frame);
+          stompClient.subscribe(
+            "/user/queue/notifications",
+            async function (message) {
+              const audio = new Audio(
+                "/sound/mixkit-software-interface-start-2574.wav"
+              );
+              try {
+                await audio.play();
+              } catch (err) {
+                console.warn("Sound could not be played:", err);
+              }
+              showToast(message.body);
+            }
+          );
+        });
+      }
+
+      function showToast(message) {
+        const toast = document.createElement("div");
+        toast.textContent = "🔔 " + message;
+        toast.style.position = "fixed";
+        toast.style.top = "60px";
+        toast.style.right = "20px";
+        toast.style.background = "black";
+        toast.style.color = "white";
+        toast.style.padding = "10px 30px";
+        toast.style.borderRadius = "5px";
+        toast.style.zIndex = 9999;
+        document.body.appendChild(toast);
+
+        setTimeout(() => document.body.removeChild(toast), 5000);
+      }
+    </script>
+    <script src="/js/home.js"></script>
+  </body>
+</html>

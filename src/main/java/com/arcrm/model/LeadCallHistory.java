@@ -1,0 +1,23 @@
+package com.arcrm.model;
+
+import com.fasterxml.jackson.annotation.JsonProperty;
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.util.List;
+
+@Entity
+@Table(name = "lead_call_history")
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+public class LeadCallHistory {
+    @Id
+    private Long id;
+
+    @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.EAGER)
+    @JoinColumn(name = "call_record_id", referencedColumnName = "id")
+    private List<CallRecordDataEntity> callRecordDataEntities;
+}

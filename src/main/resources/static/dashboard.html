@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CRM Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+    />
+    <style>
+      #content-container {
+        display: none; /* Initially hidden */
+      }
+
+      #loading-container {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        background-color: rgba(255, 255, 255, 0.9);
+        z-index: 1000;
+      }
+
+      .spinner {
+        width: 50px;
+        height: 50px;
+        border: 5px solid #f3f3f3;
+        border-top: 5px solid #3498db;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+      }
+
+      @keyframes spin {
+        0% {
+          transform: rotate(0deg);
+        }
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: Arial, sans-serif;
+      }
+
+      body {
+        display: flex;
+        justify-content: center;
+        background-color: #f4f4f4;
+        padding: 20px;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 1200px;
+      }
+
+      .container .header-names {
+        color: black;
+        font-size: 20px;
+        font-style: inherit;
+      }
+
+      .container h2 {
+        font-size: 20px;
+        text-align: center;
+        color: white;
+      }
+
+      .dashboard-summary {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        justify-content: center;
+      }
+
+      .summary-box {
+        background: white;
+        color: rgba(255, 255, 255, 0.796);
+        padding: 20px;
+        border-radius: 8px;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        width: 150px;
+        height: 120px;
+        box-shadow: 0.3s ease-in-out;
+        transition: outline 0.3s ease-in-out;
+      }
+
+      .summary-box:hover {
+        color: white;
+        background-color: orange;
+        transition: ease 0.3s;
+        width: 155px;
+        outline: 2px solid rgba(255, 200, 200, 0.5);
+        box-shadow: 5px 5px 15px gray;
+      }
+
+      .summary-box h3 {
+        margin: 0;
+        font-size: 12px;
+      }
+      /* Summary box value styling */
+      /* Number + Records styling */
+      .summary-box .value {
+        display: flex;
+        align-items: baseline;
+        justify-content: center;
+        gap: 4px;
+        white-space: nowrap;
+      }
+
+      .summary-box .value .number {
+        font-size: 16px; /* Adjust this to make numbers smaller/bigger */
+        font-weight: bold;
+        color: white;
+      }
+
+      .summary-box .value .text {
+        font-size: 12px;
+        text-transform: uppercase;
+        color: white;
+        letter-spacing: 0.5px;
+      }
+
+      /* For follow-up boxes where you might want vertical layout */
+      .summary-box.follow-up .value {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .charts-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 20px;
+        justify-content: center;
+        margin-top: 20px;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 20px;
+      }
+
+      .card {
+        background: rgba(255, 255, 250, 0.5);
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0.3s ease-in-out;
+        transition: outline 0.3s ease-in-out;
+        text-align: center;
+        border: solid 0.5px rgba(0, 0, 0, 0.1);
+      }
+
+      .card:hover {
+        transition: ease 0.3s;
+        outline: 2px solid rgba(255, 200, 200, 0.5);
+        background-color: white;
+        box-shadow: 5px 5px 15px gray;
+      }
+
+      canvas {
+        width: 100% !important;
+        height: 250px !important;
+      }
+      .editButton {
+        color: #2ecc71;
+        text-decoration: none;
+        cursor: pointer;
+        background-color: transparent;
+        border: none;
+      }
+
+      .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background-color: transparent;
+        padding: 10px 20px;
+        border-radius: 8px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        margin-bottom: 20px;
+		width: 50%;
+		margin-left: auto;
+		margin-right: auto;
+      }
+
+      .editModal {
+        display: none;
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        z-index: 1001;
+        width: 800px;
+      }
+      .cancelButton {
+        background-color: #e74c3c;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 5px;
+        cursor: pointer;
+      }
+      .cancelButton:hover {
+        background-color: #c0392b;
+      }
+      .saveButton {
+        background: #2ecc71;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 5px;
+        cursor: pointer;
+      }
+	  .saveButton:hover {
+		background: #27ae60;
+	  }
+      .editModal input,select {
+        border: 1px solid #ddd;
+        border-radius: 5px;
+		padding: 5px;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div id="loading-container">
+      <div class="spinner"></div>
+    </div>
+    <div class="container" id="content-container">
+		<div id="summaryContainer">
+			
+		</div>
+      <br />
+      <h2 class="header-names">Performance Charts</h2>
+      <br />
+      <!-- <div class="charts-container">
+            <div class="chart-box">All Active Leads by Owner</div>
+            <div class="chart-box">All Active Leads by Stage</div>
+            <div class="chart-box">All Active Leads by Source</div>
+            <div class="chart-box">Sales Forecast by Stage</div>
+            <div class="chart-box">Closed Won by Owner</div>
+            <div class="chart-box">Closed Lost by Owner</div>
+
+        </div> -->
+      <div class="sub-container">
+        <div class="grid">
+          <div class="card">
+            <h3>All Active Leads by Owner</h3>
+            <br />
+            <canvas id="leadsByOwnerChart"></canvas>
+          </div>
+          <div class="card">
+            <h3>All Active Leads by Stage</h3>
+            <br />
+            <canvas id="leadsByStageChart"></canvas>
+          </div>
+          <div class="card">
+            <h3>All Active Leads by Source</h3>
+            <br />
+            <canvas id="leadsBySourceChart"></canvas>
+          </div>
+          <!--<div class="card">
+            <h3>Sales Forecast by Stage</h3>
+            <br />
+            <canvas id="salesForecastByStageChart"></canvas>
+          </div>-->
+          <div class="card">
+            <h3>Deal Closed by Owner</h3>
+            <br />
+            <canvas id="closedWonChart"></canvas>
+          </div>
+          <div class="card">
+            <h3>Cancel Deal by Owner</h3>
+            <br />
+            <canvas id="closedLostByOwnerChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <script type="text/javascript" src="js/dashboard.js"></script>
+
+      <!-- Modal -->
+      <div id="editModal" class="editModal">
+        <h3
+          style="
+            background: #2ecc71;
+            color: white;
+            padding: 10px;
+            border-radius: 5px 5px 0 0;
+            margin: -20px -20px 20px;
+          "
+          id="modalTitle"
+        >
+          Your Leads Summary
+        </h3>
+        <form>
+          <label for="name" style="display: block; margin-bottom: 10px"
+            >Name:</label
+          >
+          <input
+            type="text"
+            id="summaryName"
+            name="name"
+            value="Your Leads Summary"
+            style="margin-bottom: 20px; width: 100%; padding: 5px"
+          />
+
+          <h4 style="margin-bottom: 10px">Template Details</h4>
+          <div
+            style="
+              display: flex;
+              justify-content: space-between;
+              margin-bottom: 20px;
+            "
+          >
+            <button
+              type="button"
+              style="
+                padding: 5px 10px;
+                background: #3498db;
+                color: white;
+                border: none;
+                border-radius: 5px;
+                cursor: pointer;
+              "
+			  onclick="addRow()"
+            >
+              More
+            </button>
+            <button
+              type="button"
+              style="
+                padding: 5px 10px;
+                background: #e74c3c;
+                color: white;
+                border: none;
+                border-radius: 5px;
+                cursor: pointer;
+              "
+			  onclick="removeRow()"
+            >
+              Fewer
+            </button>
+          </div>
+
+          <table
+            style="width: 100%; border-collapse: collapse; margin-bottom: 20px"
+          >
+            <thead>
+              <tr style="text-align: left">
+                <th>Name</th>
+                <th>Background Color</th>
+                <th>Segment</th>
+                <th>Summary By</th>
+              </tr>
+            </thead>
+            <tbody id="templateDetailsBody">
+              <tr class="row">
+                <td>
+                  <input
+                    type="text"
+                    placeholder="Provide a Name"
+                  />
+                </td>
+                <td>
+                  <input
+                    type="text"
+                    placeholder="Background Color"
+                  />
+                </td>
+                <td>
+                  <select>
+                    <option>Current User - Active Lead</option>
+                    <option>Current User - New Leads</option>
+                    <option>Recently Created</option>
+                  </select>
+                </td>
+                <td>
+                  <select>
+                    <option value="expectedRevenue">Expected Revenue</option>
+                    <option value="recordCount">Record Count</option>
+                  </select>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div style="display: flex; justify-content: space-between">
+            <button type="button" id="saveButton" class="saveButton" onclick="saveLeadsSummary()">
+              Save
+            </button>
+            <button type="button" id="cancelButton" class="cancelButton" onclick="closeEditModal()">
+              Cancel
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </body>
+</html>

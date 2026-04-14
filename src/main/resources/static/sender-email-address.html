@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sender Email Configuration</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+        body {
+            background-color: #f8f9fa;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+        /* Removed .header style as the header div is removed */
+        .container {
+            max-width: 1200px;
+            width: 90%;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+        h2 {
+            margin-bottom: 20px;
+            color: #333;
+            text-align: center;
+        }
+
+        /* Form Styles */
+        .form-container {
+            padding: 20px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            background-color: #fdfdfd;
+        }
+        .form-group {
+            margin-bottom: 15px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .form-group label {
+            flex: 0 0 150px; /* Fixed width for labels */
+            font-weight: bold;
+            color: #555;
+            margin-bottom: 5px;
+        }
+        .form-group input[type="text"],
+        .form-group input[type="email"],
+        .form-group input[type="number"],
+        .form-group input[type="password"],
+        .form-group select {
+            flex: 1; /* Take remaining space */
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 1em;
+            min-width: 200px; /* Ensure input fields don't get too small */
+        }
+        .form-group input[type="checkbox"] {
+            margin-right: 10px;
+            width: auto; /* Override flex: 1 */
+        }
+        .form-group.checkbox-group {
+            justify-content: flex-start;
+            align-items: center;
+        }
+        .form-group.checkbox-group label {
+            flex: unset; /* Remove fixed width for checkbox labels */
+        }
+
+        .form-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+        }
+        .form-actions button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: background-color 0.3s;
+        }
+        .form-actions .cancel-button {
+            background-color: #ccc;
+            color: #333;
+        }
+        .form-actions .save-button {
+            background-color: #28a745;
+            color: white;
+        }
+        .form-actions .save-button:hover {
+            background-color: #218838;
+        }
+        .add-new-button-container { /* New class for button alignment */
+            width: 90%;
+            max-width: 1200px;
+            text-align: right; /* Aligns content to the right */
+            margin-bottom: 20px;
+        }
+        .add-new-button {
+            background-color: #007bff;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: background-color 0.3s;
+        }
+        .add-new-button:hover {
+            background-color: #0056b3;
+        }
+
+        /* Table Styles */
+        .table-container {
+            overflow-x: auto;
+            margin-top: 30px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+            word-break: break-word; /* Ensure long content wraps */
+        }
+        th {
+            background-color: #f2f2f2;
+            font-weight: bold;
+            color: #555;
+        }
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        tr:hover {
+            background-color: #f1f1f1;
+        }
+        .table-actions button {
+            padding: 6px 10px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85em;
+            margin-right: 5px;
+            transition: background-color 0.3s;
+        }
+        .table-actions .edit-btn {
+            background-color: #007bff;
+            color: white;
+        }
+        .table-actions .edit-btn:hover {
+            background-color: #0056b3;
+        }
+        .table-actions .delete-btn {
+            background-color: #dc3545;
+            color: white;
+        }
+        .table-actions .delete-btn:hover {
+            background-color: #c82333;
+        }
+        .table-actions .default-btn {
+            background-color: #28a745;
+            color: white;
+        }
+        .table-actions .default-btn:hover {
+            background-color: #218838;
+        }
+        .default-badge {
+            background-color: #e0ffe0;
+            color: #155724;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.75em;
+            font-weight: bold;
+            margin-left: 5px;
+        }
+
+        /* Message Box Styles */
+        .message-box {
+            padding: 10px 15px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            text-align: center;
+            font-weight: bold;
+        }
+        .message-box.success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .message-box.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .message-box.info {
+            background-color: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none; /* Hidden by default */
+            position: fixed; /* Stay in place */
+            z-index: 1000; /* Sit on top */
+            left: 0;
+            top: 0;
+            width: 100%; /* Full width */
+            height: 100%; /* Full height */
+            overflow: auto; /* Enable scroll if needed */
+            background-color: rgba(0,0,0,0.4); /* Black w/ opacity */
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .modal-content {
+            background-color: #fefefe;
+            margin: auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 90%;
+            max-width: 600px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            position: relative;
+        }
+        .close-button {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+        }
+        .close-button:hover,
+        .close-button:focus {
+            color: black;
+            text-decoration: none;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div id="messageBox" class="message-box" style="display: none;"></div>
+
+    <div class="add-new-button-container">
+        <button class="add-new-button" onclick="openCreateModal()">Create New Sender Configuration</button>
+    </div>
+
+    <div id="configModal" class="modal">
+        <div class="modal-content">
+            <span class="close-button" onclick="closeModal()">&times;</span>
+            <h2 id="formTitle">Create New Sender Configuration</h2>
+            <form id="senderConfigForm">
+                <input type="hidden" id="configId">
+
+                <div class="form-group">
+                    <label for="emailAddress">Email Address:</label>
+                    <input type="email" id="emailAddress" name="emailAddress" required>
+                </div>
+                <div class="form-group">
+                    <label for="host">SMTP Host:</label>
+                    <input type="text" id="host" name="host" required placeholder="e.g., smtp.gmail.com">
+                </div>
+                <div class="form-group">
+                    <label for="port">Port:</label>
+                    <input type="number" id="port" name="port" required value="587">
+                </div>
+                <div class="form-group">
+                    <label for="username">Username:</label>
+                    <input type="text" id="username" name="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password:</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+                
+                <div class="form-group checkbox-group">
+                    <label for="defaultSender">
+                        <input type="checkbox" id="defaultSender" name="defaultSender">
+                        Set as Default Sender
+                    </label>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="cancel-button" onclick="closeModal()">Cancel</button>
+                    <button type="submit" class="save-button">Save Configuration</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="container table-container">
+        <h2>Existing Sender Configurations</h2>
+        <div id="configList">
+            <p style="text-align: center; color: #777;">Loading configurations...</p>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = '/api/sender-configs';
+        const messageBox = document.getElementById('messageBox');
+        const senderConfigForm = document.getElementById('senderConfigForm');
+        const formTitle = document.getElementById('formTitle');
+        const configIdField = document.getElementById('configId');
+        const configListDiv = document.getElementById('configList');
+        const configModal = document.getElementById('configModal');
+
+        let allSenderConfigs = []; // Cache for all sender configurations
+
+        // --- Utility Functions ---
+        function showMessage(message, type) {
+            messageBox.textContent = message;
+            messageBox.className = `message-box ${type}`;
+            messageBox.style.display = 'block';
+            setTimeout(() => {
+                messageBox.style.display = 'none';
+            }, 5000);
+        }
+
+        function resetForm() {
+            senderConfigForm.reset();
+            configIdField.value = '';
+            formTitle.textContent = 'Create New Sender Configuration';
+            document.querySelector('.save-button').textContent = 'Save Configuration';
+            document.getElementById('defaultSender').checked = false;
+        }
+
+        function openCreateModal() {
+            resetForm();
+            configModal.style.display = 'flex'; // Show modal
+        }
+
+        function closeModal() {
+            configModal.style.display = 'none'; // Hide modal
+            resetForm(); // Reset form when closing
+        }
+
+        // --- API Interaction Functions ---
+        async function fetchSenderConfigs() {
+            try {
+                const response = await fetch(API_BASE_URL);
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                allSenderConfigs = await response.json();
+                renderSenderConfigs();
+            } catch (error) {
+                console.error('Error fetching sender configurations:', error);
+                showMessage('Failed to load sender configurations. Please ensure backend is running.', 'error');
+                configListDiv.innerHTML = '<p style="text-align: center; color: #dc3545;">Failed to load configurations.</p>';
+            }
+        }
+
+        async function saveSenderConfig(configData) {
+            try {
+                const method = configData.id ? 'PUT' : 'POST';
+                const url = configData.id ? `${API_BASE_URL}/${configData.id}` : API_BASE_URL;
+
+                const response = await fetch(url, {
+                    method: method,
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(configData),
+                });
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(`HTTP error! status: ${response.status}, message: ${errorText}`);
+                }
+
+                const savedConfig = await response.json();
+                showMessage(`Configuration for ${savedConfig.emailAddress} ${configData.id ? 'updated' : 'created'} successfully!`, 'success');
+                closeModal(); // Close modal on success
+                fetchSenderConfigs(); // Refresh list
+            } catch (error) {
+                console.error('Error saving sender configuration:', error);
+                showMessage(`Failed to save configuration: ${error.message}`, 'error');
+            }
+        }
+
+        async function deleteSenderConfig(id) {
+            if (!confirm('Are you sure you want to delete this sender configuration?')) {
+                return;
+            }
+            try {
+                const response = await fetch(`${API_BASE_URL}/${id}`, {
+                    method: 'DELETE',
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+
+                showMessage('Configuration deleted successfully!', 'success');
+                fetchSenderConfigs(); // Refresh list
+            } catch (error) {
+                console.error('Error deleting sender configuration:', error);
+                showMessage(`Failed to delete configuration: ${error.message}`, 'error');
+            }
+        }
+
+        async function setAsDefaultSender(id) {
+            if (!confirm('Are you sure you want to set this as the default sender? This will unset any other default.')) {
+                return;
+            }
+            try {
+                const response = await fetch(`${API_BASE_URL}/${id}/set-default`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                });
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(`HTTP error! status: ${response.status}, message: ${errorText}`);
+                }
+
+                const updatedConfig = await response.json();
+                showMessage(`'${updatedConfig.emailAddress}' is now the default sender!`, 'success');
+                fetchSenderConfigs(); // Refresh list to reflect changes
+            } catch (error) {
+                console.error('Error setting default sender:', error);
+                showMessage(`Failed to set default sender: ${error.message}`, 'error');
+            }
+        }
+
+        // --- Rendering Functions ---
+        function renderSenderConfigs() {
+            if (allSenderConfigs.length === 0) {
+                configListDiv.innerHTML = '<p style="text-align: center; color: #777;">No sender configurations found. Create one above!</p>';
+                return;
+            }
+
+            let tableHtml = `
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Email Address</th>
+                            <th>Host</th>
+                            <th>Port</th>
+                            <th>Username</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+
+            allSenderConfigs.forEach(config => {
+                tableHtml += `
+                    <tr>
+                        <td>${config.emailAddress} ${config.defaultSender ? '<span class="default-badge">Default</span>' : ''}</td>
+                        <td>${config.host}</td>
+                        <td>${config.port}</td>
+                        <td>${config.username}</td>
+                        <td class="table-actions">
+                            <button class="edit-btn" onclick="editSenderConfig(${config.id})">Edit</button>
+                            <button class="delete-btn" onclick="deleteSenderConfig(${config.id})">Delete</button>
+                            ${!config.defaultSender ? `<button class="default-btn" onclick="setAsDefaultSender(${config.id})">Set Default</button>` : ''}
+                        </td>
+                    </tr>
+                `;
+            });
+
+            tableHtml += `
+                    </tbody>
+                </table>
+            `;
+            configListDiv.innerHTML = tableHtml;
+        }
+
+        function editSenderConfig(id) {
+            const config = allSenderConfigs.find(c => c.id === id);
+            if (!config) {
+                showMessage('Configuration not found for editing.', 'error');
+                return;
+            }
+
+            formTitle.textContent = `Edit Configuration: ${config.emailAddress}`;
+            document.querySelector('.save-button').textContent = 'Update Configuration';
+
+            configIdField.value = config.id;
+            document.getElementById('emailAddress').value = config.emailAddress;
+            document.getElementById('host').value = config.host;
+            document.getElementById('port').value = config.port;
+            document.getElementById('username').value = config.username;
+            document.getElementById('password').value = config.password; // Note: Passwords are not typically returned by API for security
+            document.getElementById('defaultSender').checked = config.defaultSender;
+
+            configModal.style.display = 'flex'; // Show modal for editing
+        }
+
+        // --- Event Listeners ---
+        senderConfigForm.addEventListener('submit', async function(event) {
+            event.preventDefault();
+
+            const configData = {
+                id: configIdField.value ? parseInt(configIdField.value) : null,
+                emailAddress: document.getElementById('emailAddress').value,
+                host: document.getElementById('host').value,
+                port: parseInt(document.getElementById('port').value),
+                username: document.getElementById('username').value,
+                password: document.getElementById('password').value,
+                protocol: "smtp", // Default to smtp, as protocol field is removed from UI
+                authEnabled: true, // Default to true, as field is removed from UI
+                startTlsEnabled: true, // Default to true, as field is removed from UI
+                sslEnabled: false, // Default to false, as field is removed from UI
+                defaultSender: document.getElementById('defaultSender').checked,
+            };
+
+            // Basic validation (can be enhanced)
+            if (!configData.emailAddress || !configData.host || !configData.port || !configData.username || !configData.password) {
+                showMessage('Please fill all required fields (Email, Host, Port, Username, Password).', 'error');
+                return;
+            }
+
+            await saveSenderConfig(configData);
+        });
+
+        // --- Initial Load ---
+        document.addEventListener('DOMContentLoaded', fetchSenderConfigs);
+    </script>
+</body>
+</html>

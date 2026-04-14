@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Distribution Rules</title>
+    <style>
+        /* Basic Reset & Font */
+        body {
+            margin: 0;
+            font-family: 'Inter', sans-serif; /* Using Inter as per instructions */
+            background-color: #f3f4f6; /* Tailwind's gray-100 */
+            color: #1f2937; /* Tailwind's gray-900 */
+            padding: 1.5rem; /* Tailwind's p-6 */
+            /* min-height: 100vh; */
+            display: flex;
+            /* justify-content: center; */
+            /* align-items: flex-start; */
+        }
+
+        /* Main Container */
+        .main-container {
+            /* background-color: #ffffff; Tailwind's bg-white */
+            padding: 2rem; /* Tailwind's p-8 */
+            border-radius: 0.5rem; /* Tailwind's rounded-lg */
+            /* box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); Tailwind's shadow-md */
+            /* max-width: 48rem; Tailwind's max-w-4xl */
+            width: 100%;
+            margin: auto; /* For centering */
+        }
+
+        h1 {
+            font-size: 1.875rem; /* Tailwind's text-3xl */
+            font-weight: 700; /* Tailwind's font-bold */
+            color: #1f2937; /* Tailwind's text-gray-800 */
+            margin-bottom: 0.5rem; /* Tailwind's mb-2 */
+        }
+
+        p {
+            color: #4b5563; /* Tailwind's text-gray-600 */
+            margin-bottom: 1.5rem; /* Tailwind's mb-6 */
+        }
+
+        /* Buttons and Toggle Section */
+        .controls-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem; /* Tailwind's mb-6 */
+        }
+
+        .create-rule-button {
+            padding: 0.625rem 1.5rem; /* Tailwind's px-6 py-2 */
+            background-color: #2563eb; /* Tailwind's bg-blue-600 */
+            color: #ffffff; /* Tailwind's text-white */
+            border-radius: 0.375rem; /* Tailwind's rounded-md */
+            box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); /* Tailwind's shadow-sm */
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.15s ease-in-out; /* Tailwind's transition duration-150 ease-in-out */
+        }
+        .create-rule-button:hover {
+            background-color: #1d4ed8; /* Tailwind's hover:bg-blue-700 */
+        }
+        .create-rule-button:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.5), 0 0 0 1px rgba(59, 130, 246, 0.5); /* Tailwind's focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 */
+        }
+
+        .toggle-container {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem; /* Tailwind's space-x-2 */
+        }
+
+        .toggle-checkbox {
+            height: 1rem; /* Tailwind's h-4 */
+            width: 1rem; /* Tailwind's w-4 */
+            color: #2563eb; /* Tailwind's text-blue-600 */
+            border-color: #d1d5db; /* Tailwind's border-gray-300 */
+            border-radius: 0.25rem; /* Tailwind's rounded */
+            /* focus:ring-blue-500 handled by browser default or custom styling */
+        }
+
+        .toggle-label {
+            color: #374151; /* Tailwind's text-gray-700 */
+        }
+
+        /* Rules Table */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        .rules-table {
+            min-width: 100%;
+            background-color: #ffffff;
+            border: 1px solid #e5e7eb; /* Tailwind's border-gray-200 */
+            border-radius: 0.5rem;
+            border-collapse: collapse; /* Ensure borders collapse */
+        }
+
+        .rules-table th, .rules-table td {
+            padding: 0.75rem 1rem; /* Tailwind's py-3 px-4 */
+            border-bottom: 1px solid #e5e7eb;
+            text-align: left;
+        }
+
+        .rules-table th {
+            background-color: #f9fafb; /* Tailwind's bg-gray-50 */
+            font-size: 0.75rem; /* Tailwind's text-xs */
+            font-weight: 600; /* Tailwind's font-semibold */
+            color: #4b5563; /* Tailwind's text-gray-600 */
+            text-transform: uppercase;
+            letter-spacing: 0.05em; /* Tailwind's tracking-wider */
+        }
+
+        .rules-table td {
+            font-size: 0.875rem; /* Tailwind's text-sm */
+            color: #1f2937; /* Tailwind's text-gray-800 */
+        }
+
+        .rules-table tbody tr:hover {
+            background-color: #f9fafb; /* Tailwind's hover:bg-gray-50 */
+            transition: background-color 0.1s ease-in-out; /* Tailwind's transition duration-100 ease-in-out */
+        }
+
+        .user-tag-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.25rem; /* Tailwind's gap-1 */
+        }
+
+        .user-tag {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.125rem 0.625rem; /* Tailwind's px-2.5 py-0.5 */
+            border-radius: 9999px; /* Tailwind's rounded-full */
+            font-size: 0.75rem; /* Tailwind's text-xs */
+            font-weight: 500; /* Tailwind's font-medium */
+            background-color: #dbeafe; /* Tailwind's bg-blue-100 */
+            color: #1e40af; /* Tailwind's text-blue-800 */
+        }
+
+        .action-button {
+            color: #2563eb; /* Tailwind's text-blue-600 */
+            font-weight: 500; /* Tailwind's font-medium */
+            background: none;
+            border: none;
+            cursor: pointer;
+            text-decoration: none; /* Remove default underline */
+            transition: color 0.15s ease-in-out;
+        }
+        .action-button:hover {
+            color: #1d4ed8; /* Tailwind's hover:text-blue-800 */
+            text-decoration: underline;
+        }
+
+        .delete-button {
+            color: #dc2626; /* Tailwind's text-red-600 */
+        }
+        .delete-button:hover {
+            color: #b91c1c; /* Tailwind's hover:text-red-800 */
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            margin: 10px;
+            inset: 0; /* Tailwind's inset-0 */
+            /* background-color: rgba(75, 85, 99, 0.5); Tailwind's bg-gray-600 bg-opacity-50 */
+            /* display: flex;
+            align-items: center;
+            justify-content: center; */
+            z-index: 50; /* Tailwind's z-50 */
+            width: 100%;
+            height: 100%;
+            font-family: 'Inter', sans-serif;
+            transition: opacity 0.3s ease-in-out;
+        }
+
+        .modal-content {
+            /* background-color: #ffffff; */
+            /* padding: 1.5rem; Tailwind's p-6 */
+            /* border-radius: 0.5rem; Tailwind's rounded-lg */
+            height: 100%;
+            max-width: 940px;
+            transform: scale(1);
+            opacity: 1;
+            transition: transform 0.3s ease-in-out, opacity 0.3s ease-in-out;
+        }
+
+        .modal-content h2 {
+            font-size: 1.5rem; /* Tailwind's text-2xl */
+            font-weight: 600; /* Tailwind's font-semibold */
+            color: #1f2937; /* Tailwind's text-gray-800 */
+            margin-bottom: 1rem; /* Tailwind's mb-4 */
+            border-bottom: 1px solid #e5e7eb; /* Tailwind's border-b */
+            padding-bottom: 0.5rem; /* Tailwind's pb-2 */
+        }
+
+        .form-group {
+            margin-bottom: 1rem; /* Tailwind's mb-4 */
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.875rem; /* Tailwind's text-sm */
+            font-weight: 500; /* Tailwind's font-medium */
+            color: #374151; /* Tailwind's text-gray-700 */
+            margin-bottom: 0.25rem; /* Tailwind's mb-1 */
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            padding: 0.5rem; /* Tailwind's p-2 */
+            border: 1px solid #d1d5db; /* Tailwind's border border-gray-300 */
+            border-radius: 0.375rem; /* Tailwind's rounded-md */
+            /* focus:ring-blue-500 focus:border-blue-500 handled by browser default or custom styling */
+        }
+
+        .rule-conditions-section {
+            margin-bottom: 1.5rem; /* Tailwind's mb-6 */
+        }
+
+        .rule-conditions-section h3 {
+            font-size: 1.125rem; /* Tailwind's text-lg */
+            font-weight: 500; /* Tailwind's font-medium */
+            color: #1f2937; /* Tailwind's text-gray-800 */
+            margin-bottom: 0.75rem; /* Tailwind's mb-3 */
+        }
+
+        .rule-conditions-container {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem; /* Tailwind's space-y-3 */
+        }
+
+        .rule-condition-row {
+            display: grid;
+            grid-template-columns: auto 1fr 1fr 1fr; /* Default for small screens */
+            gap: 0.5rem; /* Tailwind's gap-2 */
+            align-items: center;
+        }
+        /* @media (min-width: 640px) { 
+            .rule-condition-row {
+                flex-direction: row;
+            }
+            .rule-condition-row .logic-operator-dropdown {
+                width: 10%; 
+            }
+            .rule-condition-row .fieldType {
+                width: 33.333333%;
+            }
+            .rule-condition-row .conditionSelect {
+                width: 25%;
+            }
+            .rule-condition-row .valueInput {
+                width: 33.333333%;
+            }
+        } */
+
+        .condition-button-group {
+            margin-top: 1rem; /* Tailwind's mt-4 */
+            display: flex;
+            gap: 0.5rem; /* Tailwind's gap-2 */
+        }
+
+        .condition-button {
+            padding: 0.5rem 1rem; /* Tailwind's px-4 py-2 */
+            border-radius: 0.375rem; /* Tailwind's rounded-md */
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.15s ease-in-out;
+        }
+
+        .add-more-button {
+            background-color: #2563eb; /* Tailwind's bg-blue-600 */
+            color: #ffffff;
+        }
+        .add-more-button:hover {
+            background-color: #1d4ed8; /* Tailwind's hover:bg-blue-700 */
+        }
+        .add-more-button:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.5), 0 0 0 1px rgba(59, 130, 246, 0.5);
+        }
+
+        .remove-fewer-button {
+            background-color: #dc2626; /* Tailwind's bg-red-600 */
+            color: #ffffff;
+        }
+        .remove-fewer-button:hover {
+            background-color: #b91c1c; /* Tailwind's hover:bg-red-700 */
+        }
+        .remove-fewer-button:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.5), 0 0 0 1px rgba(239, 68, 68, 0.5);
+        }
+
+        .assigned-users-display {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            min-height: 2.5rem; /* Ensure some height even if no users */
+            border: 1px solid #d1d5db;
+            border-radius: 0.375rem;
+            padding: 0.5rem;
+            align-items: center;
+        }
+
+        .select-users-button {
+            padding: 0.5rem 1rem;
+            background-color: #10b981; /* Tailwind's bg-green-500 */
+            color: white;
+            border-radius: 0.375rem;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.15s ease-in-out;
+            margin-top: 0.5rem;
+        }
+        .select-users-button:hover {
+            background-color: #059669; /* Tailwind's hover:bg-green-600 */
+        }
+        .select-users-button:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.5), 0 0 0 1px rgba(16, 185, 129, 0.5);
+        }
+
+
+        .help-text {
+            font-size: 0.75rem; /* Tailwind's text-xs */
+            color: #6b7280; /* Tailwind's text-gray-500 */
+            margin-top: 0.25rem; /* Tailwind's mt-1 */
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.75rem; /* Tailwind's gap-3 */
+            margin-top: 1.5rem; /* Tailwind's mt-6 */
+        }
+
+        .modal-action-button {
+            padding: 0.625rem 1.25rem; /* Tailwind's px-5 py-2 */
+            border-radius: 0.375rem; /* Tailwind's rounded-md */
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.15s ease-in-out;
+        }
+
+        .cancel-button {
+            background-color: #e5e7eb; /* Tailwind's bg-gray-200 */
+            color: #1f2937;
+        }
+        .cancel-button:hover {
+            background-color: #d1d5db; /* Tailwind's hover:bg-gray-300 */
+        }
+        .cancel-button:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(156, 163, 175, 0.5), 0 0 0 1px rgba(156, 163, 175, 0.5);
+        }
+
+        .save-button {
+            background-color: #16a34a; /* Tailwind's bg-green-600 */
+            color: #ffffff;
+        }
+        .save-button:hover {
+            background-color: #15803d; /* Tailwind's hover:bg-green-700 */
+        }
+        .save-button:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.5), 0 0 0 1px rgba(34, 197, 94, 0.5);
+        }
+
+        /* User selection specific styles */
+        .user-list-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #f3f4f6;
+        }
+        .user-list-item:last-child {
+            border-bottom: none;
+        }
+        .user-list-item input[type="checkbox"] {
+            margin-right: 0.5rem;
+        }
+        .hidden {
+            display: none;
+        }
+        .invisible {
+            visibility: hidden;
+        }
+        #userListContainer{
+            height: 100%;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <h1>DISTRIBUTION RULES</h1>
+        <p>
+            Create distribution rules for allocating users to records (Leads) using a round-robin approach based on their properties.
+        </p>
+
+        <div class="controls-section">
+            <button id="createRuleButton" class="create-rule-button">
+                Create Rule
+            </button>
+            <div class="toggle-container">
+                <input
+                    type="checkbox"
+                    id="enableUntouchedLeadDistribution"
+                    class="toggle-checkbox"
+                />
+                <label for="enableUntouchedLeadDistribution" class="toggle-label">
+                    Enable Untouched Lead Distribution
+                </label>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table class="rules-table">
+                <thead>
+                    <tr>
+                        <th>S.NO</th>
+                        <th>RULES</th>
+                        <th>USERS</th>
+                        <th colspan="2" class="text-center">ACTIONS</th>
+                    </tr>
+                </thead>
+                <tbody id="rulesTableBody">
+                    <tr>
+                        <td>1</td>
+                        <td>Contact Name IS</td>
+                        <td>
+                            <div class="user-tag-container">
+                                <span class="user-tag">Mounika E</span>
+                                <span class="user-tag">Hema</span>
+                                <span class="user-tag">Divya</span>
+                            </div>
+                        </td>
+                        <td class="text-center">
+                            <button class="action-button edit-button" data-rule-id="rule1">Edit</button>
+                        </td>
+                        <td class="text-center">
+                            <button class="action-button delete-button" data-rule-id="rule1">Del</button>
+                        </td>
+                    </tr>
+                    </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Create Rule Modal -->
+    <div id="createRuleModal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <h2>Create New Distribution Rule</h2>
+
+            <div class="form-group">
+                <label for="modalRuleName">Rule Name:</label>
+                <input
+                    type="text"
+                    id="modalRuleName"
+                    class="form-input"
+                    placeholder="e.g., High-Value Leads in Mumbai"
+                />
+            </div>
+
+            <div class="rule-conditions-section">
+                <h3>Conditions</h3>
+                <div id="ruleConditionsContainer" class="rule-conditions-container">
+                </div>
+                <div class="condition-button-group">
+                    <button id="addMoreCondition" class="condition-button add-more-button">More</button>
+                    <button id="removeLastCondition" class="condition-button remove-fewer-button hidden">Fewer</button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Assigned Users:</label>
+                <div id="selectedUsersDisplay" class="assigned-users-display">
+                    <!-- Selected users will be rendered here as tags -->
+                </div>
+                <button id="selectUsersButton" class="select-users-button">Select Users</button>
+                <p class="help-text">Click 'Select Users' to choose users for round-robin distribution.</p>
+            </div>
+
+            <div class="modal-actions">
+                <button id="cancelRuleButton" class="modal-action-button cancel-button">Cancel</button>
+                <button id="saveRuleButton" class="modal-action-button save-button">Save Rule</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Users Modal (Mimics users_adduser.html content) -->
+    <div id="addUserModal" class="modal-overlay hidden">
+        <div class="modal-content">
+            <div id="userListContainer" >
+                <!-- User list will be populated here by JS -->
+            </div>
+
+            <div class="modal-actions">
+                <button id="cancelAddUserButton" class="modal-action-button cancel-button">Cancel</button>
+                <button id="addSelectedUsersButton" class="modal-action-button save-button">Add Selected Users</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Mock API data for /api/forms/leads
+        const mockLeadsFormData = {
+            groups: [
+                {
+                    name: "leadInfo",
+                    fields: [
+                        { name: "contactName", label: "Contact Name", type: "text", visible: true, searchMode: "advanced" },
+                        { name: "leadId", label: "Lead ID", type: "number", visible: true, searchMode: "basic" },
+                        { name: "status", label: "Status", type: "select", visible: true, searchMode: "advanced" },
+                        { name: "creationDate", label: "Creation Date", type: "date", visible: true, searchMode: "advanced" },
+                        { name: "email", label: "Email", type: "email", visible: true, searchMode: "advanced" },
+                        { name: "phone", label: "Phone Number", type: "text", visible: true, searchMode: "none" },
+                        { name: "city", label: "City", type: "text", visible: true, searchMode: "advanced" },
+                        { name: "country", label: "Country", type: "text", visible: false, searchMode: "advanced" }, // Not visible
+                    ],
+                },
+                {
+                    name: "wonInfo",
+                    fields: [
+                        { name: "wonAmount", label: "Won Amount", type: "number", visible: true, searchMode: "advanced", jsonKey: true },
+                        { name: "wonDate", label: "Won Date", type: "date", visible: true, searchMode: "advanced" },
+                    ],
+                },
+                {
+                    name: "sourceInfo",
+                    fields: [
+                        { name: "sourceChannel", label: "Source Channel", type: "select", visible: true, searchMode: "advanced", jsonKey: true },
+                    ],
+                },
+                {
+                    name: "leadHistory",
+                    fields: [
+                        { name: "lastActivity", label: "Last Activity", type: "dateTime", visible: true, searchMode: "advanced" },
+                    ],
+                },
+                {
+                    name: "lastCallInfo",
+                    fields: [
+                        { name: "callDuration", label: "Call Duration", type: "number", visible: true, searchMode: "advanced" },
+                    ],
+                },
+            ],
+        };
+
+        // Mock user data for assignment
+        const mockUsers = [
+            { id: 'u1', name: 'Mounika E' },
+            { id: 'u2', name: 'Hema' },
+            { id: 'u3', name: 'Divya' },
+            { id: 'u4', name: 'John Doe' },
+            { id: 'u5', name: 'Jane Smith' },
+            { id: 'u6', name: 'Alice Wonderland' },
+            { id: 'u7', name: 'Bob The Builder' },
+            { id: 'u8', name: 'Charlie Chaplin' },
+            { id: 'u9', name: 'Diana Prince' },
+            { id: 'u10', name: 'Eve Harrington' }
+        ];
+
+        // Global variables for form data and elements
+        let allFields = [];
+        let dateFields = [];
+        let dateTimeFields = [];
+        let ruleConditions = {criteriaList: [], operations:[]}; // Reset JS state for conditions        // Stores current conditions in the modal
+        let selectedUsersInCreateRuleModal = []; // Stores users selected for the rule
+        let modalRuleNameInput = null;
+        let selectedUsersDisplay = null; // Div to show selected users as tags
+        let selectUsersButton = null; // Button to open Add Users modal
+        let ruleConditionsContainer = null;
+        let addMoreButton = null;
+        let removeLastButton = null;
+        let createRuleModal = null;
+        let mainContainer = null;
+        let addUserModal = null;
+        let userListContainer = null;
+
+        // State for available operators (could be more dynamic based on field type)
+        const operators = [
+            { label: 'Select Operator', value: '', disabled: true, selected: true },
+            { label: 'IS', value: 'IS' },
+            { label: 'IS NOT', value: 'IS NOT' },
+            { label: 'CONTAINS', value: 'CONTAINS' },
+            { label: 'DOES NOT CONTAIN', value: 'DOES NOT CONTAIN' },
+            { label: 'STARTS WITH', value: 'STARTS WITH' },
+            { label: 'ENDS WITH', value: 'ENDS WITH' },
+            { label: '>', value: 'GREATER THAN' },
+            { label: '<', value: 'LESS THAN' },
+            // Add more operators as needed, potentially dynamically based on field type
+        ];
+
+        /**
+         * Populates a given field dropdown element with options based on `allFields` logic.
+         * @param {HTMLElement} fieldTypeDropdownElement - The <select> element to populate.
+         */
+        function populateAdvancedFormFields(fieldTypeDropdownElement) {
+            if (fieldTypeDropdownElement) {
+                fieldTypeDropdownElement.innerHTML = ""; // Clear existing options
+
+                const defaultOption = document.createElement("option");
+                defaultOption.value = "";
+                defaultOption.textContent = "Select Field";
+                defaultOption.disabled = true;
+                defaultOption.selected = true;
+                fieldTypeDropdownElement.appendChild(defaultOption);
+
+                allFields.forEach((field) => {
+                    if (
+                        field.visible === false ||
+                        field.searchMode === "basic" ||
+                        field.searchMode === "none" ||
+                        !field.searchMode
+                    ) {
+                        return; // Skip rendering if the field is not suitable for advanced search
+                    }
+                    const option = document.createElement("option");
+                    option.value = field.searchId;
+                    option.textContent = field.label;
+                    fieldTypeDropdownElement.appendChild(option);
+                });
+            }
+        }
+
+        /**
+         * Adds a new condition row to the modal.
+         */
+        function addConditionRow() {
+            const newConditionId = Date.now();
+            const newRow = document.createElement("div");
+            newRow.classList.add("rule-condition-row");
+            newRow.dataset.id = newConditionId; // Store unique ID for easy reference
+            ruleConditionsContainer.appendChild(newRow);
+            const rows = document.querySelectorAll(".rule-condition-row");
+            newRow.innerHTML = `
+                <select class="form-select logic-operator-dropdown ${rows?.length>1?'':'invisible'}"><option>AND</option><option>OR</option></select>
+                <select class="form-select fieldType"></select>
+                <select class="form-select conditionSelect">
+                    ${operators.map(op => `<option value="${op.value}" ${op.disabled ? 'disabled' : ''} ${op.selected ? 'selected' : ''}>${op.label}</option>`).join('')}
+                </select>
+                <input type="text" class="form-input valueInput" placeholder="Enter value" />
+            `;
+
+            // Populate the fieldType dropdown in the newly added row
+            const newFieldTypeDropdown = newRow.querySelector(".fieldType");
+            populateAdvancedFormFields(newFieldTypeDropdown);
+
+            // Add event listeners for the new row's inputs
+            newFieldTypeDropdown.addEventListener('change', (e) =>  handleDateFieldChange(newFieldTypeDropdown));
+            newRow.querySelector(".conditionSelect").addEventListener('change', (e) => handleConditionChange(newConditionId, 'operator', e.target.value));
+            newRow.querySelector(".valueInput").addEventListener('input', (e) => handleConditionChange(newConditionId, 'value', e.target.value));
+
+            // Add the new condition to our JS state
+            ruleConditions.criteriaList.push({ id: newConditionId, field: '', operator: '', value: '' });
+
+            // Show "Fewer" button if there's more than one row
+            if (rows?.length > 1) {
+                removeLastButton.classList.remove("hidden");
+            }
+        }
+
+        function  handleDateFieldChange (selectElem) {
+  const conditionDropdown = selectElem.nextElementSibling;
+  const valueInput = conditionDropdown.nextElementSibling;
+  const mainAdvancedRow = valueInput.closest(".rule-condition-row");
+  // Check if the selected field is a date-related field
+  if (dateFields.includes(selectElem.value) || dateTimeFields.includes(selectElem.value)) {
+    // Hide the condition dropdown
+    if(mainAdvancedRow.querySelector(".dateCondition")){
+      mainAdvancedRow.querySelector(".dateCondition").value="Today";
+      handleDateConditionChange({ target: mainAdvancedRow.querySelector(".dateCondition") });
+      return;
+    }
+    conditionDropdown.style.display = "none";
+    valueInput.style.display = "none";
+    // Change valueInput type to select and populate it with options
+    const dateCondition = document.createElement("select");
+    dateCondition.classList.add("form-select", "dateCondition");
+    dateCondition.id = "advancedValue";
+    dateCondition.innerHTML = `
+        <option value="Custom">Custom</option>
+        <option value="Today" selected>Today</option>
+        <option value="Yesterday">Yesterday</option>
+        <option value="Tomorrow">Tomorrow</option>
+        <option value="Last_Week">Last Week</option>
+        <option value="Current_Week">Current week</option>
+        <option value="Next_Week">Next Week</option>
+        <option value="Last_Month">Last Month</option>
+        <option value="Current_Month">Current Month</option>
+        <option value="Next_Month">Next Month</option>
+        <option value="Last_7_Days">Last 7 Days</option>
+        <option value="Next_7_Days">Next 7 Days</option>
+        <option value="Last_30_Days">Last 30 Days</option>
+        <option value="Next_30_Days">Next 30 Days</option>
+        <option value="Last_60_Days">Last 60 Days</option>
+        <option value="Next_60_Days">Next 60 Days</option>
+        <option value="Last_90_Days">Last 90 Days</option>
+        <option value="Next_90_Days">Next 90 Days</option>
+        <option value="1_Quarter">1 Quarter</option>
+        <option value="2_Quarter">2 Quarter</option>
+        <option value="3_Quarter">3 Quarter</option>
+        <option value="4_Quarter">4 Quarter</option>
+        <option value="Last_Quarter">Last Quarter</option>
+        <option value="Current_Quarter">Current Quarter</option>
+        <option value="Next_Quarter">Next Quarter</option>
+        <option value="Current_Year">Current Year</option>
+        <option value="Next_Year">Next Year</option>
+        <option value="Last_Year">Last Year</option>
+        <option value="QTD">QTD(Quarter Start Till Date)</option>
+        <option value="MTD">MTD(Month start to till date)</option>
+        <option value="YTD">YTD(Start of year to till date)</option>
+        <option value="Date_is_not_empty">Date is not empty</option>
+        <option value="Date_is_empty">Date is empty</option>
+    `;
+    mainAdvancedRow.appendChild(dateCondition);
+    dateCondition.addEventListener("change", function (e) {
+      handleDateConditionChange(e);
+  });
+
+  function handleDateConditionChange(e) {
+    const selectedCondition = e.target.value;
+    if (selectedCondition === "Custom") {
+    const customDateInputs = document.createElement("div");
+    customDateInputs.id = "customDateInputs";
+    customDateInputs.innerHTML = `
+      <label for=${selectElem.value+'startDate'} class="custom-date-input">Start Date:</label>
+      <input type=${dateTimeFields.includes(selectElem.value)?"datetime-local":"date"} class="custom-date-input" placeholder="Start Date" id=${selectElem.value+'startDate'} />
+      <label for=${selectElem.value+'endDate'} class="custom-date-input">End Date:</label>
+      <input type=${dateTimeFields.includes(selectElem.value)?"datetime-local":"date"} class="custom-date-input" placeholder="End Date" id=${selectElem.value+'endDate'} />
+    `;
+    if (mainAdvancedRow) {
+        mainAdvancedRow.appendChild(customDateInputs);
+      }
+    } else {
+      // Remove custom date inputs if they exist
+      const customDateInputs = mainAdvancedRow.querySelector(
+        "#customDateInputs"
+      );
+      if(customDateInputs)
+      customDateInputs.remove();
+    }
+  }
+  } else {
+    // Restore default condition options
+    conditionDropdown.style.display = "block"; // Show the condition dropdown
+    valueInput.style.display = "block"; // Show the value input
+    conditionDropdown.innerHTML = `
+                <option value="equals">is</option>
+                  <option value="notEquals">is not</option>
+                  <option value="beginsWith">begins with</option>
+                  <option value="endsWith">ends with</option>
+                  <option value="contains">contains</option>
+                  <option value="noContains">not contains</option>
+                  <option value="isEmpty">is empty</option>
+                  <option value="isNotEmpty">is not empty</option>
+            `;
+    conditionDropdown.innerHTML = conditionDropdown.innerHTML + `${selectElem.value==='leadOwner'?
+      `<option value="isCurrentUser">is current user</option>
+      <option value="isNotCurrentUser">is not current user</option>
+      <option value="reportsTo">reports to</option>`:''}`
+    valueInput.type = "text"; // Change input type back to text
+    mainAdvancedRow.querySelectorAll(".custom-date-input").forEach((input) => {
+      input.remove(); // Remove custom date inputs if they exist
+    });
+    mainAdvancedRow.querySelectorAll(".dateCondition").forEach((select) => {
+      select.remove(); // Remove date condition select if it exists
+    }); 
+    handleConditionChange(conditionDropdown);
+  }
+
+  // Call handleConditionChange to hide/show input based on current condition.
+};
+
+// NEW: Define handleConditionChange globally
+function handleConditionChange(conditionSelect) {
+  // Find the parent row
+  const row = conditionSelect.closest(".mainAdvancedRow");
+
+  // Ensure the row was found
+  if (!row) {
+    console.error("Could not find parent row for conditionSelect");
+    return;
+  }
+
+  // Find the valueInput within the row
+  const valueInput = row.querySelector(".valueInput");
+
+  // Ensure the valueInput was found
+  if (!valueInput) {
+    console.error("Could not find valueInput in the row");
+    return;
+  }
+
+  const selectedCondition = conditionSelect.value;
+  console.log("14. Selected condition:", selectedCondition);
+
+  if (
+    selectedCondition === "isEmpty" ||
+    selectedCondition === "isNotEmpty" || 
+    selectedCondition === "isCurrentUser" ||
+    selectedCondition === "isNotCurrentUser"
+  ) {
+    valueInput.style.display = "none"; // Hide input for these conditions
+  } else {
+    valueInput.style.display = "block"; // Show input for other conditions
+  }
+};
+
+function getAdvancedSearchFormRows() {
+  const rows = document.querySelectorAll(".rule-condition-row");
+  const conjunctions = [];
+  const searchCriteria = [];
+  rows.forEach((row, index) => {
+    const key = row.querySelector(".fieldType").value;
+    let operation = row.querySelector(".conditionSelect").value;
+    let value = row.querySelector(".valueInput").value;
+
+    if (dateFields.includes(key) || dateTimeFields.includes(key)) {
+      const dateCondition = row.querySelector(".dateCondition").value;
+      if(dateCondition === "Custom") {
+      value = JSON.stringify({
+        startDate: row.querySelector('#customDateInputs').querySelector(`#${key}startDate`).value+(dateFields.includes(key)?"T00:00":""),
+        endDate: row.querySelector('#customDateInputs').querySelector(`#${key}endDate`).value+(dateFields.includes(key)?"T23:59":""),
+      });
+    }
+      else {
+        value = dateCondition
+      }
+      operation = dateFields.includes(key)?"date":"dateTime";
+    }
+
+    if (key && operation && value) {
+      searchCriteria.push({ key, operation, value });
+    } else if ((operation==="isEmpty" || operation==="isNotEmpty" 
+      || operation === "isCurrentUser" || operation === "isNotCurrentUser") && key && operation) {
+      searchCriteria.push({ key, operation });
+    }
+    
+    if (index > 0) {
+      const conjunction = row.querySelector(".logic-operator-dropdown").value;
+      if (conjunction) {
+        conjunctions.push(conjunction);
+      }
+    }
+  });
+
+  return {
+    criteriaList: searchCriteria,
+    operations: conjunctions,
+  };
+}
+
+        /**
+         * Removes the last condition row from the modal.
+         */
+        function removeLastConditionRow() {
+            let rows = document.querySelectorAll(".rule-condition-row");
+            if (rows.length > 1) {
+                const lastRow = ruleConditionsContainer.lastChild;
+                if (lastRow) {
+                    ruleConditionsContainer.removeChild(lastRow);
+                }
+            }
+            rows = document.querySelectorAll(".rule-condition-row");
+            // Hide "Fewer" button if only one row remains
+            if (rows.length === 1) {
+                removeLastButton.classList.add("hidden");
+            }
+        }
+
+        /**
+         * Updates the state of a specific condition row.
+         * @param {number} id - The unique ID of the condition row being updated.
+         * @param {string} type - The type of input being changed ('field', 'operator', 'value').
+         * @param {string} value - The new value of the input.
+         */
+        function handleConditionChange(id, type, value) {
+            ruleConditions = ruleConditions.map(condition =>
+                condition.id === id ? { ...condition, [type]: value } : condition
+            );
+            console.log("Updated Conditions:", ruleConditions); // For debugging
+        }
+
+        /**
+         * Renders the selected users as tags in the Create Rule modal.
+         */
+        function renderSelectedUsersDisplay() {
+            selectedUsersDisplay.innerHTML = ''; // Clear existing tags
+            if (selectedUsersInCreateRuleModal.length === 0) {
+                selectedUsersDisplay.innerHTML = '<span class="text-gray-500 text-sm">No users selected.</span>';
+            } else {
+                selectedUsersInCreateRuleModal.forEach(user => {
+                    const userTag = document.createElement('span');
+                    userTag.classList.add('user-tag');
+                    userTag.textContent = user.username;
+                    selectedUsersDisplay.appendChild(userTag);
+                });
+            }
+        }
+
+        /**
+         * Handles the "Save Rule" action.
+         * Gathers form data and logs it.
+         */
+        function handleSaveRule() {
+            const ruleName = modalRuleNameInput.value;
+            const template = {
+                name: ruleName,
+    webFields: null,
+    mobileFields: null,
+    searchCriteriaList: JSON.stringify(getAdvancedSearchFormRows()),
+    userId: "Admin_User",
+    privateTemplate: false,
+    pageId: "distribution_rules",
+            }
+            const newRule = {
+                name: ruleName,
+                template: template,
+                users: selectedUsersInCreateRuleModal
+            };
+            // In a real application, you would send this data to your backend API
+            // e.g., fetch('/api/rules', { method: 'POST', body: JSON.stringify(newRule) })
+            fetch('/api/distribution-rules', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(newRule)
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+                return response.json();
+            })
+            .then(data => {
+                
+            }).catch(error => {
+                console.error('Error saving rule:', error);
+            }).finally(() => {
+                // Refresh the rules table after deletion
+                fetchDistributionRules();
+                closeCreateRuleModal(); // Close the modal after saving
+            });
+        }
+
+        /**
+         * Opens the Create Rule modal.
+         */
+        function openCreateRuleModal() {
+            // Reset form state
+            modalRuleNameInput.value = '';
+            // Clear existing condition rows and add one initial row
+            ruleConditionsContainer.innerHTML = '';
+            ruleConditions = {criteriaList: [], operations:[]}; // Reset JS state for conditions
+            addConditionRow(); // Add the first empty row
+            removeLastButton.classList.add("hidden"); // Ensure Fewer is hidden initially
+
+            renderSelectedUsersDisplay(); // Render current selected users (if any)
+            mainContainer.classList.add("hidden");
+            createRuleModal.classList.remove("hidden");
+        }
+
+        /**
+         * Closes the Create Rule modal.
+         */
+        function closeCreateRuleModal() {
+            mainContainer.classList.remove("hidden");
+            createRuleModal.classList.add("hidden");
+        }
+
+        /**
+         * Populates the user list in the Add Users modal.
+         * @param {Array} usersToDisplay - Array of user objects to display.
+         */
+        function populateUserList(usersToDisplay) {
+            userListContainer.innerHTML = ''; // Clear existing list
+            usersToDisplay.forEach(user => {
+                const userListItem = document.createElement('div');
+                userListItem.classList.add('user-list-item');
+                userListItem.innerHTML = `
+                    <input type="checkbox" id="user-${user.id}" value="${user.id}"
+                        ${selectedUsersInCreateRuleModal.some(u => u.id === user.id) ? 'checked' : ''}>
+                    <label for="user-${user.id}">${user.name}</label>
+                `;
+                userListContainer.appendChild(userListItem);
+            });
+        }
+
+        /**
+         * Opens the Add Users modal.
+         */
+        function openAddUserModal() {
+            // userSearchInput.value = ''; // Clear search input
+            // populateUserList(mockUsers); // Populate with all users initially
+            addUserModal.classList.remove("hidden");
+            const iframe = document.createElement('iframe');
+            iframe.src = 'users_adduser.html'; // Load the users_adduser.html content
+            iframe.style.width = '100%';
+            iframe.style.height = '100%';
+            addUserModal.querySelector('#userListContainer').appendChild(iframe);
+        }
+
+        /**
+         * Closes the Add Users modal.
+         */
+        function closeAddUserModal() {
+            addUserModal.classList.add("hidden");
+        }
+
+        /**
+         * Handles adding selected users from the Add Users modal to the Create Rule modal.
+         */
+        function handleAddSelectedUsers() {
+            const selectedCheckboxes = userListContainer.querySelectorAll('input[type="checkbox"]:checked');
+            const newSelectedUsers = Array.from(selectedCheckboxes).map(checkbox => {
+                const userId = checkbox.value;
+                return mockUsers.find(user => user.id === userId);
+            });
+            selectedUsersInCreateRuleModal = newSelectedUsers;
+            renderSelectedUsersDisplay(); // Update display in Create Rule modal
+            closeAddUserModal();
+        }
+
+        function handleDeleteRule(deleteRuleButton) {
+            const ruleId = deleteRuleButton.getAttribute("data-rule-id");
+            // In a real application, you would send a DELETE request to your backend API
+            // e.g., fetch(`/api/rules/${ruleId}`, { method: 'DELETE' })
+            fetch(`/api/distribution-rules/${ruleId}`, {
+                method: 'DELETE'
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+                return response.json();
+            })
+            .then(data => {
+                // Optionally, remove the row from the table
+                const row = this.closest('tr');
+                if (row) {
+                    row.remove();
+                }
+            }).catch(error => {
+                console.error('Error deleting rule:', error);
+            }).finally(() => {
+                // Refresh the rules table after deletion
+                fetchDistributionRules();
+            });
+        }
+
+        function fetchDistributionRules(){
+            // Fetch all distribution rules and render them in the table
+            fetch('/api/distribution-rules')
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Network response was not ok');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    const rulesTableBody = document.getElementById('rulesTableBody');
+                    rulesTableBody.innerHTML = ''; // Clear existing rows
+
+                    data.forEach((rule, index) => {
+                        const row = document.createElement('tr');
+                        row.innerHTML = `
+                            <td>${index + 1}</td>
+                            <td>${rule.name}</td>
+                            <td>
+                                <div class="user-tag-container">
+                                    ${rule.users.map(user => `<span class="user-tag">${user.username}</span>`).join('')}
+                                </div>
+                            </td>
+                            <td class="text-center">
+                                <button class="action-button edit-button" data-rule-id="${rule.id}">Edit</button>
+                            </td>
+                            <td class="text-center">
+                                <button class="action-button delete-button" data-rule-id="${rule.id}">Del</button>
+                            </td>
+                        `;
+                        const deleteRuleButton = row.querySelector(".delete-button");
+                        const editRuleButton = row.querySelector(".edit-button");
+                        deleteRuleButton.addEventListener("click", function() {
+                handleDeleteRule(this);
+            });
+            editRuleButton.addEventListener("click", function() {
+                openCreateRuleModal();
+            });
+                        rulesTableBody.appendChild(row);
+                    });
+                })
+                .catch(error => {
+                    console.error('Error fetching distribution rules:', error);
+                    // Optionally display an error message on the UI
+                });
+        }
+        // --- Event Listeners for main page and modals ---
+        document.addEventListener("DOMContentLoaded", () => {
+            // Get references to main page elements
+            mainContainer = document.querySelector(".main-container");
+            const createRuleButton = document.getElementById("createRuleButton");
+            createRuleModal = document.getElementById("createRuleModal");
+            // Get references to Create Rule modal elements
+            modalRuleNameInput = document.getElementById("modalRuleName");
+            selectedUsersDisplay = document.getElementById("selectedUsersDisplay");
+            selectUsersButton = document.getElementById("selectUsersButton");
+            ruleConditionsContainer = document.getElementById("ruleConditionsContainer");
+            addMoreButton = document.getElementById("addMoreCondition");
+            removeLastButton = document.getElementById("removeLastCondition");
+            const cancelRuleButton = document.getElementById("cancelRuleButton");
+            const saveRuleButton = document.getElementById("saveRuleButton");
+
+            // Get references to Add Users modal elements
+            addUserModal = document.getElementById("addUserModal");
+            userListContainer = document.getElementById("userListContainer");
+            const cancelAddUserButton = document.getElementById("cancelAddUserButton");
+            const addSelectedUsersButton = document.getElementById("addSelectedUsersButton");
+
+
+            // Add event listeners for main page and Create Rule modal
+            createRuleButton.addEventListener("click", openCreateRuleModal);
+            
+            cancelRuleButton.addEventListener("click", closeCreateRuleModal);
+            saveRuleButton.addEventListener("click", handleSaveRule);
+            addMoreButton.addEventListener("click", addConditionRow);
+            removeLastButton.addEventListener("click", removeLastConditionRow);
+            selectUsersButton.addEventListener("click", openAddUserModal); // New: Open Add Users modal
+
+            // Add event listeners for Add Users modal
+            cancelAddUserButton.addEventListener("click", closeAddUserModal);
+            addSelectedUsersButton.addEventListener("click", handleAddSelectedUsers);
+
+            fetchDistributionRules(); // Fetch existing rules on page load
+            // Fetch all fields data on initial load
+            // Simulate API call to /api/forms/leads
+            fetch('/api/forms/leads')
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Network response was not ok');
+                }
+                return response.json();
+            })
+                .then(data => {
+                    // Process the data to create the allFields array
+                    allFields = data.groups.flatMap(group => {
+                        return group.fields.map(field => {
+                            let searchId = '';
+                            if (group.name === "wonInfo") {
+                                searchId = `wonInfo.${field.jsonKey ? 'wonInfoExtnAttr.' : ''}${field.name}`;
+                            } else if (group.name === "sourceInfo") {
+                                searchId = `sourceInfo.${field.jsonKey ? 'sourceInfoExtnAttr.' : ''}${field.name}`;
+                            } else if (group.name === "leadHistory") {
+                                searchId = `leadHistory.${field.name}`;
+                            } else if (group.name === "lastCallInfo") {
+                                searchId = `lastCallInfo.${field.name}`;
+                            } else {
+                                searchId = `${field.jsonKey ? 'leadInfoExtnAttr.' : ''}${field.name}`;
+                            }
+                            if (field.type === "date") {
+                                dateFields.push(searchId);
+                            } else if (field.type === "dateTime") {
+                                dateTimeFields.push(searchId);
+                            }
+                            return { ...field, searchId };
+                        });
+                    }).filter(field => field.visible === true); // Filter out non-visible fields
+
+                    // No need to call populateAdvancedFormFields here for the main page,
+                    // as it will be called when the modal is opened via `addConditionRow()`
+                })
+                .catch(error => {
+                    console.error("Error fetching fields:", error);
+                    // You might want to display an error message on the UI
+                });
+        });
+
+        // Listen for messages from users.html
+        window.addEventListener(
+        "message",
+        function (event) {
+            if (event.data.user) {
+                selectedUsersInCreateRuleModal.push(event.data.user);
+                renderSelectedUsersDisplay(); // Update display in Create Rule modal
+
+            closeAddUserModal(); // Close popup after selection
+            }
+        },
+        false
+        );
+    </script>
+</body>
+</html>

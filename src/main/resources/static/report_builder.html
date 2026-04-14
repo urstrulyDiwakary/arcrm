@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Report Builder</title>
+    <style>
+      /* style.css */
+      body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        padding: 20px;
+        background-color: #f4f7f9;
+        color: #333;
+        font-size: small;
+      }
+
+      .container {
+        background-color: #fff;
+        padding: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      }
+
+      .container h2 {
+        margin-top: 0;
+        font-size: 1.2em;
+        color: #555;
+        border-bottom: 1px solid #eee;
+        padding-bottom: 10px;
+      }
+
+      .triangle-down {
+        color: #007bff;
+        margin-right: 5px;
+      }
+
+      .main-content {
+        display: flex;
+        margin-top: 20px;
+        gap: 20px; /* Gap between available fields and selection area */
+      }
+
+      .available-fields {
+        width: 250px; /* Approximate width from image */
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        padding: 10px;
+        height: 400px; /* Fixed height for scroll */
+        overflow: hidden;
+        background-color: #fff;
+      }
+
+      .available-fields h4 {
+        margin-top: 0;
+        font-size: 0.9em;
+        color: #333;
+        padding-bottom: 8px;
+        border-bottom: 1px solid #eee;
+      }
+
+      .available-fields ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+
+      .available-fields li {
+        padding: 8px 5px;
+        font-size: 0.85em;
+        cursor: pointer;
+        border-bottom: 1px solid #f0f0f0;
+      }
+
+      .available-fields li:hover {
+        background-color: #e9f5ff;
+      }
+
+      .available-fields li:last-child {
+        border-bottom: none;
+      }
+
+      .selection-area {
+        display: flex;
+        flex-grow: 1;
+        gap: 10px; /* Gap between Row, Column, Data boxes or between available and selected filter fields */
+      }
+
+      .selection-box {
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        background-color: #fdfdfd;
+        flex: 1; /* Each box takes equal space */
+        display: flex;
+        flex-direction: column; /* Align content and actions vertically */
+        min-height: 300px; /* Minimum height for the boxes */
+        position: relative; /* To position the header on the border */
+      }
+
+      /* Added style for the simplified selection box in Step 2 */
+      .selection-box-simple {
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        background-color: #fdfdfd;
+        flex: 1; /* Takes space */
+        display: flex;
+        flex-direction: row; /* Content and arrows side-by-side */
+        min-height: 300px; /* Minimum height */
+        padding: 10px; /* Padding inside the box */
+        position: relative; /* Needed if we add a header like in Step 1 */
+      }
+
+      .box-header {
+        position: absolute;
+        top: -10px; /* Adjust to place it on the border */
+        left: 50%;
+        background-color: #fff;
+        transform: translateX(-50%);
+        padding: 5px 10px;
+        font-weight: bold;
+        color: #555;
+        text-align: center;
+        font-size: 0.9em;
+        z-index: 1; /* Ensure it appears above other elements */
+      }
+
+      .box-content {
+        padding: 10px;
+        flex-grow: 1;
+        display: flex;
+        flex-direction: row;
+      }
+
+      .box-subheader {
+        display: grid;
+        grid-template-columns: auto 1fr 1fr; /* Checkbox, Field, Additional Attribute (default for Step 1) */
+        gap: 10px;
+        padding-bottom: 8px;
+        margin-bottom: 8px;
+        border-bottom: 1px solid #eee;
+        font-size: 0.8em;
+        color: #555;
+        font-weight: bold;
+        align-items: center;
+      }
+
+      /* Specific style for the simplified subheader in Step 2 */
+      .box-subheader-simple {
+        display: grid;
+        grid-template-columns: auto 1fr; /* Checkbox, Field Name */
+        gap: 10px;
+        padding-bottom: 8px;
+        margin-bottom: 8px;
+        border-bottom: 1px solid #eee;
+        font-size: 0.8em;
+        color: #555;
+        font-weight: bold;
+        align-items: center;
+      }
+
+      .box-subheader input[type="checkbox"],
+      .box-subheader-simple input[type="checkbox"] {
+        margin-right: 5px;
+      }
+
+      .selected-fields {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        flex-grow: 1; /* Allow list to take available space */
+      }
+
+      .selected-fields li {
+        display: grid;
+        /* Default grid for Step 1 li */
+        grid-template-columns: auto 1fr auto; /* Checkbox, Label, Select/Span */
+        gap: 10px;
+        align-items: center;
+        padding: 8px 5px;
+        border: 1px solid #e0e0e0;
+        border-radius: 4px;
+        margin-bottom: 5px;
+        font-size: 0.85em;
+        background-color: #fff;
+        cursor: pointer; /* Make list items clickable for highlighting */
+      }
+
+      /* Specific grid for list items in the simple selection box (Step 2) */
+      .selection-box-simple .selected-fields li {
+        grid-template-columns: auto 1fr; /* Checkbox, Label */
+      }
+
+      .selected-fields li.highlighted {
+        background-color: #e6f7ff; /* Light blue highlight */
+        border-color: #91d5ff;
+      }
+
+      .selected-fields li input[type="checkbox"] {
+        margin-right: 5px;
+      }
+
+      .selected-fields li label {
+        flex-grow: 1;
+      }
+
+      .selected-fields li select {
+        padding: 4px 6px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        font-size: 0.9em;
+        min-width: 80px; /* Ensure select is not too small */
+      }
+
+      .box-actions {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        padding: 0 10px; /* Padding around the arrows */
+        gap: 15px; /* Increased gap between horizontal and vertical arrow groups */
+      }
+
+      .arrow-button {
+        background-color: #f0f0f0;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        padding: 6px 10px;
+        cursor: pointer;
+        font-size: 1em;
+        color: #333;
+        margin: 2px 0; /* Small margin between individual buttons */
+      }
+
+      .arrow-button:hover {
+        background-color: #e0e0e0;
+      }
+
+      .vertical-arrows {
+        display: flex;
+        flex-direction: column;
+        gap: 5px; /* Gap between up and down arrows */
+      }
+
+      /* Style for vertical arrows in the simple selection box (Step 2) */
+      .selection-box-simple .vertical-arrows {
+        justify-content: flex-start; /* Align arrows to the top */
+        padding-top: 30px; /* Push arrows down to clear the subheader */
+      }
+
+      /* Style for the condition building area in Step 3 */
+      .condition-builder-area {
+        flex-grow: 1;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        background-color: #fdfdfd;
+        padding: 15px;
+        display: flex;
+        flex-direction: column;
+        gap: 15px; /* Gap between Show in report and conditions list, and between conditions */
+      }
+
+      .condition-row {
+        display: flex;
+        align-items: center;
+        gap: 10px; /* Gap between elements in a condition row */
+        padding: 8px 10px;
+        border: 1px solid #eee;
+        border-radius: 4px;
+        background-color: #fff;
+      }
+
+       .condition-row .condition-field {
+           font-weight: bold;
+           color: #555;
+           font-size: 0.9em;
+           width: 150px; /* Fixed width for field name */
+              padding: 4px;            
+              border-radius: 4px;
+              border: 1px solid #ccc;
+       }
+
+        .condition-row .condition-operator {
+            padding: 4px;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+             font-size: 0.85em;
+             width: 100px; /* Fixed width for operator */
+        }
+
+         .condition-row .condition-value {
+            flex-grow: 1;
+            padding: 4px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+             font-size: 0.85em;
+                width: 150px; /* Fixed width for value */
+         }
+
+       .condition-connector {
+           text-align: center;
+           font-weight: bold;
+           color: #555;
+           margin: 5px 0; /* Space above and below connector */
+       }
+
+       .condition-logic{
+              padding: 4px;
+              border-radius: 4px;
+              border: 1px solid #ccc;
+              font-size: 0.85em;
+       }
+
+      /* Custom scrollbar for available fields (WebKit browsers) */
+      .available-fields::-webkit-scrollbar {
+        width: 8px;
+      }
+
+      .available-fields::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 10px;
+      }
+
+      .available-fields::-webkit-scrollbar-thumb {
+        background: #ccc;
+        border-radius: 10px;
+      }
+
+      .available-fields::-webkit-scrollbar-thumb:hover {
+        background: #aaa;
+      }
+
+      .button-container {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .save-button,
+        .cancel-button {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 10px 15px;
+            font-size: 0.9em;
+            font-weight: bold;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .save-button {
+            background-color: #28a745;
+            color: #fff;
+        }
+
+        .save-button:hover {
+            background-color: #218838;
+        }
+
+        .cancel-button {
+            background-color: #dc3545;
+            color: #fff;
+        }
+
+        .cancel-button:hover {
+            background-color: #c82333;
+        }
+
+        .button-icon {
+            font-size: 1.2em;
+        }
+
+        .custom-date-inputs {
+            display: flex;
+            gap: 10px; /* Space between date inputs */
+            flex-direction: column;
+        }
+        .custom-date-input {
+            padding: 4px;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+            font-size: 0.85em;
+            width: 150px; /* Fixed width for date input */
+
+        }
+        .box-subheader-normal-report{
+            display: grid;
+            grid-template-columns: auto auto auto auto auto auto auto; /* Checkbox, Field, Additional Attribute (default for Step 1) */
+            gap: 6px;
+            padding-bottom: 8px;
+            margin-bottom: 8px;
+            border-bottom: 1px solid #eee;
+            font-size: 0.8em;
+            color: #555;
+            font-weight: bold;
+            align-items: center;
+        }
+        .box-subheader-group{
+            display: grid;
+            grid-template-columns: auto auto auto auto auto auto auto; /* Checkbox, Field, Additional Attribute (default for Step 1) */
+            gap: 6px;
+            padding-bottom: 8px;
+            margin-bottom: 8px;
+            border-bottom: 1px solid #eee;
+            font-size: 0.8em;
+            color: #555;
+            font-weight: bold;
+            align-items: center;
+        }
+    </style>
+    <script src="/js/report_builder.js"></script>
+  </head>
+  <body>
+    <div class="container" id="field-selections-pivot">
+      <h2><span class="triangle-down">▼</span> Step 1: Field Selection</h2>
+      <div class="main-content">
+        <div class="available-fields">
+          <h4>Available Fields</h4>
+          <select
+            multiple
+            size="15"
+            style="width: 100%; height: 100%; border: none; background: none; outline: none"
+          >
+            
+          </select>
+        </div>
+
+        <div class="selection-area">
+          <div class="selection-box">
+            <div class="box-header">Row</div>
+            <div class="box-content">
+              <div class="box-actions">
+                <button
+                  class="arrow-button"
+                  onclick="moveFields('right', this)"
+                >
+                  →
+                </button>
+                <button class="arrow-button" onclick="moveFields('left', this)">
+                  ←
+                </button>
+              </div>
+              <div id="row-fields">
+                <div class="box-subheader">
+                  <input type="checkbox" onchange="selectAllFields(this)" />
+                  <span>Field</span>
+                  <span>Additional Attribute</span>
+                </div>
+                <ul class="selected-fields">
+                
+                </ul>
+              </div>
+              <div class="box-actions vertical-arrows">
+                <button
+                  class="arrow-button"
+                  onclick="moveFieldsUpDown('Up',this)"
+                >
+                  ↑
+                </button>
+                <button
+                  class="arrow-button"
+                  onclick="moveFieldsUpDown('Down',this)"
+                >
+                  ↓
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="selection-box">
+            <div class="box-header">Column</div>
+            <div class="box-content">
+              <div class="box-actions">
+                <button
+                  class="arrow-button"
+                  onclick="moveFields('right', this)"
+                >
+                  →
+                </button>
+                <button class="arrow-button" onclick="moveFields('left', this)">
+                  ←
+                </button>
+              </div>
+              <div>
+                <div class="box-subheader">
+                  <input type="checkbox" onchange="selectAllFields(this)" />
+                  <span>Field</span>
+                  <span>Additional Attribute</span>
+                </div>
+                <ul class="selected-fields">
+                  
+                </ul>
+              </div>
+              <div class="box-actions vertical-arrows">
+                <button
+                  class="arrow-button"
+                  onclick="moveFieldsUpDown('Up',this)"
+                >
+                  ↑
+                </button>
+                <button
+                  class="arrow-button"
+                  onclick="moveFieldsUpDown('Down',this)"
+                >
+                  ↓
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="selection-box">
+            <div class="box-header">Data</div>
+            <div class="box-content">
+              <div class="box-actions">
+                <button
+                  class="arrow-button"
+                  onclick="moveFields('right', this)"
+                >
+                  →
+                </button>
+                <button class="arrow-button" onclick="moveFields('left', this)">
+                  ←
+                </button>
+              </div>
+              <div>
+                <div class="box-subheader">
+                  <input type="checkbox" onchange="selectAllFields(this)" />
+                  <span>Field</span>
+                  <span>Additional Attribute</span>
+                </div>
+                <ul class="selected-fields">
+                </ul>
+              </div>
+              <div class="box-actions vertical-arrows">
+                <button
+                  class="arrow-button"
+                  onclick="moveFieldsUpDown('Up',this)"
+                >
+                  ↑
+                </button>
+                <button
+                  class="arrow-button"
+                  onclick="moveFieldsUpDown('Down',this)"
+                >
+                  ↓
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="container" id="field-selections-normal">
+      <h2><span class="triangle-down">▼</span> Step 1: Field Selection</h2>
+      <div class="main-content">
+        <div class="available-fields">
+          <h4>Available Fields</h4>
+          <select
+            multiple
+            size="15"
+            style="width: 100%; height: 100%; border: none; background: none; outline: none"
+          >
+          </select>
+        </div>
+
+        <div class="selection-area">
+          <div class="selection-box">
+            <div class="box-content">
+              <div class="box-actions">
+                <button
+                  class="arrow-button"
+                  onclick="moveFields('right', this)"
+                >
+                  →
+                </button>
+                <button class="arrow-button" onclick="moveFields('left', this)">
+                  ←
+                </button>
+              </div>
+              <div style="flex-grow: 1">
+                <div class="box-subheader-normal-report">
+                  <input type="checkbox" onchange="selectAllFields(this)" />
+                  <span style="width: 10px;">Field</span>
+                  <span style="width: 10px;">Order By</span>
+                  <span style="width: 10px;">Sum Func</span>
+                  <span style="width: 10px;">Avg Func</span>
+                  <span style="width: 10px;">Min Func</span>
+                  <span style="width: 10px;">Max Func</span>
+                </div>
+                <ul class="selected-fields">
+                  
+                </ul>
+              </div>
+              <div class="box-actions vertical-arrows">
+                <button
+                  class="arrow-button"
+                  onclick="moveFieldsUpDown('Up',this)"
+                >
+                  ↑
+                </button>
+                <button
+                  class="arrow-button"
+                  onclick="moveFieldsUpDown('Down',this)"
+                >
+                  ↓
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="container" id="report-screen-filters" style="margin-top: 20px">
+      <h2>
+        <span class="triangle-down">▼</span> Step 2: Report Screen Filters (The
+        Following fields will be available in report screen for filtering data)
+      </h2>
+      <div class="main-content">
+        <div class="available-fields">
+          <h4>Available Fields</h4>
+          <select
+            multiple
+            size="15"
+            style="width: 100%; height: 100%; border: none; background: none; outline: none"
+          >
+          </select>
+        </div>
+
+        <div class="selection-area">
+          <div class="selection-box">
+            <div class="box-content">
+              <div class="box-actions">
+                <button
+                  class="arrow-button"
+                  onclick="moveReportFields('right', this)"
+                >
+                  →
+                </button>
+                <button class="arrow-button" onclick="moveReportFields('left', this)">
+                  ←
+                </button>
+              </div>
+              <div style="flex-grow: 1">
+                <div class="box-subheader-simple">
+                  <input type="checkbox" onchange="selectAllFields(this)" />
+                  <span>Field Name</span>
+                </div>
+                <ul class="selected-fields">
+                </ul>
+              </div>
+              <div class="box-actions vertical-arrows">
+                <button
+                  class="arrow-button"
+                  onclick="moveFieldsUpDown('Up',this)"
+                >
+                  ↑
+                </button>
+                <button
+                  class="arrow-button"
+                  onclick="moveFieldsUpDown('Down',this)"
+                >
+                  ↓
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="container" id="prefilter-conditions" style="margin-top: 20px">
+      <h2>
+        <span class="triangle-down">▼</span> Step 3: Prefilter Conditions (The
+        following conditions will be prefiltered before generating the report)
+      </h2>
+      <div class="main-content">
+        <div class="available-fields">
+          <h4>Available Fields</h4>
+          <select
+            multiple
+            size="15"
+            style="width: 100%; height: 100%; border: none; background: none; outline: none"
+          >
+            <option>LEADS:Contact Name</option>
+            <option>LEADS:Email Address</option>
+            <option>LEADS:Mobile Number</option>
+            <option>LEADS:Lead Owner</option>
+            <option>LEADS:Lead Stage</option>
+            <option>LEADS:Expected Revenue</option>
+            <option>LEADS:Expected Closing Date</option>
+            <option>LEADS:Deal Date</option>
+            <option>LEADS:Deal Description</option>
+            <option>LEADS:Lost Date</option>
+            <option>LEADS:Lost Reason</option>
+            <option>LEADS:Lost Description</option>
+            <option>LEADS:Update few words about this lead</option>
+            <option>LEADS:Lead Source</option>
+            <option>LEADS:Campaign Name</option>
+          </select>
+        </div>
+
+        <div class="selection-area">
+          <div class="selection-box">
+          <div class="box-content">
+
+          
+        <div class="box-actions" style="justify-content: center">
+          <button class="arrow-button" onclick="movePrefilterFields('right', this)">
+            →
+          </button>
+          <button class="arrow-button" onclick="movePrefilterFields('left', this)">
+            ←
+          </button>
+        </div>
+
+        <div class="condition-builder-area">
+          <div>
+            <input type="checkbox" id="show-in-report" />
+            <label for="show-in-report">Show in report ?</label>
+          </div>
+
+          <div id="prefilter-conditions-list">
+            
+
+            </div>
+
+          </div>
+        </div>
+        </div>
+    </div>
+      </div>
+    </div>
+
+    <div class="container" id="group-selection" style="margin-top: 20px; display: none;">
+      <h2>
+        <span class="triangle-down">▼</span> Step 4: Group Selection
+      </h2>
+      <div class="main-content">
+        <div class="available-fields">
+          <h4>Available Fields</h4>
+          <select
+            multiple
+            size="15"
+            style="width: 100%; height: 100%; border: none; background: none; outline: none"
+          >
+          </select>
+        </div>
+
+        <div class="selection-area">
+          <div class="selection-box">
+            <div class="box-content">
+              <div class="box-actions">
+                <button
+                  class="arrow-button"
+                  onclick="moveFields('right', this)"
+                >
+                  →
+                </button>
+                <button
+                  class="arrow-button"
+                  onclick="moveFields('left', this)"
+                >
+                  ←
+                </button>
+              </div>
+              <div style="flex-grow: 1">
+                <div class="box-subheader-group">
+                  <input type="checkbox" onchange="selectAllFields(this)" />
+                  <span style="width: 10px;">Field Name</span>
+                  <span style="width: 10px;">Order By</span>
+                </div>
+                <ul class="selected-fields">
+                  <!-- Selected fields will be dynamically added here -->
+                </ul>
+              </div>
+              <div class="box-actions vertical-arrows">
+                <button
+                  class="arrow-button"
+                  onclick="moveFieldsUpDown('Up', this)"
+                >
+                  ↑
+                </button>
+                <button
+                  class="arrow-button"
+                  onclick="moveFieldsUpDown('Down', this)"
+                >
+                  ↓
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <div class="button-container">
+        <button class="save-button" type="button" onclick="saveReport()">
+            <span class="button-icon" >💾</span> Save
+        </button>
+        <button class="cancel-button" onclick="window.location.replace('/reports.html')">
+            <span class="button-icon">✖</span> Cancel
+        </button>
+    </div>
+
+  </body>
+</html>

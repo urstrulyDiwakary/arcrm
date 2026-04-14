@@ -1,0 +1,1772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Audit Log Template Selector</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background-color: #f9f9f9;
+        }
+
+        h2 {
+            margin-bottom: 10px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .active-btn {
+            background-color: #007bff;
+            color: white;
+            font-weight: bold;
+        }
+
+        #auditTable tbody tr:hover {
+            background-color: #007bff;
+            color: white;
+        }
+
+        .modal,
+        .view-box,
+        table,
+        .details-page {
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .modal {
+            border: 1px solid #ccc;
+            padding: 20px;
+            margin-top: 15px;
+            max-width: 100%;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .details-page {
+            border: 1px solid #ccc;
+            padding: 20px;
+            margin-top: 15px;
+            max-width: 100%;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: row;
+            gap: 20px;
+            justify-content: space-between;
+        }
+
+        .view-box {
+            border: 1px solid #ccc;
+            padding: 15px;
+            width: 48%;
+            display: flex;
+            justify-content: center;
+            box-sizing: border-box;
+        }
+
+        .row {
+            display: flex;
+            flex-direction: row;
+            align-items: stretch;
+            gap: 10px;
+        }
+
+        .list-box {
+            display: flex;
+            flex-direction: column;
+            width: 150px;
+        }
+
+        .list-box label {
+            margin-bottom: 5px;
+            font-weight: bold;
+            text-align: left;
+        }
+
+        select[multiple] {
+            height: 150px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        button {
+            border-radius: 999px;
+            padding: 6px 16px;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            color: green;
+            background-color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 40px;
+            min-height: 40px;
+            box-sizing: border-box;
+            transition: background-color 0.2s, color 0.2s;
+        }
+
+        button:hover {
+            background-color: green;
+            color: white;
+        }
+
+        .buttons,
+        .sort-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .buttons button,
+        .sort-buttons button {
+            width: 40px;
+            height: 40px;
+        }
+
+        .actions {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .actions button {
+            padding: 8px 20px;
+            min-width: auto;
+        }
+
+        #searchPanel button {
+            padding: 6px 16px;
+            border-radius: 999px;
+            min-width: auto;
+        }
+
+        .search-actions {
+            display: flex;
+            flex-direction: row;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .search-actions button {
+            padding: 6px 16px;
+            border-radius: 999px;
+            min-width: auto;
+        }
+
+        .adv-first-row {
+            display: flex;
+            flex-direction: row;
+            gap: 10px;
+            align-items: center;
+            margin-top: 10px;
+        }
+
+        .adv-buttons {
+            display: flex;
+            flex-direction: row;
+            gap: 5px;
+        }
+
+        .adv-buttons button {
+            padding: 6px 16px;
+            border-radius: 999px;
+            min-width: auto;
+        }
+
+        .adv-row {
+            margin-top: 5px;
+            display: flex;
+            flex-direction: row;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .pagination {
+            margin-top: 10px;
+            display: flex;
+            flex-direction: row;
+            align-items: center;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .pagination button {
+            padding: 6px 16px;
+            border-radius: 999px;
+            min-width: auto;
+        }
+
+        .template-actions {
+            display: flex;
+            flex-direction: row;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .template-actions select {
+            height: 40px;
+            border-radius: 5px;
+        }
+
+        .template-actions label {
+            margin-right: 5px;
+        }
+
+        .template-actions button {
+            padding: 6px;
+            border-radius: 999px;
+            min-width: 40px;
+            height: 40px;
+        }
+
+        .table-container {
+            margin-top: 20px;
+            overflow-x: auto;
+            width: 100%;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background-color: green;
+        }
+
+        th, td {
+            border: 1px solid #ccc;
+            padding: 8px 12px;
+            text-align: left;
+        }
+
+        th {
+            color: white;
+            font-weight: bold;
+        }
+
+        td {
+            word-wrap: break-word;
+            max-width: 200px;
+        }
+
+        td input[type="checkbox"] {
+            display: block;
+            margin: 0 auto;
+        }
+
+        /* Updated Details Page Styles */
+        .details-page h2 {
+            color: #00c4b4;
+            font-size: 18px;
+            margin-bottom: 10px;
+            text-align: left;
+        }
+
+        .details-page h4 {
+            color: #00c4b4;
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+
+        .details-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .details-table td {
+            padding: 5px 0;
+            font-size: 14px;
+        }
+
+        .details-table td:first-child {
+            font-weight: bold;
+            width: 120px;
+            color: #333;
+        }
+
+        .details-table td input {
+            font-size: 14px;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 3px;
+            background-color: #f9f9f9;
+            color: #333;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .details-table td input:disabled {
+            background-color: #e9ecef;
+            cursor: not-allowed;
+        }
+
+        .details-footer {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            font-size: 12px;
+            color: #666;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .navigation button {
+            background-color: #f0f0f0;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .navigation .back-btn {
+            background-color: #00c4b4;
+            color: white;
+            border-radius: 999px;
+            padding: 6px 16px;
+        }
+
+        .navigation span {
+            font-size: 14px;
+            color: #666;
+        }
+
+        @media (max-width: 768px) {
+            td {
+                max-width: 150px;
+            }
+            #searchPanel {
+                flex-direction: column;
+                align-items: stretch;
+                flex-wrap: wrap;
+            }
+            #searchPanel button {
+                width: 100%;
+            }
+            .search-actions {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .search-actions button {
+                width: 100%;
+            }
+            .adv-first-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .adv-buttons {
+                justify-content: center;
+            }
+            .adv-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .pagination {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .template-actions {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .template-actions select {
+                width: 100%;
+            }
+            .template-actions button {
+                width: 100%;
+                border-radius: 999px;
+            }
+            .container {
+                flex-direction: column;
+            }
+            .view-box {
+                width: 100%;
+            }
+            .details-footer {
+                flex-direction: column;
+                gap: 5px;
+                text-align: center;
+            }
+            .navigation {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }			.details-page {
+			        border: 1px solid #ccc;
+			        padding: 20px;
+			        margin-top: 15px;
+			        max-width: 100%;
+			        margin-left: auto;
+			        margin-right: auto;
+			        background-color: #fff;
+			        border-radius: 8px;
+			        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+			    }
+
+			    .details-page h2 {
+			        color: green;
+			        font-size: 18px;
+			        margin-bottom: 10px;
+			        text-align: left;
+			    }
+
+			    .details-page h4 {
+			        color: #00c4b4;
+			        font-size: 16px;
+			        margin-bottom: 15px;
+			    }
+
+			    .details-table {
+			        width: 100%;
+			        border-collapse:collapse;
+					border:none;
+			    }
+
+			    .details-table td {
+			        padding: 5px 0;
+			        font-size: 14px;
+			        vertical-align: top;
+					border:none;
+					align-items: center;
+			    }
+
+			    .details-table .side-by-side {
+			        width: 50%;
+			        padding: 5px 10px;
+			    }
+
+			    .details-table .label-input-pair {
+			        display: flex;
+			        flex-direction: column;
+			        gap: 5px;
+			    }
+
+			    .details-table .label {
+			        font-weight: bold;
+			        color: #333;
+			    }
+
+			    .details-table td input {
+			        font-size: 14px;
+			        padding: 5px;
+					border: none; /* Reset all borders */
+					      border-left: 0.1px solid gainsboro; /* Left border */
+					      border-bottom: 1px solid  gainsboro;
+			        color: #333;
+			        width: 100%;
+			        background-color: transparent; /* Removed background color */
+			    }
+
+			    .details-table td input:disabled {
+			        cursor:auto;
+			        background-color: transparent; /* Removed background color for disabled state */
+			    }
+
+			    .details-footer {
+			        display: flex;
+			        justify-content: space-between;
+			        margin-top: 20px;
+			        font-size: 12px;
+			        color: #666;
+			    }
+
+			    .navigation {
+			        display: flex;
+			        justify-content: space-between;
+			        align-items: center;
+			        margin-bottom: 20px;
+			    }
+
+			    .navigation button {
+			        background-color: green;
+			        border: none;
+			        padding: 5px 10px;
+			        border-radius: 50%;
+			        cursor: pointer;
+			        font-size: 14px;
+					gap:10px;
+					color:white;
+			    }
+				#detailsContent{
+					border:none;
+				}
+
+			    .navigation .back-btn {
+			        background-color:green;
+			        color: white;
+			        border-radius: 999px;
+			        padding: 6px 16px;
+			    }
+
+			    .navigation span {
+			        font-size: 16px;
+			        color: #666;
+					gap:10px
+			    }
+
+			    @media (max-width: 768px) {
+			        .details-table .side-by-side {
+			            width: 100%;
+			        }
+			        .details-table tr {
+			            display: flex;
+			            flex-direction: column;
+			        }
+			        .details-footer {
+			            flex-direction: column;
+			            gap: 5px;
+			            text-align: center;
+			        }
+			        .navigation {
+			            flex-direction: column;
+			            gap: 10px;
+						align-items: right;
+			        }
+			    }
+    </style>
+</head>
+<body>
+	<h2 style="color:green;">Audit Log</h2>
+    <div id="auditLogPage">
+        
+        <div style="display: flex; justify-content: center;">
+            <button id="searchbtn" onclick="toggleSearchPanel()">🔍 Search</button>
+        </div>
+        <div id="searching" style="display: none; background-color: white;">
+            <div id="searchPanel">
+                <div style="display:flex;flex-wrap: wrap; margin-left: 20px;gap:10px;">
+                    <button id="btnBasic" onclick="showBasic()">Basic</button>
+                    <button id="btnAdvanced" onclick="showAdvanced()">Advanced</button>
+                </div>
+            </div>
+
+            <!-- Basic Search Panel -->
+            <div id="searchBasic" style="display: none;">
+                <div style="display: flex; flex-wrap: wrap; gap: 10px; margin-left:20px;margin-top:20px" id="basicSearchFields">
+                    <div><label>User</label><br><input type="text" style="width:200px;height:30px;" id="searchUser"></div>
+                    <div><label>Screen</label><br><input type="text" style="width:200px;height:30px;" id="searchScreen"></div>
+                    <div><label>Activity</label><br><input type="text"style="width:200px;height:30px;" id="searchActivity"></div>
+                    <div><label>Device</label><br><input type="text"style="width:200px;height:30px;" id="searchDevice"></div>
+                    <div><label>Performed At</label><br><input type="date"style="width:200px;height:30px;" id="searchTime"></div>
+                    <div><label>Location</label><br><input type="text"style="width:200px;height:30px;" id="searchLocation"></div>
+                </div>
+                <div class="search-actions">
+                    <button onclick="generateSearch()">🔄 Generate</button>
+                    <button onclick="clearSearch()">🧹 Clear</button>
+                    <button onclick="cancelSearch()">↩ Cancel Search</button>
+                </div>
+            </div>
+
+            <!-- Advanced Search Panel -->
+            <div id="advancedPanel" style="display: none; margin-top:20px; margin-left:20px">
+                <div>
+                    <input type="radio" name="matchMode" value="all" checked> Match all the following
+                    <input type="radio" name="matchMode" value="any"> Match any of the following
+                </div>
+                <div id="advancedConditions">
+                    <div class="adv-first-row">
+                        <select id="advField"style="width:200px;height:30px;" onchange="toggleValueField(this)">
+                            <!-- Dynamically populated -->
+                        </select>
+                        <select id="advCondition"style="width:200px;height:30px;" onchange="toggleValueField(this)">
+                            <option value="is">is</option>
+                            <option value="is_not">is not</option>
+                            <option value="begins_with">begins with</option>
+                            <option value="ends_with">ends with</option>
+                            <option value="contains">contains</option>
+                            <option value="not_contains">not contains</option>
+                            <option value="is_not_empty">is not empty</option>
+                            <option value="is_empty">is empty</option>
+                        </select>
+                        <input type="text"style="width:200px;height:25px;" id="advValue">
+                        <div class="adv-buttons">
+                            <button onclick="addMoreRow()">more</button>
+                            <button id="removeRowBtn" onclick="removeLastRow()" style="display: none;">remove</button>
+                        </div>
+                    </div>
+                    <div id="additionalRows"></div>
+                </div>
+                <div class="search-actions">
+                    <button onclick="generateSearch(true)">🔄 Generate</button>
+                    <button onclick="clearSearch()">🧹 Clear</button>
+                    <button onclick="cancelSearch()">↩ Cancel Search</button>
+                </div>
+            </div>
+        </div>
+        <div id="templateForm" class="modal hidden">
+            <h3>Create New Template</h3>
+            <label>Template Name:</label><br>
+            <input type="text" id="templateName" style="width: 50%;"><br><br>
+            <label><input type="radio" name="visibility" value="private" checked> Private</label>
+            <label><input type="radio" name="visibility" value="public"> Public</label>
+            <div class="container">
+                <fieldset class="view-box">
+                    <legend>Web</legend>
+                    <div>
+                        <div class="row">
+                            <div class="list-box">
+                                <label>Available Fields</label>
+                                <select id="availableFields" multiple>
+                                    <!-- Dynamically populated -->
+                                </select>
+                            </div>
+                            <div class="buttons">
+                                <button onclick="moveSelected('availableFields', 'selectedFields')">→</button>
+                                <button onclick="moveSelected('selectedFields', 'availableFields')">←</button>
+                            </div>
+                            <div class="list-box">
+                                <label>Field Selection</label>
+                                <select id="selectedFields" multiple></select>
+                            </div>
+                            <div class="sort-buttons">
+                                <button onclick="moveUp()">↑</button>
+                                <button onclick="moveDown()">↓</button>
+                            </div>
+                        </div>
+                    </div>
+                </fieldset>
+                <fieldset class="view-box">
+                    <legend>Mobile</legend>
+                    <div>
+                        <div class="row">
+                            <div class="list-box">
+                                <label>Mobile Fields</label>
+                                <select id="mobileFields" multiple>
+                                    <!-- Dynamically populated -->
+                                </select>
+                            </div>
+                            <div class="buttons">
+                                <button onclick="moveSelected('mobileFields', 'mobileSelectedFields')">→</button>
+                                <button onclick="moveSelected('mobileSelectedFields', 'mobileFields')">←</button>
+                            </div>
+                            <div class="list-box">
+                                <label>Field Selection</label>
+                                <select id="mobileSelectedFields" multiple></select>
+                            </div>
+                            <div class="sort-buttons">
+                                <button onclick="moveUp('mobileSelectedFields')">↑</button>
+                                <button onclick="moveDown('mobileSelectedFields')">↓</button>
+                            </div>
+                        </div>
+                    </div>
+                </fieldset>
+            </div>
+            <div class="actions">
+                <button onclick="createTemplate()">Save Template</button>
+                <button onclick="hideTemplateForm()">Cancel</button>
+            </div>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 10px; margin: 10px 0; justify-content: space-between;">
+            <div>
+                <label>Records per page:</label>
+                <select id="recordsPerPage" onchange="handleRecordsPerPageChange()">
+                    <option value="5">5</option>
+                    <option value="10" selected>10</option>
+                    <option value="25">25</option>
+                    <option value="50">50</option>
+                    <option value="100">100</option>
+                    <option value="250">250</option>
+                    <option value="500">500</option>
+                    <option value="1000">1000</option>
+                </select>
+            </div>
+            <div class="pagination">
+                <button onclick="prevPage()">Prev</button>
+                <span id="pageInfo">Page 1 / 1</span>
+                <button onclick="nextPage()">Next</button>
+                <button onclick="refreshRecords()">Refresh</button>
+            </div>
+            <div class="template-actions">
+                <label>Template:</label>
+                <select id="templateSelect" onchange="applyTemplate()">
+                    <option value="default">Default View</option>
+                </select>
+                <button onclick="editSelectedTemplate()">✏️</button>
+                <button onclick="showTemplateForm()">+</button>
+                <button onclick="deleteSelectedTemplate()">🗑</button>
+                <button onclick="cloneSelectedTemplate()">📄</button>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <table id="auditTable">
+                <thead>
+                    <tr id="tableHead"></tr>
+                </thead>
+                <tbody id="auditBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="detailsPage" class="details-page hidden">
+    <div class="navigation">
+		<div><h4 style="color:green ;">Basic Info</h4></div>
+		<div>
+        <button class="back-btn" onclick="showAuditLogPage()">← Back</button>
+		</div>
+		<div style="display: flex; align-content: end ;gap:10px">
+            <span id="detailsPageInfo" style="margin-top: 10px;gap:10px"></span>
+            <button onclick="prevDetailPage()">＜</button>
+            <button onclick="nextDetailPage()">＞</button>
+       </div>
+    </div>
+
+        <table class="details-table">
+            <tr>
+                <td class="side-by-side">
+                    <div class="label-input-pair">
+                        <span class="label">User</span>
+                        <input type="text" id="detailUser"  disabled/>
+                    </div>
+                </td>
+                <td class="side-by-side">
+                    <div class="label-input-pair">
+                        <span class="label">Screen Name</span>
+                        <input type="text" id="detailScreen" disabled/>
+                    </div>
+                </td>
+            </tr>
+            <tr>
+                <td class="side-by-side">
+                    <div class="label-input-pair">
+                        <span class="label">Activity</span>
+                        <input type="text" id="detailActivity"  disabled/>
+                    </div>
+                </td>
+                <td class="side-by-side">
+                    <div class="label-input-pair">
+                        <span class="label">Details</span>
+                        <input type="text" id="detailDetails"  disabled/>
+                    </div>
+                </td>
+            </tr>
+            <tr>
+                <td class="side-by-side">
+                    <div class="label-input-pair">
+                        <span class="label">Device</span>
+                        <input type="text" id="detailDevice"  disabled/>
+                    </div>
+                </td>
+                <td class="side-by-side">
+                    <div class="label-input-pair">
+                        <span class="label">Performed At</span>
+                        <input type="text" id="detailTime"disabled/>
+                    </div>
+                </td>
+            </tr>
+            <tr>
+                <td class="side-by-side">
+                    <div class="label-input-pair">
+                        <span class="label">Location</span>
+                        <input type="textarea" id="detailLocation"  disabled/>
+                    </div>
+                </td>
+                <td class="side-by-side"></td>
+            </tr>
+        </table>
+    </div>
+    
+    
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        let templates = {};
+        let data = [];
+        let filteredData = [];
+        let currentPage = 1;
+        let currentDetailIndex = 0; // Track the current index in filteredData for details page
+        let currentUser = "anonymous";
+        let availableFields = [];
+        let lastViewedTimes = {};
+        const BACKEND_URL = '';
+
+        // Load last viewed times from localStorage
+        function loadLastViewedTimes() {
+            const stored = localStorage.getItem('lastViewedTimes');
+            lastViewedTimes = stored ? JSON.parse(stored) : {};
+        }
+
+        // Save last viewed times to localStorage
+        function saveLastViewedTimes() {
+            localStorage.setItem('lastViewedTimes', JSON.stringify(lastViewedTimes));
+        }
+
+        // Format date to DD-MMM-YYYY HH:MM AM/PM
+        function formatDate(date) {
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            const day = String(date.getDate()).padStart(2, '0');
+            const month = months[date.getMonth()];
+            const year = date.getFullYear();
+            let hours = date.getHours();
+            const minutes = String(date.getMinutes()).padStart(2, '0');
+            const ampm = hours >= 12 ? 'PM' : 'AM';
+            hours = hours % 12 || 12; // Convert to 12-hour format
+            return `${day}-${month}-${year} ${hours}:${minutes} ${ampm}`;
+        }
+
+        async function fetchCurrentUser() {
+            try {
+                const response = await fetch(BACKEND_URL + '/api/getCurrentUser', {
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                if (response.ok) {
+                    const data = await response.json();
+                    currentUser = data.username || "anonymous";
+                    console.log("Fetched Current User:", currentUser);
+                }
+            } catch (err) {
+                console.warn("Error fetching current user:", err);
+            }
+        }
+
+        async function fetchAvailableFields() {
+            try {
+                const response = await fetch(BACKEND_URL + '/api/auditlogs', {
+                    headers: { 'Content-Type': 'application/json' }
+                });
+                if (response.ok) {
+                    const form = await response.json();
+                    availableFields = [];
+                    form.groups.forEach(group => {
+                        group.fields?.forEach(field => {
+                            if (field.visible) {
+                                availableFields.push({
+                                    value: field.name,
+                                    label: field.label,
+                                    type: field.type,
+                                    searchMode: field.searchMode
+                                });
+                            }
+                        });
+                    });
+                    populateFields();
+                    populateSearchFields();
+                } else {
+                    console.warn("Failed to fetch audit-log form:", response.status);
+                    availableFields = [
+                        { value: "sno", label: "S No", searchMode: "all" },
+                        { value: "user", label: "User", searchMode: "all" },
+                        { value: "screen", label: "Screen Name", searchMode: "all" },
+                        { value: "activity", label: "Activity", searchMode: "all" },
+                        { value: "details", label: "Details", searchMode: "all" },
+                        { value: "device", label: "Device", searchMode: "all" },
+                        { value: "time", label: "Performed At", type: "date", searchMode: "all" },
+                        { value: "location", label: "Location", searchMode: "all" }
+                    ];
+                    populateFields();
+                    populateSearchFields();
+                }
+            } catch (err) {
+                console.warn("Error fetching audit-log form:", err);
+                availableFields = [
+                    { value: "sno", label: "S No", searchMode: "all" },
+                    { value: "user", label: "User", searchMode: "all" },
+                    { value: "screen", label: "Screen Name", searchMode: "all" },
+                    { value: "activity", label: "Activity", searchMode: "all" },
+                    { value: "details", label: "Details", searchMode: "all" },
+                    { value: "device", label: "Device", searchMode: "all" },
+                    { value: "time", label: "Performed At", type: "date", searchMode: "all" },
+                    { value: "location", label: "Location", searchMode: "all" }
+                ];
+                populateFields();
+                populateSearchFields();
+            }
+        }
+
+        function populateFields() {
+            const webSelect = document.getElementById('availableFields');
+            const mobileSelect = document.getElementById('mobileFields');
+            webSelect.innerHTML = '';
+            mobileSelect.innerHTML = '';
+            availableFields.forEach(field => {
+                const optionWeb = document.createElement('option');
+                optionWeb.value = field.value;
+                optionWeb.textContent = field.label;
+                webSelect.appendChild(optionWeb);
+
+                const optionMobile = document.createElement('option');
+                optionMobile.value = field.value;
+                optionMobile.textContent = field.label;
+                mobileSelect.appendChild(optionMobile);
+            });
+        }
+
+        function populateSearchFields() {
+            const advFieldSelect = document.getElementById('advField');
+            advFieldSelect.innerHTML = '';
+            availableFields.forEach(field => {
+                if (field.searchMode === 'advanced' || field.searchMode === 'all') {
+                    const option = document.createElement('option');
+                    option.value = field.value;
+                    option.textContent = field.label;
+                    advFieldSelect.appendChild(option);
+                }
+            });
+        }
+
+        window.onload = async function () {
+            loadLastViewedTimes();
+            await fetchCurrentUser();
+            await fetchAvailableFields();
+            fetchTemplatesFromBackend();
+            fetchData();
+        };
+
+        function fetchData() {
+            fetch(BACKEND_URL + '/api/logs')
+                .then(res => {
+                    if (!res.ok) {
+                        throw new Error(`API returned ${res.status}`);
+                    }
+                    return res.json();
+                })
+                .then(json => {
+                    data = json.map((row, index) => ({ ...row, id: index.toString() }));
+                    filteredData = data;
+                    applyTemplate();
+                })
+                .catch(err => {
+                    console.warn('Failed to fetch audit logs from API', err);
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'fail',
+                        text: 'Failed to fetch audit logs from API',
+                        confirmButtonText: 'OK'
+                    });
+                    applyTemplate();
+                });
+        }
+
+        function refreshRecords(){
+            currentPage = 1;
+            fetchData();
+            applyTemplate();
+            Swal.fire({
+                icon: 'success',
+                title: 'Success',
+                text: 'Records refreshed successfully',
+                confirmButtonText: 'OK'
+            });
+        }
+
+        function fetchTemplatesFromBackend() {
+            return fetch(BACKEND_URL + '/api/template/all?pageId=auditlog', {
+                headers: {
+                    'X-Current-User': currentUser,
+                    'Content-Type': 'application/json'
+                }
+            })
+                .then(res => {
+                    if (!res.ok) {
+                        throw new Error(`API returned ${res.status}`);
+                    }
+                    return res.json();
+                })
+                .then(json => {
+                    templates = {};
+                    const select = document.getElementById('templateSelect');
+                    select.innerHTML = '<option value="default">Default View</option>';
+
+                    if (Array.isArray(json)) {
+                        json.forEach(t => {
+                            t.fields = t.fields.filter(field => availableFields.some(af => af.value === field));
+                            templates[t.id] = t;
+                            const opt = document.createElement('option');
+                            opt.value = t.id;
+                            opt.text = t.name;
+                            select.appendChild(opt);
+                        });
+                    } else {
+                        console.warn('Expected array response for templates, got:', json);
+                    }
+                    return templates;
+                })
+                .catch(err => {
+                    console.warn('Failed to fetch templates from API, using default template only:', err);
+                    templates = {
+                        'default': {
+                            id: 'default',
+                            name: 'Default View',
+                            fields: availableFields.map(field => field.value).filter(f => ['user', 'screen', 'activity', 'device', 'time', 'location'].includes(f)),
+                            visibility: 'public',
+                            createdBy: null
+                        }
+                    };
+                    const select = document.getElementById('templateSelect');
+                    select.innerHTML = '<option value="default">Default View</option>';
+                    return templates;
+                });
+        }
+
+        function showTemplateForm() {
+            document.getElementById('templateForm').classList.remove('hidden');
+        }
+
+        function hideTemplateForm() {
+            document.getElementById('templateForm').classList.add('hidden');
+            document.getElementById('templateName').value = '';
+            moveSelected('selectedFields', 'availableFields');
+            moveSelected('mobileSelectedFields', 'mobileFields');
+            document.querySelector('input[name="visibility"][value="private"]').checked = true;
+        }
+
+        async function createTemplate() {
+            const name = document.getElementById('templateName').value.trim();
+            if (!name) {
+                await Swal.fire({
+                    icon: 'warning',
+                    title: 'Missing Name',
+                    text: 'Please enter a template name',
+                    confirmButtonText: 'OK'
+                });
+                return;
+            }
+
+            const selectedFields = document.getElementById('selectedFields');
+            const mobileSelectedFields = document.getElementById('mobileSelectedFields');
+            if (selectedFields.options.length === 0 && mobileSelectedFields.options.length === 0) {
+                await Swal.fire({
+                    icon: 'warning',
+                    title: 'Missing Field',
+                    text: 'Please select at least one field for Web or Mobile',
+                    confirmButtonText: 'OK'
+                });
+                return;
+            }
+
+            const selected = [...selectedFields.options].map(opt => opt.value);
+            const mobileSelected = [...mobileSelectedFields.options].map(opt => opt.value);
+            const visibility = document.querySelector('input[name="visibility"]:checked').value;
+
+            if (selected.length > 0 && Object.values(templates).some(t => t.name === name && !t.isMobile)) {
+                await Swal.fire({
+                    icon: 'error',
+                    title: 'Duplicate Template',
+                    text: 'A Web template with this name already exists',
+                    confirmButtonText: 'OK'
+                });
+                return;
+            }
+
+            if (mobileSelected.length > 0 && Object.values(templates).some(t => t.name === name + ' (Mobile)' && t.isMobile)) {
+                await Swal.fire({
+                    icon: 'error',
+                    title: 'Duplicate Template',
+                    text: 'A Mobile template with this name already exists',
+                    confirmButtonText: 'OK'
+                });
+                return;
+            }
+
+            try {
+                if (selected.length > 0) {
+                    const response = await fetch(BACKEND_URL + '/api/template/add', {
+                        method: 'POST',
+                        headers: { 
+                            'Content-Type': 'application/json', 
+                            'X-Current-User': currentUser 
+                        },
+                        body: JSON.stringify({
+                            name,
+                            fields: selected,
+                            sortField: selected[0],
+                            isMobile: false,
+                            visibility,
+                            createdBy: currentUser
+                        })
+                    });
+
+                    if (!response.ok) {
+                        if (response.status === 409) {
+                            const errorData = await response.json();
+                            throw new Error(errorData.error || 'A Web template with this name already exists');
+                        }
+                        throw new Error(`API returned ${response.status}`);
+                    }
+
+                    await response.json();
+                    await Swal.fire({
+                        icon: 'success',
+                        title: 'Success',
+                        text: 'Web template created',
+                        confirmButtonText: 'OK'
+                    });
+                }
+
+                if (mobileSelected.length > 0) {
+                    const response = await fetch(BACKEND_URL + '/api/templates', {
+                        method: 'POST',
+                        headers: { 
+                            'Content-Type': 'application/json', 
+                            'X-Current-User': currentUser 
+                        },
+                        body: JSON.stringify({
+                            name: name + " (Mobile)",
+                            fields: mobileSelected,
+                            sortField: mobileSelected[0],
+                            isMobile: true,
+                            visibility,
+                            createdBy: currentUser
+                        })
+                    });
+
+                    if (!response.ok) {
+                        if (response.status === 409) {
+                            const errorData = await response.json();
+                            throw new Error(errorData.error || 'A Mobile template with this name already exists');
+                        }
+                        throw new Error(`API returned ${response.status}`);
+                    }
+
+                    await response.json();
+                    await Swal.fire({
+                        icon: 'success',
+                        title: 'Success',
+                        text: 'Mobile template created',
+                        confirmButtonText: 'OK'
+                    });
+                }
+
+                hideTemplateForm();
+                await fetchTemplatesFromBackend();
+                applyTemplate();
+            } catch (err) {
+                console.warn('Failed to create template on backend:', err);
+                await Swal.fire({
+                    icon: 'error',
+                    title: 'Error',
+                    text: err.message || 'Failed to create template',
+                    confirmButtonText: 'OK'
+                });
+
+                if (!err.message.includes('already exists')) {
+                    const templateId = 'template_' + Date.now();
+                    if (selected.length > 0) {
+                        templates[templateId] = {
+                            id: templateId,
+                            name,
+                            fields: selected,
+                            sortField: selected[0],
+                            isMobile: false,
+                            visibility: visibility,
+                            createdBy: currentUser
+                        };
+                        const select = document.getElementById('templateSelect');
+                        const opt = document.createElement('option');
+                        opt.value = templateId;
+                        opt.text = name;
+                        select.appendChild(opt);
+                        select.value = templateId;
+                        await Swal.fire({
+                            icon: 'success',
+                            title: 'Success',
+                            text: 'Web template created locally',
+                            confirmButtonText: 'OK'
+                        });
+                    }
+
+                    if (mobileSelected.length > 0) {
+                        const mobileTemplateId = 'template_' + (Date.now() + 1);
+                        templates[mobileTemplateId] = {
+                            id: mobileTemplateId,
+                            name: name + " (Mobile)",
+                            fields: mobileSelected,
+                            sortField: mobileSelected[0],
+                            isMobile: true,
+                            visibility: visibility,
+                            createdBy: currentUser
+                        };
+                        const select = document.getElementById('templateSelect');
+                        const opt = document.createElement('option');
+                        opt.value = mobileTemplateId;
+                        opt.text = name + " (Mobile)";
+                        select.appendChild(opt);
+                        await Swal.fire({
+                            icon: 'success',
+                            title: 'Success',
+                            text: 'Mobile template created locally',
+                            confirmButtonText: 'OK'
+                        });
+                    }
+
+                    hideTemplateForm();
+                    applyTemplate();
+                }
+            }
+        }
+
+        let recordsPerPage = 10;
+
+        function prevPage() {
+            if (currentPage > 1) {
+                currentPage--;
+                applyPagination();
+            }
+        }
+
+        function nextPage() {
+            const total = Math.ceil(filteredData.length / recordsPerPage);
+            if (currentPage < total) {
+                currentPage++;
+                applyPagination();
+            }
+        }
+
+        function prevDetailPage() {
+            if (currentDetailIndex > 0) {
+                currentDetailIndex--;
+                showDetailsPage(filteredData[currentDetailIndex]);
+                updateDetailsPagination();
+            }
+        }
+
+        function nextDetailPage() {
+            if (currentDetailIndex < filteredData.length - 1) {
+                currentDetailIndex++;
+                showDetailsPage(filteredData[currentDetailIndex]);
+                updateDetailsPagination();
+            }
+        }
+
+        function updateDetailsPagination() {
+            document.getElementById('detailsPageInfo').textContent = `${currentDetailIndex + 1}/${filteredData.length}`;
+        }
+
+        function showDetailsPage(rowData) {
+            // Find the index of the rowData in filteredData
+            currentDetailIndex = filteredData.findIndex(row => row.id === rowData.id);
+            if (currentDetailIndex === -1) currentDetailIndex = 0;
+
+            // Hide the audit log page
+            document.getElementById('auditLogPage').classList.add('hidden');
+
+            // Populate the details page
+            document.getElementById('detailUser').value = rowData.user || '';
+            document.getElementById('detailScreen').value = rowData.screen || '';
+            document.getElementById('detailActivity').value = rowData.activity || '';
+            document.getElementById('detailDetails').value = rowData.details || '';
+            document.getElementById('detailDevice').value = rowData.device || '';
+            document.getElementById('detailTime').value = rowData.time || '';
+            document.getElementById('detailLocation').value = rowData.location || '';
+            document.getElementById('detailCreatedTime').textContent = rowData.time || '';
+            document.getElementById('detailModifiedTime').textContent = rowData.time || '';
+
+            // Display the last viewed time (before updating)
+            document.getElementById('detailLastViewedTime').textContent = lastViewedTimes[rowData.id] || 'Not viewed yet';
+
+            // Update the last viewed time to the current time
+            const currentTime = new Date();
+            const formattedTime = formatDate(currentTime);
+            lastViewedTimes[rowData.id] = formattedTime;
+            saveLastViewedTimes();
+
+            // Update pagination info for details page
+            updateDetailsPagination();
+
+            // Show the details page
+            document.getElementById('detailsPage').classList.remove('hidden');
+        }
+
+        function showAuditLogPage() {
+            // Hide the details page
+            document.getElementById('detailsPage').classList.add('hidden');
+            // Show the audit log page
+            document.getElementById('auditLogPage').classList.remove('hidden');
+        }
+
+        function applyPagination() {
+            const start = (currentPage - 1) * recordsPerPage;
+            const end = start + recordsPerPage;
+            const pageData = filteredData.slice(start, end);
+
+            document.getElementById('auditBody').innerHTML = '';
+            pageData.forEach((row, idx) => {
+                const tr = document.createElement('tr');
+                const tdSelect = document.createElement('td');
+                tdSelect.innerHTML = `<input type="checkbox" name="rowSelect" data-index="${start + idx}">`;
+                tr.appendChild(tdSelect);
+
+                const templateId = document.getElementById('templateSelect').value;
+                const fields = templateId === 'default' 
+                    ? availableFields.map(field => field.value).filter(f => ['user', 'screen', 'activity', 'device', 'time', 'location'].includes(f)) 
+                    : templates[templateId].fields;
+
+                fields.forEach(field => {
+                    const td = document.createElement('td');
+                    td.textContent = row[field] || '';
+                    tr.appendChild(td);
+                });
+
+                tr.addEventListener('dblclick', () => {
+                    showDetailsPage(row);
+                });
+
+                document.getElementById('auditBody').appendChild(tr);
+            });
+
+            const totalPages = Math.ceil(filteredData.length / recordsPerPage);
+            document.getElementById('pageInfo').textContent = `Page ${currentPage} / ${totalPages}`;
+        }
+
+        function handleRecordsPerPageChange() {
+            recordsPerPage = parseInt(document.getElementById('recordsPerPage').value);
+            currentPage = 1;
+            applyPagination();
+        }
+
+        document.getElementById('recordsPerPage').addEventListener('change', handleRecordsPerPageChange);
+
+        function applyTemplate() {
+            const id = document.getElementById('templateSelect').value;
+            const fields = id === 'default' ? availableFields.map(field => field.value).filter(f => ['user', 'screen', 'activity', 'device', 'time', 'location'].includes(f)) : templates[id].fields;
+
+            currentPage = 1;
+            const headerRow = document.getElementById('tableHead');
+            headerRow.innerHTML = '';
+
+            const thSelect = document.createElement('th');
+            thSelect.textContent = 'Select';
+            headerRow.appendChild(thSelect);
+
+            fields.forEach(field => {
+                const th = document.createElement('th');
+                const fieldLabel = availableFields.find(af => af.value === field)?.label || field;
+                th.textContent = fieldLabel.charAt(0).toUpperCase() + fieldLabel.slice(1);
+                headerRow.appendChild(th);
+            });
+
+            applyPagination();
+        }
+
+        function moveSelected(from, to) {
+            const f = document.getElementById(from);
+            const t = document.getElementById(to);
+            [...f.selectedOptions].forEach(o => t.appendChild(o));
+        }
+
+        function moveUp(selectId = 'selectedFields') {
+            const s = document.getElementById(selectId);
+            for (let i = 1; i < s.options.length; i++) {
+                if (s.options[i].selected && !s.options[i - 1].selected)
+                    s.insertBefore(s.options[i], s.options[i - 1]);
+            }
+        }
+
+        function moveDown(selectId = 'selectedFields') {
+            const s = document.getElementById(selectId);
+            for (let i = s.options.length - 2; i >= 0; i--) {
+                if (s.options[i].selected && !s.options[i + 1].selected)
+                    s.insertBefore(s.options[i + 1], s.options[i]);
+            }
+        }
+
+        function editSelectedTemplate() {
+            const id = document.getElementById('templateSelect').value;
+            if (id === 'default') {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Default Template',
+                    text: "Can't edit default template",
+                    confirmButtonText: 'OK'
+                });
+                return;
+            }
+
+            const t = templates[id];
+            if (!t) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Template Not Found',
+                    text: "Template not found.",
+                    confirmButtonText: 'OK'
+                });
+                return;
+            }
+
+            if (t.visibility === "private" && t.createdBy !== currentUser) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Permission Denied',
+                    text: "You cannot edit this private template.",
+                    confirmButtonText: 'OK'
+                });
+                return;
+            }
+
+            moveSelected('selectedFields', 'availableFields');
+            moveSelected('mobileSelectedFields', 'mobileFields');
+
+            if (!t.isMobile) {
+                for (let o of document.getElementById('availableFields').options) {
+                    if (t.fields.includes(o.value)) o.selected = true;
+                }
+                moveSelected('availableFields', 'selectedFields');
+            } else {
+                for (let o of document.getElementById('mobileFields').options) {
+                    if (t.fields.includes(o.value)) o.selected = true;
+                }
+                moveSelected('mobileFields', 'mobileSelectedFields');
+            }
+
+            document.getElementById('templateName').value = t.name;
+            document.querySelector(`input[name="visibility"][value="${t.visibility}"]`).checked = true;
+            document.getElementById('templateForm').classList.remove('hidden');
+
+            const actionsDiv = document.querySelector('.actions');
+            const originalButtons = actionsDiv.innerHTML;
+            actionsDiv.innerHTML = `
+                <button id="saveEditBtn">Save</button>
+                <button onclick="hideTemplateForm()">Cancel</button>
+            `;
+
+            document.getElementById('saveEditBtn').onclick = function () {
+                const name = document.getElementById('templateName').value.trim();
+                if (!name) {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Missing Name',
+                        text: 'Please enter a template name',
+                        confirmButtonText: 'OK'
+                    });
+                    return;
+                }
+
+                const selectedFields = document.getElementById('selectedFields');
+                const mobileSelectedFields = document.getElementById('mobileSelectedFields');
+                const selected = [...selectedFields.options].map(opt => opt.value);
+                const mobileSelected = [...mobileSelectedFields.options].map(opt => opt.value);
+                const visibility = document.querySelector('input[name="visibility"]:checked').value;
+
+                let updatedTemplate;
+                if (selected.length > 0) {
+                    updatedTemplate = {
+                        ...t,
+                        name: name,
+                        fields: selected,
+                        sortField: selected[0],
+                        isMobile: false,
+                        visibility: visibility,
+                        createdBy: t.createdBy
+                    };
+                } else if (mobileSelected.length > 0) {
+                    updatedTemplate = {
+                        ...t,
+                        name: name,
+                        fields: mobileSelected,
+                        sortField: mobileSelected[0],
+                        isMobile: true,
+                        visibility: visibility,
+                        createdBy: t.createdBy
+                    };
+                } else {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Missing Field',
+                        text: 'Please select at least one field for Web or Mobile',
+                        confirmButtonText: 'OK'
+                    });
+                    return;
+                }
+
+                fetch(`${BACKEND_URL}/api/template/edit/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(updatedTemplate)
+                })
+                .then(res => {
+                    if (!res.ok) {
+                        throw new Error(`API returned ${res.status}`);
+                    }
+                    return res.json();
+                })
+                .then(() => {
+                    hideTemplateForm();
+                    return fetchTemplatesFromBackend();
+                })
+                .then(() => {
+                    applyTemplate();
+                    actionsDiv.innerHTML = originalButtons;
+                })
+                .catch(err => {
+                    console.warn('Failed to update template on backend, updating locally:', err);
+                    templates[id] = updatedTemplate;
+                    const select = document.getElementById('templateSelect');
+                    for (let i = 0; i < select.options.length; i++) {
+                        if (select.options[i].value === id) {
+                            select.options[i].text = name;
+                            break;
+                        }
+                    }
+                    hideTemplateForm();
+                    applyTemplate();
+                    actionsDiv.innerHTML = originalButtons;
+                });
+            };
+        }
+
+        function cloneSelectedTemplate() {
+            const id = document.getElementById('templateSelect').value;
+            const t = id === 'default' ? {
+                fields: availableFields.map(field => field.value).filter(f => ['user', 'screen', 'activity', 'device', 'time', 'location'].includes(f)),
+                visibility: 'public',
+                createdBy: null,
+                isMobile: false
+            } : templates[id];
+
+            if (!t) return;
+
+            moveSelected('selectedFields', 'availableFields');
+            moveSelected('mobileSelectedFields', 'mobileFields');
+
+            if (!t.isMobile) {
+                for (let o of document.getElementById('availableFields').options) {
+                    if (t.fields.includes(o.value)) o.selected = true;
+                }
+                moveSelected('availableFields', 'selectedFields');
+            } else {
+                for (let o of document.getElementById('mobileFields').options) {
+                    if (t.fields.includes(o.value)) o.selected = true;
+                }
+                moveSelected('mobileFields', 'mobileSelectedFields');
+            }
+
+            document.getElementById('templateName').value = id === 'default' ? 'Default Clone' : t.name + ' Copy';
+            document.querySelector(`input[name="visibility"][value="${t.visibility}"]`).checked = true;
+            document.getElementById('templateForm').classList.remove('hidden');
+        }
+
+        function deleteSelectedTemplate() {
+            const id = document.getElementById('templateSelect').value;
+            if (id === 'default') {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Default Template',
+                    text: "Can't delete default template.",
+                    confirmButtonText: 'OK'
+                });
+                return;
+            }
+
+            const t = templates[id];
+            if (t.visibility === "private" && t.createdBy !== currentUser) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Permission Denied',
+                    text: "You cannot delete this private template.",
+                    confirmButtonText: 'OK'
+                });
+                return;
+            }
+
+            if (!confirm('Delete this template?')) {
+                return;
+            }
+
+            fetch(`${BACKEND_URL}/api/template/delete/${id}`, { method: 'DELETE' })
+                .then(res => {
+                    if (!res.ok) {
+                        throw new Error(`API returned ${res.status}`);
+                    }
+                    return fetchTemplatesFromBackend();
+                })
+                .then(() => {
+                    document.getElementById('templateSelect').value = 'default';
+                    applyTemplate();
+                })
+                .catch(err => {
+                    console.warn('Failed to delete template on backend, deleting locally:', err);
+                    delete templates[id];
+                    const select = document.getElementById('templateSelect');
+                    for (let i = 0; i < select.options.length; i++) {
+                        if (select.options[i].value === id) {
+                            select.remove(i);
+                            break;
+                        }
+                    }
+                    select.value = 'default';
+                    applyTemplate();
+                });
+        }
+
+        function toggleSearchPanel() {
+            document.getElementById('templateForm').classList.add('hidden');
+            document.getElementById("searchPanel").style.display = "block";
+            document.getElementById("searchbtn").style.display = "none";
+            document.getElementById("searching").style.display = "block";
+            showBasic();
+        }
+
+        function showBasic() {
+            document.getElementById("searchBasic").style.display = "block";
+            document.getElementById("advancedPanel").style.display = "none";
+            document.getElementById('btnBasic').classList.add('active-btn');
+            document.getElementById('btnAdvanced').classList.remove('active-btn');
+        }
+
+        function showAdvanced() {
+            document.getElementById("searchBasic").style.display = "none";
+            document.getElementById("advancedPanel").style.display = "block";
+            document.getElementById('btnBasic').classList.remove('active-btn');
+            document.getElementById('btnAdvanced').classList.add('active-btn');
+        }
+
+        function toggleValueField(select) {
+            const valueField = select.parentNode.querySelector(select.classList.contains('advCondition') ? '.advValue' : '#advValue');
+            if (select.value === 'is_empty' || select.value === 'is_not_empty') {
+                valueField.style.display = 'none';
+            } else {
+                valueField.style.display = 'inline-block';
+            }
+        }
+
+        function addMoreRow() {
+            const container = document.getElementById('additionalRows');
+            const newRow = document.createElement('div');
+            newRow.className = 'adv-row';
+            newRow.innerHTML = `
+                <select class="advField">
+                    ${availableFields.filter(field => field.searchMode === 'advanced' || field.searchMode === 'all').map(field => `<option value="${field.value}">${field.label}</option>`).join('')}
+                </select>
+                <select class="advCondition" onchange="toggleValueField(this)">
+                    <option value="is">is</option>
+                    <option value="is_not">is not</option>
+                    <option value="begins_with">begins with</option>
+                    <option value="ends_with">ends with</option>
+                    <option value="contains">contains</option>
+                    <option value="not_contains">not contains</option>
+                    <option value="is_not_empty">is not empty</option>
+                    <option value="is_empty">is empty</option>
+                </select>
+                <input type="text" class="advValue">
+            `;
+            container.appendChild(newRow);
+            document.getElementById('removeRowBtn').style.display = 'inline-block';
+            const newCondition = newRow.querySelector('.advCondition');
+            toggleValueField(newCondition);
+        }
+
+        function removeLastRow() {
+            const container = document.getElementById('additionalRows');
+            if (!container) return;
+            const rows = container.querySelectorAll('.adv-row');
+            if (rows.length > 0) {
+                rows[rows.length - 1].remove();
+                if (container.querySelectorAll('.adv-row').length === 0) {
+                    document.getElementById('removeRowBtn').style.display = 'none';
+                }
+            }
+        }
+
+        function generateSearch(advanced = false) {
+            if (advanced) {
+                const mainField = document.getElementById('advField').value;
+                const mainCondition = document.getElementById('advCondition').value;
+                const mainValue = document.getElementById('advValue').value.trim().toLowerCase();
+
+                const fields = [{
+                    field: mainField,
+                    condition: mainCondition,
+                    value: mainValue
+                }];
+
+                const rows = document.querySelectorAll(".adv-row");
+                rows.forEach(row => {
+                    fields.push({
+                        field: row.querySelector(".advField").value,
+                        condition: row.querySelector(".advCondition").value,
+                        value: row.querySelector(".advValue").value.trim().toLowerCase()
+                    });
+                });
+
+                const matchMode = document.querySelector('input[name="matchMode"]:checked').value;
+
+                filteredData = data.filter(row => {
+                    const results = fields.map(f => {
+                        const fieldVal = String(row[f.field] || '').toLowerCase();
+                        switch (f.condition) {
+                            case "is": return fieldVal === f.value;
+                            case "is_not": return fieldVal !== f.value;
+                            case "begins_with": return fieldVal.startsWith(f.value);
+                            case "ends_with": return fieldVal.endsWith(f.value);
+                            case "contains": return fieldVal.includes(f.value);
+                            case "not_contains": return !fieldVal.includes(f.value);
+                            case "is_empty": return fieldVal === '';
+                            case "is_not_empty": return fieldVal !== '';
+                            default: return true;
+                        }
+                    });
+
+                    if (matchMode === 'all') {
+                        return results.every(Boolean);
+                    } else {
+                        return results.some(Boolean);
+                    }
+                });
+            } else {
+                const searchInputs = {
+                    user: document.getElementById('searchUser').value.trim().toLowerCase(),
+                    screen: document.getElementById('searchScreen').value.trim().toLowerCase(),
+                    activity: document.getElementById('searchActivity').value.trim().toLowerCase(),
+                    device: document.getElementById('searchDevice').value.trim().toLowerCase(),
+                    time: document.getElementById('searchTime').value.trim().toLowerCase(),
+                    location: document.getElementById('searchLocation').value.trim().toLowerCase()
+                };
+
+                filteredData = data.filter(row => {
+                    return (
+                        (!searchInputs.user || String(row.user || '').toLowerCase().includes(searchInputs.user)) &&
+                        (!searchInputs.screen || String(row.screen || '').toLowerCase().includes(searchInputs.screen)) &&
+                        (!searchInputs.activity || String(row.activity || '').toLowerCase().includes(searchInputs.activity)) &&
+                        (!searchInputs.device || String(row.device || '').toLowerCase().includes(searchInputs.device)) &&
+                        (!searchInputs.time || String(row.time || '').toLowerCase().includes(searchInputs.time)) &&
+                        (!searchInputs.location || String(row.location || '').toLowerCase().includes(searchInputs.location))
+                    );
+                });
+            }
+            currentPage = 1;
+            applyTemplate();
+        }
+
+        function clearSearch() {
+            document.getElementById('searchUser').value = '';
+            document.getElementById('searchScreen').value = '';
+            document.getElementById('searchActivity').value = '';
+            document.getElementById('searchDevice').value = '';
+            document.getElementById('searchTime').value = '';
+            document.getElementById('searchLocation').value = '';
+
+            document.getElementById('advValue').value = '';
+            const advRows = document.querySelectorAll('.adv-row');
+            advRows.forEach(row => row.remove());
+            document.getElementById('removeRowBtn').style.display = 'none';
+        }
+
+        function cancelSearch() {
+            clearSearch();
+            document.getElementById("searching").style.display = "none";
+            document.getElementById("searchbtn").style.display = "block";
+            filteredData = [...data];
+            applyTemplate();
+        }
+    </script>
+</body>
+</html>

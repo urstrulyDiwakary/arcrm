@@ -1,0 +1,2679 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Audit Log Template Selector</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        padding: 20px;
+        background-color: #f9f9f9;
+      }
+
+      h2 {
+        margin-bottom: 10px;
+      }
+
+      .hidden {
+        display: none;
+      }
+
+      .active-btn {
+        background-color: #007bff;
+        color: white;
+        font-weight: bold;
+      }
+
+      #auditTable tbody tr:hover {
+        background-color: #007bff;
+        color: white;
+      }
+
+      .modal,
+      .view-box,
+      table,
+      .details-page {
+        background-color: #fff;
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      }
+
+      .modal {
+        border: 1px solid #ccc;
+        padding: 20px;
+        margin-top: 15px;
+        max-width: 100%;
+        margin-left: auto;
+        margin-right: auto;
+      }
+
+      .details-page {
+        border: 1px solid #ccc;
+        padding: 20px;
+        margin-top: 15px;
+        max-width: 100%;
+        margin-left: auto;
+        margin-right: auto;
+      }
+
+      .container {
+        display: flex;
+        flex-direction: row;
+        gap: 20px;
+        justify-content: space-between;
+      }
+
+      .view-box {
+        border: 1px solid #ccc;
+        padding: 15px;
+        width: 48%;
+        display: flex;
+        justify-content: center;
+        box-sizing: border-box;
+      }
+
+      .row {
+        display: flex;
+        flex-direction: row;
+        align-items: stretch;
+        gap: 10px;
+      }
+
+      .list-box {
+        display: flex;
+        flex-direction: column;
+        width: 150px;
+      }
+
+      .list-box label {
+        margin-bottom: 5px;
+        font-weight: bold;
+        text-align: left;
+      }
+
+      select[multiple] {
+        height: 150px;
+        width: 100%;
+        box-sizing: border-box;
+      }
+
+      button {
+        border-radius: 999px;
+        padding: 6px 16px;
+        border: none;
+        cursor: pointer;
+        font-weight: bold;
+        color: green;
+        background-color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 40px;
+        min-height: 40px;
+        box-sizing: border-box;
+        transition: background-color 0.2s, color 0.2s;
+      }
+
+      button:hover {
+        background-color: green;
+        color: white;
+      }
+
+      .buttons,
+      .sort-buttons {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .buttons button,
+      .sort-buttons button {
+        width: 40px;
+        height: 40px;
+      }
+
+      .actions {
+        margin-top: 20px;
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+      }
+
+      .actions button {
+        padding: 8px 20px;
+        min-width: auto;
+      }
+
+      #searchPanel button {
+        padding: 6px 16px;
+        border-radius: 999px;
+        min-width: auto;
+      }
+
+      .search-actions {
+        display: flex;
+        flex-direction: row;
+        gap: 10px;
+        margin-top: 10px;
+      }
+
+      .search-actions button {
+        padding: 6px 16px;
+        border-radius: 999px;
+        min-width: auto;
+      }
+
+      .adv-first-row {
+        display: flex;
+        flex-direction: row;
+        gap: 10px;
+        align-items: center;
+        margin-top: 10px;
+      }
+
+      .adv-buttons {
+        display: flex;
+        flex-direction: row;
+        gap: 5px;
+      }
+
+      .adv-buttons button {
+        padding: 6px 16px;
+        border-radius: 999px;
+        min-width: auto;
+      }
+
+      .adv-row {
+        margin-top: 5px;
+        display: flex;
+        flex-direction: row;
+        gap: 10px;
+        align-items: center;
+      }
+
+      .pagination {
+        margin-top: 10px;
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        gap: 10px;
+        justify-content: center;
+      }
+
+      .pagination button {
+        padding: 6px 16px;
+        border-radius: 999px;
+        min-width: auto;
+      }
+
+      .template-actions {
+        display: flex;
+        flex-direction: row;
+        gap: 10px;
+        align-items: center;
+      }
+
+      .template-actions select {
+        height: 40px;
+        border-radius: 5px;
+      }
+
+      .template-actions label {
+        margin-right: 5px;
+      }
+
+      .template-actions button {
+        padding: 6px;
+        border-radius: 999px;
+        min-width: 40px;
+        height: 40px;
+      }
+
+      .table-container {
+        margin-top: 20px;
+        overflow-x: auto;
+        width: 100%;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      thead {
+        background-color: green;
+      }
+
+      th,
+      td {
+        border: 1px solid #ccc;
+        padding: 8px 12px;
+        text-align: left;
+      }
+
+      th {
+        color: white;
+        font-weight: bold;
+      }
+
+      td {
+        word-wrap: break-word;
+        max-width: 200px;
+      }
+
+      td input[type="checkbox"] {
+        display: block;
+        margin: 0 auto;
+      }
+
+      .details-page {
+        border: 1px solid #ccc;
+        padding: 20px;
+        margin-top: 15px;
+        max-width: 100%;
+        margin-left: auto;
+        margin-right: auto;
+        background-color: #fff;
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      }
+
+      .details-page h2 {
+        color: green;
+        font-size: 18px;
+        margin-bottom: 10px;
+        text-align: left;
+      }
+
+      .details-page h4 {
+        color: #00c4b4;
+        font-size: 16px;
+        margin-bottom: 15px;
+      }
+
+      .details-table {
+        width: 100%;
+        border-collapse: collapse;
+        border: none;
+      }
+
+      .details-table td {
+        padding: 5px 0;
+        font-size: 14px;
+        vertical-align: top;
+        border: none;
+        align-items: center;
+      }
+
+      .details-table .side-by-side {
+        width: 50%;
+        padding: 5px 10px;
+      }
+
+      .details-table .label-input-pair {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+
+      .details-table .label {
+        font-weight: bold;
+        color: #333;
+      }
+
+      .details-table td input {
+        font-size: 14px;
+        padding: 5px;
+        border: none;
+        border-left: 0.1px solid gainsboro;
+        border-bottom: 1px solid gainsboro;
+        color: #333;
+        width: 100%;
+        background-color: transparent;
+      }
+
+      .details-table td input:disabled {
+        cursor: auto;
+        background-color: transparent;
+      }
+
+      .details-footer {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 20px;
+        font-size: 12px;
+        color: #666;
+      }
+
+      .navigation {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+      }
+
+      .navigation button {
+        background-color: green;
+        border: none;
+        padding: 5px 10px;
+        border-radius: 50%;
+        cursor: pointer;
+        font-size: 14px;
+        gap: 10px;
+        color: white;
+      }
+
+      #detailsContent {
+        border: none;
+      }
+
+      .navigation .back-btn {
+        background-color: green;
+        color: white;
+        border-radius: 999px;
+        padding: 6px 16px;
+      }
+
+      .navigation span {
+        font-size: 16px;
+        color: #666;
+        gap: 10px;
+      }
+
+      /* Styles for the new sections */
+      .settings-tabs {
+        display: flex;
+        margin-bottom: 10px;
+      }
+
+      .settings-tab-button {
+        padding: 10px 15px;
+        cursor: pointer;
+        border: none;
+        background-color: transparent;
+        font-size: 16px;
+        color: #555;
+        position: relative; /* For the active tab indicator */
+      }
+
+      .settings-tab-button.active {
+        font-weight: bold;
+        color: #000; /* Darker color for active tab */
+      }
+
+      .settings-tab-button.active::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        bottom: -2px; /* Adjust as needed for alignment with the text */
+        width: 100%;
+        height: 4px; /* Thickness of the green line */
+        background-color: #4caf50; /* Green color for the active indicator */
+      }
+
+      .settings-section {
+        border: 1px solid #ccc;
+        padding: 20px;
+        background-color: #fff;
+        border-radius: 8px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      }
+
+      /* Indeterminate progress bar styling */
+      .progress-bar-container {
+        width: 100%;
+        height: 4px; /* Height of the progress bar */
+        background-color: #e0e0e0; /* Background color of the track */
+        overflow: hidden;
+        margin-top: 5px; /* Space below the tabs */
+      }
+
+      .progress-bar-indeterminate {
+        background-color: #4caf50; /* Green color of the progress */
+        width: 30%; /* Initial width, will animate */
+        height: 100%;
+        position: relative;
+        animation: indeterminate-progress 1.5s infinite linear;
+      }
+
+      @keyframes indeterminate-progress {
+        0% {
+          left: -30%;
+        }
+        100% {
+          left: 100%;
+        }
+      }
+
+      @media (max-width: 768px) {
+        td {
+          max-width: 150px;
+        }
+
+        #searchPanel {
+          flex-direction: column;
+          align-items: stretch;
+          flex-wrap: wrap;
+        }
+
+        #searchPanel button {
+          width: 100%;
+        }
+
+        .search-actions {
+          flex-direction: column;
+          align-items: stretch;
+        }
+
+        .search-actions button {
+          width: 100%;
+        }
+
+        .adv-first-row {
+          flex-direction: column;
+          align-items: stretch;
+        }
+
+        .adv-buttons {
+          justify-content: center;
+        }
+
+        .adv-row {
+          flex-direction: column;
+          align-items: stretch;
+        }
+
+        .pagination {
+          flex-direction: column;
+          align-items: stretch;
+        }
+
+        .template-actions {
+          flex-direction: column;
+          align-items: stretch;
+        }
+
+        .template-actions select {
+          width: 100%;
+        }
+
+        .template-actions button {
+          width: 100%;
+          border-radius: 999px;
+        }
+
+        .container {
+          flex-direction: column;
+        }
+
+        .view-box {
+          width: 100%;
+        }
+
+        .details-footer {
+          flex-direction: column;
+          gap: 5px;
+          text-align: center;
+        }
+
+        .navigation {
+          flex-direction: column;
+          gap: 10px;
+          align-items: right;
+        }
+
+        .details-table .side-by-side {
+          width: 100%;
+        }
+
+        .details-table tr {
+          display: flex;
+          flex-direction: column;
+        }
+      }
+      .toggle-switch {
+        position: relative;
+        display: inline-block;
+        width: 50px;
+        height: 24px;
+      }
+
+      .toggle-switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+      }
+
+      .slider {
+        position: absolute;
+        cursor: pointer;
+        background-color: #ccc;
+        border-radius: 34px;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        transition: 0.4s;
+      }
+
+      .slider::before {
+        content: "";
+        position: absolute;
+        height: 18px;
+        width: 18px;
+        left: 3px;
+        bottom: 3px;
+        background-color: white;
+        border-radius: 50%;
+        transition: 0.4s;
+      }
+
+      .toggle-switch input:checked + .slider {
+        background-color: #4ade80; /* Tailwind green-400 */
+      }
+
+      .toggle-switch input:checked + .slider::before {
+        transform: translateX(26px);
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="settings-tabs">
+      <button
+        id="userSettingsTab"
+        class="settings-tab-button active"
+        onclick="showSettingsSection('user')"
+      >
+        User Settings
+      </button>
+      <button
+        id="globalSettingsTab"
+        class="settings-tab-button"
+        onclick="showSettingsSection('global')"
+      >
+        Global Settings
+      </button>
+    </div>
+
+    <div id="userSettingsSection" class="settings-section">
+      <h2 style="color: green">User Mobile Settings</h2>
+      <div id="mobilesettingsPage">
+        <div style="display: flex; justify-content: center">
+          <button id="searchbtn" onclick="toggleSearchPanel()">
+            🔍 Search
+          </button>
+        </div>
+        <div id="searching" style="display: none; background-color: white">
+          <div id="searchPanel">
+            <div
+              style="
+                display: flex;
+                flex-wrap: wrap;
+                margin-left: 20px;
+                gap: 10px;
+              "
+            >
+              <button id="btnBasic" onclick="showBasic()">Basic</button>
+              <button id="btnAdvanced" onclick="showAdvanced()">
+                Advanced
+              </button>
+            </div>
+          </div>
+
+          <!-- Basic Search Panel -->
+          <div id="searchBasic" style="display: none">
+            <div
+              style="
+                display: flex;
+                flex-wrap: wrap;
+                gap: 10px;
+                margin-left: 20px;
+                margin-top: 20px;
+              "
+              id="basicSearchFields"
+            >
+              <div>
+                <label>Dont allow users to disable call tracking</label
+                ><br /><input
+                  type="text"
+                  style="width: 200px; height: 30px"
+                  id="callTracking"
+                />
+              </div>
+              <div>
+                <label>Dont allow users to disable call recording</label
+                ><br /><input
+                  type="text"
+                  style="width: 200px; height: 30px"
+                  id="callRecording"
+                />
+              </div>
+              <div>
+                <label>Capture a Lead from an incoming call</label><br /><input
+                  type="text"
+                  style="width: 200px; height: 30px"
+                  id="leadCapture"
+                />
+              </div>
+              <div>
+                <label>Call log sync status</label><br /><input
+                  type="text"
+                  style="width: 200px; height: 30px"
+                  id="callLogSync"
+                />
+              </div>
+              <div>
+                <label>Call Recording Status</label><br /><input
+                  type="text"
+                  style="width: 200px; height: 30px"
+                  id="callRecordingStatus"
+                />
+              </div>
+              <div>
+                <label>Sim Details</label><br /><input
+                  type="text"
+                  style="width: 200px; height: 30px"
+                  id="simDetails"
+                />
+              </div>
+              <div>
+                <label>Last Call Sync Time</label><br /><input
+                  type="datetime-local"
+                  style="width: 200px; height: 30px"
+                  id="lastCallSyncTime"
+                />
+              </div>
+              <div>
+                <label>Device Details</label><br /><input
+                  type="text"
+                  style="width: 200px; height: 30px"
+                  id="deviceDetails"
+                />
+              </div>
+              <div>
+                <label>Device ID</label><br /><input
+                  type="text"
+                  style="width: 200px; height: 30px"
+                  id="deviceId"
+                />
+              </div>
+              <div>
+                <label>Current App Version</label><br /><input
+                  type="text"
+                  style="width: 200px; height: 30px"
+                  id="appVersionSearch"
+                />
+              </div>
+              <div>
+                <label>Allowed Permissions</label><br /><input
+                  type="text"
+                  style="width: 200px; height: 30px"
+                  id="allowedPermissions"
+                />
+              </div>
+              <div>
+                <label>Force IMEI Restriction</label><br /><input
+                  type="text"
+                  style="width: 200px; height: 30px"
+                  id="imeiRestriction"
+                />
+              </div>
+              <div>
+                <label>Permission Details</label><br /><input
+                  type="text"
+                  style="width: 200px; height: 30px"
+                  id="permissionDetails"
+                />
+              </div>
+              <div>
+                <label>User Name</label><br /><input
+                  type="text"
+                  style="width: 200px; height: 30px"
+                  id="userName"
+                />
+              </div>
+            </div>
+            <div class="search-actions">
+              <button onclick="generateSearch()">🔄 Generate</button>
+              <button onclick="clearSearch()">🧹 Clear</button>
+              <button onclick="cancelSearch()">↩ Cancel Search</button>
+            </div>
+          </div>
+
+          <!-- Advanced Search Panel -->
+          <div
+            id="advancedPanel"
+            style="display: none; margin-top: 20px; margin-left: 20px"
+          >
+            <div>
+              <input type="radio" name="matchMode" value="all" checked /> Match
+              all the following
+              <input type="radio" name="matchMode" value="any" /> Match any of
+              the following
+            </div>
+            <div id="advancedConditions">
+              <div class="adv-first-row">
+                <select
+                  id="advField"
+                  style="width: 200px; height: 30px"
+                  onchange="toggleValueField(this)"
+                >
+                  <!-- Dynamically populated -->
+                </select>
+                <select
+                  id="advCondition"
+                  style="width: 200px; height: 30px"
+                  onchange="toggleValueField(this)"
+                >
+                  <option value="is">is</option>
+                  <option value="is_not">is not</option>
+                  <option value="begins_with">begins with</option>
+                  <option value="ends_with">ends with</option>
+                  <option value="contains">contains</option>
+                  <option value="not_contains">not contains</option>
+                  <option value="is_not_empty">is not empty</option>
+                  <option value="is_empty">is empty</option>
+                </select>
+                <input
+                  type="text"
+                  style="width: 200px; height: 25px"
+                  id="advValue"
+                  class="advValue"
+                />
+                <div class="adv-buttons">
+                  <button onclick="addMoreRow()">more</button>
+                  <button
+                    id="removeRowBtn"
+                    onclick="removeLastRow()"
+                    style="display: none"
+                  >
+                    remove
+                  </button>
+                </div>
+              </div>
+              <div id="additionalRows"></div>
+            </div>
+            <div class="search-actions">
+              <button onclick="generateSearch(true)">🔄 Generate</button>
+              <button onclick="clearSearch()">🧹 Clear</button>
+              <button onclick="cancelSearch()">↩ Cancel Search</button>
+            </div>
+          </div>
+        </div>
+        <div id="templateForm" class="modal hidden">
+          <h3>Create New Template</h3>
+          <label>Template Name:</label><br />
+          <input type="text" id="templateName" style="width: 50%" /><br /><br />
+          <label
+            ><input type="radio" name="visibility" value="private" checked />
+            Private</label
+          >
+          <label
+            ><input type="radio" name="visibility" value="public" />
+            Public</label
+          >
+          <div class="container">
+            <fieldset class="view-box">
+              <legend>Web</legend>
+              <div>
+                <div class="row">
+                  <div class="list-box">
+                    <label>Available Fields</label>
+                    <select id="availableFields" multiple>
+                      <!-- Dynamically populated -->
+                    </select>
+                  </div>
+                  <div class="buttons">
+                    <button
+                      onclick="moveSelected('availableFields', 'selectedFields')"
+                    >
+                      →
+                    </button>
+                    <button
+                      onclick="moveSelected('selectedFields', 'availableFields')"
+                    >
+                      ←
+                    </button>
+                  </div>
+                  <div class="list-box">
+                    <label>Field Selection</label>
+                    <select id="selectedFields" multiple></select>
+                  </div>
+                  <div class="sort-buttons">
+                    <button onclick="moveUp()">↑</button>
+                    <button onclick="moveDown()">↓</button>
+                  </div>
+                </div>
+              </div>
+            </fieldset>
+            <fieldset class="view-box">
+              <legend>Mobile</legend>
+              <div>
+                <div class="row">
+                  <div class="list-box">
+                    <label>Mobile Fields</label>
+                    <select id="mobileFields" multiple>
+                      <!-- Dynamically populated -->
+                    </select>
+                  </div>
+                  <div class="buttons">
+                    <button
+                      onclick="moveSelected('mobileFields', 'mobileSelectedFields')"
+                    >
+                      →
+                    </button>
+                    <button
+                      onclick="moveSelected('mobileSelectedFields', 'mobileFields')"
+                    >
+                      ←
+                    </button>
+                  </div>
+                  <div class="list-box">
+                    <label>Field Selection</label>
+                    <select id="mobileSelectedFields" multiple></select>
+                  </div>
+                  <div class="sort-buttons">
+                    <button onclick="moveUp('mobileSelectedFields')">↑</button>
+                    <button onclick="moveDown('mobileSelectedFields')">
+                      ↓
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </fieldset>
+          </div>
+          <div class="actions">
+            <button onclick="createTemplate()">Save Template</button>
+            <button onclick="hideTemplateForm()">Cancel</button>
+          </div>
+        </div>
+
+        <div
+          style="
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 10px 0;
+            justify-content: space-between;
+          "
+        >
+          <div>
+            <label>Records per page:</label>
+            <select id="recordsPerPage" onchange="handleRecordsPerPageChange()">
+              <option value="5">5</option>
+              <option value="10" selected>10</option>
+              <option value="25">25</option>
+              <option value="50">50</option>
+              <option value="100">100</option>
+              <option value="250">250</option>
+              <option value="500">500</option>
+              <option value="1000">1000</option>
+            </select>
+          </div>
+          <div class="pagination">
+            <button onclick="prevPage()">Prev</button>
+            <span id="pageInfo">Page 1 / 1</span>
+            <button onclick="nextPage()">Next</button>
+            <button onclick="refreshRecords()">Refresh</button>
+          </div>
+          <div class="template-actions">
+            <label>Template:</label>
+            <select id="templateSelect" onchange="applyTemplate()">
+              <option value="default">Default View</option>
+            </select>
+            <button onclick="editSelectedTemplate()">✏️</button>
+            <button onclick="showTemplateForm()">+</button>
+            <button onclick="deleteSelectedTemplate()">🗑</button>
+            <button onclick="cloneSelectedTemplate()">📄</button>
+          </div>
+        </div>
+
+        <div class="table-container">
+          <table id="auditTable">
+            <thead>
+              <tr id="tableHead"></tr>
+            </thead>
+            <tbody id="auditBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="globalSettingsSection" class="settings-section hidden">
+      <h2 style="color: green">Global Settings Configuration</h2>
+      <p>This section is for global mobile settings that apply to all users.</p>
+      <div id="globalSettingsContainer">
+        <!-- Progress bar for loading -->
+        <div
+          class="progress-bar-container"
+          id="globalSettingsProgressBar"
+          style="display: none"
+        >
+          <div class="progress-bar-indeterminate"></div>
+        </div>
+        <!-- Settings list -->
+        <div id="globalSettingsList" style="margin-top: 20px"></div>
+      </div>
+
+      <script>
+        async function fetchGlobalSettings() {
+          const progressBar = document.getElementById(
+            "globalSettingsProgressBar"
+          );
+          const settingsList = document.getElementById("globalSettingsList");
+          progressBar.style.display = "block";
+          settingsList.innerHTML = "";
+
+          try {
+            const response = await fetch("/api/global-settings/", {
+              headers: { "Content-Type": "application/json" },
+            });
+
+            if (!response.ok) {
+              throw new Error(`API returned ${response.status}`);
+            }
+
+            const settings = await response.json();
+            settings.forEach((setting) => {
+              const settingItem = document.createElement("div");
+              settingItem.style.display = "flex";
+              settingItem.style.alignItems = "center";
+              settingItem.style.marginBottom = "10px";
+              settingItem.style.border = "1px solid #ccc";
+              settingItem.style.padding = "10px";
+              settingItem.style.borderRadius = "5px";
+
+              // Toggle switch wrapper
+              const toggleLabel = document.createElement("label");
+              toggleLabel.className = "toggle-switch";
+              toggleLabel.style.marginRight = "10px";
+
+              const toggleInput = document.createElement("input");
+              toggleInput.type = "checkbox";
+              toggleInput.checked = setting.isActive;
+              toggleInput.addEventListener("change", async (e) => {
+                try {
+                  const updatedStatus = e.target.checked;
+                  const toggleResponse = await fetch(
+                    `/api/global-settings/${setting.id}`,
+                    {
+                      method: "PUT",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify({ isActive: updatedStatus }),
+                    }
+                  );
+
+                  if (!toggleResponse.ok) {
+                    throw new Error(`API returned ${toggleResponse.status}`);
+                  }
+
+                  setting.isActive = updatedStatus;
+                } catch (err) {
+                  console.error("Failed to update setting:", err);
+                  alert("Failed to update setting. Please try again.");
+                  e.target.checked = !e.target.checked; // Revert toggle
+                }
+              });
+
+              const sliderSpan = document.createElement("span");
+              sliderSpan.className = "slider";
+
+              toggleLabel.appendChild(toggleInput);
+              toggleLabel.appendChild(sliderSpan);
+
+              const settingName = document.createElement("span");
+              settingName.textContent = setting.name;
+
+              settingItem.appendChild(toggleLabel);
+              settingItem.appendChild(settingName);
+              settingsList.appendChild(settingItem);
+            });
+          } catch (err) {
+            console.error("Failed to fetch global settings:", err);
+            settingsList.innerHTML =
+              '<p style="color: red;">Failed to load settings. Please try again later.</p>';
+          } finally {
+            progressBar.style.display = "none";
+          }
+        }
+
+        document
+          .getElementById("globalSettingsTab")
+          .addEventListener("click", fetchGlobalSettings);
+      </script>
+    </div>
+
+    <div id="detailsPage" class="details-page hidden">
+      <div class="navigation">
+        <div>
+          <h4 style="color: green">Tracking Settings</h4>
+        </div>
+        <div>
+          <button class="back-btn" onclick="showMobileSettingsPage()">
+            ← Back
+          </button>
+        </div>
+        <div style="display: flex; align-content: end; gap: 10px">
+          <span id="detailsPageInfo" style="margin-top: 10px; gap: 10px"></span>
+          <button onclick="prevDetailPage()">＜</button>
+          <button onclick="nextDetailPage()">＞</button>
+        </div>
+      </div>
+
+      <table class="details-table">
+        <tr>
+          <td class="side-by-side">
+            <div class="label-input-pair">
+              <span class="label">Permission Details</span>
+              <input type="text" id="detailPermissionDetails" disabled />
+            </div>
+          </td>
+          <td class="side-by-side">
+            <div class="label-input-pair">
+              <span class="label">Last Call Sync Time</span>
+              <input type="text" id="detailLastCallSyncTime" disabled />
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td class="side-by-side">
+            <div class="label-input-pair">
+              <span class="label">Capture a Lead from an Incoming Call</span>
+              <input type="text" id="detailLeadCapture" disabled />
+            </div>
+          </td>
+          <td class="side-by-side">
+            <div class="label-input-pair">
+              <span class="label"
+                >Dont Allow Users to Disable Call Tracking</span
+              >
+              <input type="text" id="detailCallTracking" disabled />
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td class="side-by-side">
+            <div class="label-input-pair">
+              <span class="label"
+                >Dont Allow Users to Disable Call Recording</span
+              >
+              <input type="text" id="detailCallRecording" disabled />
+            </div>
+          </td>
+          <td class="side-by-side">
+            <div class="label-input-pair">
+              <span class="label">Enable Error Log</span>
+              <input type="text" id="detailErrorLog" disabled />
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td class="side-by-side">
+            <div class="label-input-pair">
+              <span class="label">Call Log Sync Status</span>
+              <input type="text" id="detailCallLogSync" disabled />
+            </div>
+          </td>
+          <td class="side-by-by-side">
+            <div class="label-input-pair">
+              <span class="label">Call Recording Status</span>
+              <input type="text" id="detailCallRecordingStatus" disabled />
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td class="side-by-side">
+            <div class="label-input-pair">
+              <span class="label">Sim Details</span>
+              <input type="text" id="detailSimDetails" disabled />
+            </div>
+          </td>
+          <td class="side-by-side">
+            <div class="label-input-pair">
+              <span class="label">Device Details</span>
+              <input type="text" id="detailDeviceDetails" disabled />
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td class="side-by-side">
+            <div class="label-input-pair">
+              <span class="label">Device ID</span>
+              <input type="text" id="detailDeviceId" disabled />
+            </div>
+          </td>
+          <td class="side-by-side">
+            <div class="label-input-pair">
+              <span class="label">Current App Version</span>
+              <input type="text" id="detailAppVersion" disabled />
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td class="side-by-side">
+            <div class="label-input-pair">
+              <span class="label">Allowed Permissions</span>
+              <input type="text" id="detailAllowedPermissions" disabled />
+            </div>
+          </td>
+          <td class="side-by-side"></td>
+        </tr>
+      </table>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+      let templates = {};
+      let data = [];
+      let filteredData = [];
+      let currentPage = 1;
+      let currentDetailIndex = 0;
+      let currentUser = "anonymous";
+      let availableFields = [];
+      let lastViewedTimes = {};
+      const BACKEND_URL = "";
+
+      // Define available fields based on basic search fields
+      availableFields = [
+        {
+          value: "callTracking",
+          label: "Dont allow users to disable call tracking",
+          searchMode: "all",
+        },
+        {
+          value: "callRecording",
+          label: "Dont allow users to disable call recording",
+          searchMode: "all",
+        },
+        {
+          value: "leadCapture",
+          label: "Capture a Lead from an incoming call",
+          searchMode: "all",
+        },
+        {
+          value: "callLogSync",
+          label: "Call log sync status",
+          searchMode: "all",
+        },
+        {
+          value: "callRecordingStatus",
+          label: "Call Recording Status",
+          searchMode: "all",
+        },
+        { value: "simDetails", label: "Sim Details", searchMode: "all" },
+        {
+          value: "lastCallSyncTime",
+          label: "Last Call Sync Time",
+          type: "datetime",
+          searchMode: "all",
+        },
+        { value: "deviceDetails", label: "Device Details", searchMode: "all" },
+        { value: "deviceId", label: "Device ID", searchMode: "all" },
+        {
+          value: "appVersionSearch",
+          label: "Current App Version",
+          searchMode: "all",
+        },
+        {
+          value: "allowedPermissions",
+          label: "Allowed Permissions",
+          searchMode: "all",
+        },
+        {
+          value: "imeiRestriction",
+          label: "Force IMEI Restriction",
+          searchMode: "all",
+        },
+        {
+          value: "permissionDetails",
+          label: "Permission Details",
+          searchMode: "all",
+        },
+        { value: "userName", label: "User Name", searchMode: "all" },
+        { value: "errorLog", label: "Enable Error Log", searchMode: "all" },
+      ];
+
+      function loadLastViewedTimes() {
+        const stored = localStorage.getItem("lastViewedTimes");
+        lastViewedTimes = stored ? JSON.parse(stored) : {};
+      }
+
+      function saveLastViewedTimes() {
+        localStorage.setItem(
+          "lastViewedTimes",
+          JSON.stringify(lastViewedTimes)
+        );
+      }
+
+      function formatDate(date) {
+        const months = [
+          "Jan",
+          "Feb",
+          "Mar",
+          "Apr",
+          "May",
+          "Jun",
+          "Jul",
+          "Aug",
+          "Sep",
+          "Oct",
+          "Nov",
+          "Dec",
+        ];
+        const day = String(date.getDate()).padStart(2, "0");
+        const month = months[date.getMonth()];
+        const year = date.getFullYear();
+        let hours = date.getHours();
+        const minutes = String(date.getMinutes()).padStart(2, "0");
+        const ampm = hours >= 12 ? "PM" : "AM";
+        hours = hours % 12 || 12;
+        return `${day}-${month}-${year} ${hours}:${minutes} ${ampm}`;
+      }
+
+      function refreshRecords() {
+        fetchData();
+        Swal.fire({
+          icon: "info",
+          title: "Refreshing Records",
+          text: "Fetching the latest records from the server...",
+          showConfirmButton: false,
+          timer: 2000,
+        });
+        currentPage = 1; // Reset to first page on refresh
+        
+      }
+
+      async function fetchCurrentUser() {
+        try {
+          const response = await fetch(BACKEND_URL + "/api/getCurrentUser", {
+            headers: { "Content-Type": "application/json" },
+          });
+          if (response.ok) {
+            const data = await response.json();
+            currentUser = data.username || "anonymous";
+            console.log("Fetched Current User:", currentUser);
+          }
+        } catch (err) {
+          console.warn("Error fetching current user:", err);
+        }
+      }
+      async function fetchAvailableFields() {
+        console.log("Total available fields:", availableFields.length);
+        populateFields();
+        populateSearchFields();
+      }
+
+      function populateFields() {
+        const webSelect = document.getElementById("availableFields");
+        const mobileSelect = document.getElementById("mobileFields");
+        webSelect.innerHTML = "";
+        mobileSelect.innerHTML = "";
+        availableFields.forEach((field) => {
+          const optionWeb = document.createElement("option");
+          optionWeb.value = field.value;
+          optionWeb.textContent = field.label;
+          webSelect.appendChild(optionWeb);
+
+          const optionMobile = document.createElement("option");
+          optionMobile.value = field.value;
+          optionMobile.textContent = field.label;
+          mobileSelect.appendChild(optionMobile);
+        });
+      }
+
+      function populateSearchFields() {
+        const advFieldSelect = document.getElementById("advField");
+        advFieldSelect.innerHTML = "";
+        availableFields.forEach((field) => {
+          if (field.searchMode === "advanced" || field.searchMode === "all") {
+            const option = document.createElement("option");
+            option.value = field.value;
+            option.textContent = field.label;
+            advFieldSelect.appendChild(option);
+          }
+        });
+      }
+
+      window.onload = async function () {
+        loadLastViewedTimes();
+        await fetchCurrentUser();
+        await fetchAvailableFields();
+        await fetchTemplatesFromBackend();
+        fetchData();
+      };
+
+      function fetchData() {
+        fetch(`${BACKEND_URL}/api/mobilesettings`)
+          .then((res) => {
+            if (!res.ok) {
+              throw new Error(`API returned ${res.status}`);
+            }
+            return res.json();
+          })
+          .then((json) => {
+            data = json.map((row) => ({ ...row, id: row.id.toString() }));
+            filteredData = data;
+            applyTemplate();
+          })
+          .catch((err) => {
+            console.warn("Failed to fetch audit logs from API", err);
+            Swal.fire({
+              icon: "warning",
+              title: "fail",
+              text: "Failed to fetch audit logs from API",
+              confirmButtonText: "OK",
+            });
+            applyTemplate();
+          });
+      }
+      async function createTemplate() {
+        const name = document.getElementById("templateName").value.trim();
+        if (!name) {
+          await Swal.fire({
+            icon: "warning",
+            title: "Missing Name",
+            text: "Please enter a template name",
+            confirmButtonText: "OK",
+          });
+          return;
+        }
+
+        const selectedFields = document.getElementById("selectedFields");
+        const mobileSelectedFields = document.getElementById(
+          "mobileSelectedFields"
+        );
+        if (
+          selectedFields.options.length === 0 &&
+          mobileSelectedFields.options.length === 0
+        ) {
+          await Swal.fire({
+            icon: "warning",
+            title: "Missing Field",
+            text: "Please select at least one field for Web or Mobile",
+            confirmButtonText: "OK",
+          });
+          return;
+        }
+
+        const selected = [...selectedFields.options].map((opt) => opt.value);
+        const mobileSelected = [...mobileSelectedFields.options].map(
+          (opt) => opt.value
+        );
+        const visibility =
+          document.querySelector('input[name="visibility"]:checked').value ===
+          "private"
+            ? true
+            : false;
+
+        if (
+          selected.length > 0 &&
+          Object.values(templates).some((t) => t.name === name && !t.isMobile)
+        ) {
+          await Swal.fire({
+            icon: "error",
+            title: "Duplicate Template",
+            text: "A Web template with this name already exists",
+            confirmButtonText: "OK",
+          });
+          return;
+        }
+
+        if (
+          mobileSelected.length > 0 &&
+          Object.values(templates).some(
+            (t) => t.name === name + " (Mobile)" && t.isMobile
+          )
+        ) {
+          await Swal.fire({
+            icon: "error",
+            title: "Duplicate Template",
+            text: "A Mobile template with this name already exists",
+            confirmButtonText: "OK",
+          });
+          return;
+        }
+
+        let newTemplateId = null; // To store the ID of the newly created template
+
+        try {
+          if (selected.length > 0) {
+            const response = await fetch(
+              BACKEND_URL + "/api/mobiletemplate/add",
+              {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                  "X-Current-User": currentUser,
+                },
+                body: JSON.stringify({
+                  name: name,
+                  webFields: selected.join(","),
+                  mobileFields: "",
+                  userId: currentUser,
+                  privateTemplate: visibility,
+                  pageId: "mobilesettings",
+                  createdBy: currentUser,
+                  isMobile: false,
+                }),
+              }
+            );
+
+            if (!response.ok) {
+              if (response.status === 409) {
+                const errorData = await response.json();
+                throw new Error(
+                  errorData.error ||
+                    "A Web template with this name already exists"
+                );
+              }
+              throw new Error(`API returned ${response.status}`);
+            }
+
+            const data = await response.json();
+            newTemplateId = data.templateId; // Assuming the backend returns the new template ID
+            await Swal.fire({
+              icon: "success",
+              title: "Success",
+              text: "Web template created",
+              confirmButtonText: "OK",
+            });
+          }
+
+          if (mobileSelected.length > 0) {
+            const response = await fetch(
+              BACKEND_URL + "/api/mobiletemplate/add",
+              {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                  "X-Current-User": currentUser,
+                },
+                body: JSON.stringify({
+                  name: name + " (Mobile)",
+                  webFields: "",
+                  mobileFields: mobileSelected.join(","),
+                  userId: currentUser,
+                  privateTemplate: visibility,
+                  pageId: "mobilesettings",
+                  createdBy: currentUser,
+                  isMobile: true,
+                }),
+              }
+            );
+
+            if (!response.ok) {
+              if (response.status === 409) {
+                const errorData = await response.json();
+                throw new Error(
+                  errorData.error ||
+                    "A Mobile template with this name already exists"
+                );
+              }
+              throw new Error(`API returned ${response.status}`);
+            }
+
+            const data = await response.json();
+            newTemplateId = data.templateId; // Assuming the backend returns the new template ID
+            await Swal.fire({
+              icon: "success",
+              title: "Success",
+              text: "Mobile template created",
+              confirmButtonText: "OK",
+            });
+          }
+
+          hideTemplateForm();
+          await fetchTemplatesFromBackend(); // No pageId needed
+          const select = document.getElementById("templateSelect");
+          if (newTemplateId && templates[newTemplateId]) {
+            select.value = newTemplateId; // Select the newly created template
+          }
+          applyTemplate();
+        } catch (err) {
+          console.warn("Failed to create template on backend:", err);
+          await Swal.fire({
+            icon: "error",
+            title: "Error",
+            text: err.message || "Failed to create template",
+            confirmButtonText: "OK",
+          });
+
+          if (!err.message.includes("already exists")) {
+            const templateId = "template_" + Date.now();
+            if (selected.length > 0) {
+              templates[templateId] = {
+                id: templateId,
+                name: name,
+                fields: selected,
+                isMobile: false,
+                visibility: visibility ? "private" : "public",
+                createdBy: currentUser,
+              };
+              const select = document.getElementById("templateSelect");
+              const opt = document.createElement("option");
+              opt.value = templateId;
+              opt.text = name;
+              select.appendChild(opt);
+              select.value = templateId;
+              await Swal.fire({
+                icon: "success",
+                title: "Success",
+                text: "Web template created locally",
+                confirmButtonText: "OK",
+              });
+            }
+
+            if (mobileSelected.length > 0) {
+              const mobileTemplateId = "template_" + (Date.now() + 1);
+              templates[mobileTemplateId] = {
+                id: mobileTemplateId,
+                name: name + " (Mobile)",
+                fields: mobileSelected,
+                isMobile: true,
+                visibility: visibility ? "private" : "public",
+                createdBy: currentUser,
+              };
+              const select = document.getElementById("templateSelect");
+              const opt = document.createElement("option");
+              opt.value = mobileTemplateId;
+              opt.text = name + " (Mobile)";
+              select.appendChild(opt);
+              select.value = mobileTemplateId;
+              await Swal.fire({
+                icon: "success",
+                title: "Success",
+                text: "Mobile template created locally",
+                confirmButtonText: "OK",
+              });
+            }
+
+            hideTemplateForm();
+            await fetchTemplatesFromBackend();
+            applyTemplate();
+          }
+        }
+      }
+
+      async function fetchTemplatesFromBackend() {
+        console.log("🟡 Calling fetchTemplatesFromBackend...");
+
+        try {
+          const response = await fetch(
+            BACKEND_URL + "/api/mobiletemplate/all?pageId=mobilesettings",
+            {
+              headers: {
+                "X-Current-User": currentUser,
+                "Content-Type": "application/json",
+              },
+            }
+          );
+
+          if (!response.ok) throw new Error(`API returned ${response.status}`);
+          const data = await response.json();
+
+          let allTemplates = Array.isArray(data.templates)
+            ? data.templates
+            : [];
+
+          // Deduplicate templates by templateId
+          const uniqueTemplates = Object.values(
+            allTemplates.reduce((acc, t) => {
+              acc[t.templateId] = t;
+              return acc;
+            }, {})
+          );
+
+          templates = {};
+          const select = document.getElementById("templateSelect");
+          const currentSelection = select.value;
+
+          select.innerHTML = '<option value="default">Default View</option>';
+
+          uniqueTemplates.forEach((t) => {
+            t.id = t.templateId;
+            t.fields = t.webFields
+              ? t.webFields.split(",").filter((f) => f)
+              : t.mobileFields
+              ? t.mobileFields.split(",").filter((f) => f)
+              : [];
+            t.isMobile = t.mobileFields && t.mobileFields.length > 0;
+            t.visibility = t.privateTemplate ? "private" : "public";
+            t.createdBy = t.userId;
+
+            // Filter fields to include only available ones
+            t.fields = t.fields.filter((field) =>
+              availableFields.some((af) => af.value === field)
+            );
+            if (t.fields.length === 0) {
+              console.warn(`Template ${t.name} has no valid fields, skipping.`);
+              return;
+            }
+
+            templates[t.id] = t;
+
+            const opt = document.createElement("option");
+            opt.value = t.id;
+            opt.text = t.name;
+            select.appendChild(opt);
+          });
+
+          // Restore selection
+          select.value = templates[currentSelection]
+            ? currentSelection
+            : "default";
+
+          if (Object.keys(templates).length === 0) {
+            console.warn("No valid templates found.");
+          }
+
+          return templates;
+        } catch (err) {
+          console.warn(
+            "Failed to fetch templates from API, using default template only:",
+            err
+          );
+
+          templates = {
+            default: {
+              id: "default",
+              name: "Default View",
+              fields: availableFields
+                .map((field) => field.value)
+                .filter((f) =>
+                  [
+                    "user",
+                    "screen",
+                    "activity",
+                    "device",
+                    "time",
+                    "location",
+                  ].includes(f)
+                ),
+              visibility: "public",
+              createdBy: null,
+            },
+          };
+
+          const select = document.getElementById("templateSelect");
+          select.innerHTML = '<option value="default">Default View</option>';
+          select.value = "default";
+
+          return templates;
+        }
+      }
+
+      function showTemplateForm() {
+        document.getElementById("templateForm").classList.remove("hidden");
+      }
+
+      function hideTemplateForm() {
+        document.getElementById("templateForm").classList.add("hidden");
+        document.getElementById("templateName").value = "";
+        moveSelected("selectedFields", "availableFields");
+        moveSelected("mobileSelectedFields", "mobileFields");
+        document.querySelector(
+          'input[name="visibility"][value="private"]'
+        ).checked = true;
+      }
+
+      let recordsPerPage = 10;
+
+      function prevPage() {
+        if (currentPage > 1) {
+          currentPage--;
+          applyPagination();
+        }
+      }
+
+      function nextPage() {
+        const total = Math.ceil(filteredData.length / recordsPerPage);
+        if (currentPage < total) {
+          currentPage++;
+          applyPagination();
+        }
+      }
+
+      function prevDetailPage() {
+        if (currentDetailIndex > 0) {
+          currentDetailIndex--;
+          showDetailsPage(filteredData[currentDetailIndex]);
+          updateDetailsPagination();
+        }
+      }
+
+      function nextDetailPage() {
+        if (currentDetailIndex < filteredData.length - 1) {
+          currentDetailIndex++;
+          showDetailsPage(filteredData[currentDetailIndex]);
+          updateDetailsPagination();
+        }
+      }
+
+      function updateDetailsPagination() {
+        document.getElementById("detailsPageInfo").textContent = `${
+          currentDetailIndex + 1
+        }/${filteredData.length}`;
+      }
+
+      function showDetailsPage(rowData) {
+        currentDetailIndex = filteredData.findIndex(
+          (row) => row.id === rowData.id
+        );
+        if (currentDetailIndex === -1) currentDetailIndex = 0;
+
+        document.getElementById("mobilesettingsPage").classList.add("hidden");
+
+        // Set text fields
+        document.getElementById("detailPermissionDetails").value =
+          rowData.permissionDetails ||
+          "Call Recording access - Not provided, Mobile Contacts access - Provided, Mobile Call Logs access - Provided, Mobile Dialer - Provided, Location access - Not provided, Camera - Not provided";
+        document.getElementById("detailLastCallSyncTime").value =
+          rowData.lastCallSyncTime || "18-May-2025 02:11 PM";
+        document.getElementById("detailCallLogSync").value =
+          rowData.callLogSync || "Enabled";
+        document.getElementById("detailCallRecordingStatus").value =
+          rowData.callRecordingStatus || "Disabled";
+        document.getElementById("detailSimDetails").value =
+          rowData.simDetails ||
+          "1,airtel, +919311533520,Disabled/2,Jio True5G — Jio, 917217738541,Enabled/";
+        document.getElementById("detailDeviceDetails").value =
+          rowData.deviceDetails || "Android , vivo , V2427 , 15";
+        document.getElementById("detailDeviceId").value =
+          rowData.deviceId || "8a35a497be6076f4";
+        document.getElementById("detailAppVersion").value =
+          rowData.appVersionSearch || "25.01.01";
+        document.getElementById("detailAllowedPermissions").value =
+          rowData.allowedPermissions ||
+          "WRITE_EXTERNAL_STORAGE -> NOT_REQUESTED, READ_EXTERNAL_STORAGE -> NOT_REQUESTED, READ_MEDIA_AUDIO -> NOT_REQUESTED, POST_NOTIFICATIONS -> NOT_REQUESTED, READ_CONTACTS -> DENIED_ALWAYS, READ_CALL_LOG -> GRANTED, READ_PHONE_STATE -> GRANTED, READ_PHONE_NUMBERS -> GRANTED, CALL_PHONE -> GRANTED, ACCESS_COARSE_LOCATION -> NOT_REQUESTED, ACCESS_FINE_LOCATION -> NOT_REQUESTED, ACCESS_BACKGROUND_LOCATION -> DENIED_ONCE, CAMERA -> NOT_REQUESTED";
+
+        // Set Yes/No spans
+        document.getElementById("detailLeadCaptureText").textContent =
+          rowData.leadCapture || "No";
+        document.getElementById("detailCallTrackingText").textContent =
+          rowData.callTracking || "No";
+        document.getElementById("detailCallRecordingText").textContent =
+          rowData.callRecording || "No";
+        document.getElementById("detailErrorLogText").textContent =
+          rowData.errorLog || "No";
+
+        // Set checkbox states (hidden by default)
+        document.getElementById("detailLeadCapture").checked =
+          rowData.leadCapture === "Yes";
+        document.getElementById("detailCallTracking").checked =
+          rowData.callTracking === "Yes";
+        document.getElementById("detailCallRecording").checked =
+          rowData.callRecording === "Yes";
+        document.getElementById("detailErrorLog").checked =
+          rowData.errorLog === "Yes";
+
+        // Other info
+        document.getElementById("detailCreatedTime").textContent =
+          rowData.lastCallSyncTime || "18-May-2025 02:11 PM";
+        document.getElementById("detailModifiedTime").textContent =
+          rowData.lastCallSyncTime || "18-May-2025 02:11 PM";
+        document.getElementById("detailLastViewedTime").textContent =
+          lastViewedTimes[rowData.id] || "Not viewed yet";
+
+        document.getElementById("detailSettingId").value = rowData.id;
+        document.getElementById("editBtn").classList.remove("hidden");
+        document.getElementById("saveCancelContainer").classList.add("hidden");
+
+        // Update last viewed time
+        const currentTime = new Date();
+        const formattedTime = formatDate(currentTime);
+        lastViewedTimes[rowData.id] = formattedTime;
+        saveLastViewedTimes();
+
+        updateDetailsPagination();
+        document.getElementById("detailsPage").classList.remove("hidden");
+      }
+
+      function showMobileSettingsPage() {
+        document.getElementById("detailsPage").classList.add("hidden");
+        document
+          .getElementById("mobilesettingsPage")
+          .classList.remove("hidden");
+      }
+
+      function applyPagination() {
+        const start = (currentPage - 1) * recordsPerPage;
+        const end = start + recordsPerPage;
+        const pageData = filteredData.slice(start, end);
+
+        document.getElementById("auditBody").innerHTML = "";
+        pageData.forEach((row, idx) => {
+          const tr = document.createElement("tr");
+          const tdSelect = document.createElement("td");
+          tdSelect.innerHTML = `<input type="checkbox" name="rowSelect" data-index="${
+            start + idx
+          }">`;
+          tr.appendChild(tdSelect);
+
+          const templateId = document.getElementById("templateSelect").value;
+          const fields =
+            templateId === "default"
+              ? availableFields.map((field) => field.value)
+              : templates[templateId].fields;
+
+          console.log(
+            `Rendering ${fields.length} fields for template ${templateId}:`,
+            fields
+          );
+
+          fields.forEach((field) => {
+            const td = document.createElement("td");
+
+            if (
+              [
+                "callTracking",
+                "callRecording",
+                "leadCapture",
+                "errorLog",
+                "imeiRestriction",
+              ].includes(field)
+            ) {
+              const checked = row[field] === "Yes" ? "checked" : "";
+              td.innerHTML = `<input type="checkbox" disabled ${checked}>`;
+            } else {
+              td.textContent = row[field] || "";
+            }
+
+            tr.appendChild(td);
+          });
+
+          tr.addEventListener("dblclick", () => {
+            showDetailsPage(row);
+          });
+
+          document.getElementById("auditBody").appendChild(tr);
+        });
+
+        const totalPages = Math.ceil(filteredData.length / recordsPerPage);
+        document.getElementById(
+          "pageInfo"
+        ).textContent = `Page ${currentPage} / ${totalPages}`;
+      }
+
+      function handleRecordsPerPageChange() {
+        recordsPerPage = parseInt(
+          document.getElementById("recordsPerPage").value
+        );
+        currentPage = 1;
+        applyPagination();
+      }
+
+      document
+        .getElementById("recordsPerPage")
+        .addEventListener("change", handleRecordsPerPageChange);
+
+      function applyTemplate() {
+        const id = document.getElementById("templateSelect").value;
+        const fields =
+          id === "default"
+            ? availableFields.map((field) => field.value)
+            : templates[id].fields;
+
+        console.log(
+          `Applying template ${id} with ${fields.length} fields:`,
+          fields
+        );
+
+        currentPage = 1;
+        const headerRow = document.getElementById("tableHead");
+        headerRow.innerHTML = "";
+
+        const thSelect = document.createElement("th");
+        thSelect.textContent = "Select";
+        headerRow.appendChild(thSelect);
+
+        fields.forEach((field) => {
+          const th = document.createElement("th");
+          const fieldLabel =
+            availableFields.find((af) => af.value === field)?.label || field;
+          th.textContent =
+            fieldLabel.charAt(0).toUpperCase() + fieldLabel.slice(1);
+          headerRow.appendChild(th);
+        });
+
+        applyPagination();
+      }
+
+      function moveSelected(from, to) {
+        const f = document.getElementById(from);
+        const t = document.getElementById(to);
+        [...f.selectedOptions].forEach((o) => t.appendChild(o));
+      }
+
+      function moveUp(selectId = "selectedFields") {
+        const s = document.getElementById(selectId);
+        for (let i = 1; i < s.options.length; i++) {
+          if (s.options[i].selected && !s.options[i - 1].selected)
+            s.insertBefore(s.options[i], s.options[i - 1]);
+        }
+      }
+
+      function moveDown(selectId = "selectedFields") {
+        const s = document.getElementById(selectId);
+        for (let i = s.options.length - 2; i >= 0; i--) {
+          if (s.options[i].selected && !s.options[i + 1].selected)
+            s.insertBefore(s.options[i + 1], s.options[i]);
+        }
+      }
+
+      async function editSelectedTemplate() {
+        const id = document.getElementById("templateSelect").value;
+        if (id === "default") {
+          await Swal.fire({
+            icon: "warning",
+            title: "Default Template",
+            text: "Can't edit default template",
+            confirmButtonText: "OK",
+          });
+          return;
+        }
+
+        const t = templates[id];
+        if (!t) {
+          await Swal.fire({
+            icon: "error",
+            title: "Template Not Found",
+            text: "Template not found.",
+            confirmButtonText: "OK",
+          });
+          return;
+        }
+
+        if (t.visibility === "private" && t.createdBy !== currentUser) {
+          await Swal.fire({
+            icon: "error",
+            title: "Permission Denied",
+            text: "You cannot edit this private template.",
+            confirmButtonText: "OK",
+          });
+          return;
+        }
+
+        // Move any selected options back first
+        moveSelected("selectedFields", "availableFields");
+        moveSelected("mobileSelectedFields", "mobileFields");
+
+        // Load existing fields into the correct select box
+        if (!t.isMobile) {
+          for (let o of document.getElementById("availableFields").options) {
+            if (t.webFields?.includes(o.value)) o.selected = true;
+          }
+          moveSelected("availableFields", "selectedFields");
+        } else {
+          for (let o of document.getElementById("mobileFields").options) {
+            if (t.mobileFields?.includes(o.value)) o.selected = true;
+          }
+          moveSelected("mobileFields", "mobileSelectedFields");
+        }
+
+        // Prefill form fields
+        document.getElementById("templateName").value = t.name;
+        document.querySelector(
+          `input[name="visibility"][value="${t.visibility}"]`
+        ).checked = true;
+        document.getElementById("templateForm").classList.remove("hidden");
+
+        const actionsDiv = document.querySelector(".actions");
+        const originalButtons = actionsDiv.innerHTML;
+        actionsDiv.innerHTML = `
+		        <button id="saveEditBtn">Save</button>
+		        <button onclick="hideTemplateForm()">Cancel</button>
+		    `;
+
+        document.getElementById("saveEditBtn").onclick = async function () {
+          const name = document.getElementById("templateName").value.trim();
+          if (!name) {
+            await Swal.fire({
+              icon: "warning",
+              title: "Missing Name",
+              text: "Please enter a template name",
+              confirmButtonText: "OK",
+            });
+            return;
+          }
+
+          const selectedFields = [
+            ...document.getElementById("selectedFields").options,
+          ].map((opt) => opt.value);
+          const mobileSelectedFields = [
+            ...document.getElementById("mobileSelectedFields").options,
+          ].map((opt) => opt.value);
+          if (
+            selectedFields.length === 0 &&
+            mobileSelectedFields.length === 0
+          ) {
+            await Swal.fire({
+              icon: "warning",
+              title: "Missing Field",
+              text: "Please select at least one field for Web or Mobile",
+              confirmButtonText: "OK",
+            });
+            return;
+          }
+
+          const visibility = document.querySelector(
+            'input[name="visibility"]:checked'
+          ).value;
+
+          let updatedTemplate;
+          if (selectedFields.length > 0) {
+            updatedTemplate = {
+              ...t,
+              name: name,
+              webFields: selectedFields.join(","), // Join array into string
+              mobileFields: "", // Empty string for mobileFields
+              sortField: selectedFields[0],
+              isMobile: false,
+              visibility: visibility,
+              userId: t.createdBy,
+              pageId: t.pageId,
+            };
+          } else if (mobileSelectedFields.length > 0) {
+            updatedTemplate = {
+              ...t,
+              name: name,
+              webFields: "", // Empty string for webFields
+              mobileFields: mobileSelectedFields.join(","), // Join array into string
+              sortField: mobileSelectedFields[0],
+              isMobile: true,
+              visibility: visibility,
+              userId: t.createdBy,
+              pageId: t.pageId,
+            };
+          }
+
+          try {
+            console.log(
+              "Sending edit request:",
+              JSON.stringify(updatedTemplate, null, 2)
+            ); // Debug log
+            const response = await fetch(
+              `${BACKEND_URL}/api/mobiletemplate/edit/${id}`,
+              {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                  "X-Current-User": currentUser,
+                },
+                body: JSON.stringify(updatedTemplate),
+              }
+            );
+            if (!response.ok) {
+              const errorData = await response.json();
+              throw new Error(
+                errorData.error || `API returned ${response.status}`
+              );
+            }
+            await response.json();
+            hideTemplateForm();
+            await fetchTemplatesFromBackend();
+            document.getElementById("templateSelect").value = id;
+            applyTemplate();
+            actionsDiv.innerHTML = originalButtons;
+          } catch (err) {
+            console.warn("Failed to update template on backend:", err);
+            await Swal.fire({
+              icon: "error",
+              title: "Error",
+              text: err.message || "Failed to update template",
+              confirmButtonText: "OK",
+            });
+            templates[id] = updatedTemplate;
+            const select = document.getElementById("templateSelect");
+            for (let i = 0; i < select.options.length; i++) {
+              if (select.options[i].value === id) {
+                select.options[i].text = name;
+                break;
+              }
+            }
+            hideTemplateForm();
+            await fetchTemplatesFromBackend();
+            select.value = id;
+            applyTemplate();
+            actionsDiv.innerHTML = originalButtons;
+          }
+        };
+      }
+      function cloneSelectedTemplate() {
+        const id = document.getElementById("templateSelect").value;
+        const t =
+          id === "default"
+            ? {
+                fields: availableFields.map((field) => field.value),
+                visibility: "public",
+                createdBy: null,
+                isMobile: false,
+              }
+            : templates[id];
+
+        if (!t) return;
+
+        moveSelected("selectedFields", "availableFields");
+        moveSelected("mobileSelectedFields", "mobileFields");
+
+        if (!t.isMobile) {
+          for (let o of document.getElementById("availableFields").options) {
+            if (t.fields.includes(o.value)) o.selected = true;
+          }
+          moveSelected("availableFields", "selectedFields");
+        } else {
+          for (let o of document.getElementById("mobileFields").options) {
+            if (t.fields.includes(o.value)) o.selected = true;
+          }
+          moveSelected("mobileFields", "mobileSelectedFields");
+        }
+
+        document.getElementById("templateName").value =
+          id === "default" ? "Default Clone" : t.name + " Copy";
+        document.querySelector(
+          `input[name="visibility"][value="${t.visibility}"]`
+        ).checked = true;
+        document.getElementById("templateForm").classList.remove("hidden");
+      }
+
+      async function deleteSelectedTemplate() {
+        const id = document.getElementById("templateSelect").value;
+        if (id === "default") {
+          await Swal.fire({
+            icon: "warning",
+            title: "Default Template",
+            text: "Can't delete default template.",
+            confirmButtonText: "OK",
+          });
+          return;
+        }
+
+        const t = templates[id];
+        if (t.visibility === "private" && t.createdBy !== currentUser) {
+          await Swal.fire({
+            icon: "error",
+            title: "Permission Denied",
+            text: "You cannot delete this private template.",
+            confirmButtonText: "OK",
+          });
+          return;
+        }
+
+        if (!confirm("Delete this template?")) {
+          return;
+        }
+
+        try {
+          const response = await fetch(
+            `${BACKEND_URL}/api/mobiletemplate/${id}`,
+            { method: "DELETE" }
+          );
+          if (!response.ok) {
+            throw new Error(`API returned ${response.status}`);
+          }
+          await fetchTemplatesFromBackend(); // No pageId needed
+          const select = document.getElementById("templateSelect");
+          select.value = "default";
+          applyTemplate();
+        } catch (err) {
+          console.warn(
+            "Failed to delete template on backend, deleting locally:",
+            err
+          );
+          delete templates[id];
+          const select = document.getElementById("templateSelect");
+          for (let i = 0; i < select.options.length; i++) {
+            if (select.options[i].value === id) {
+              select.remove(i);
+              break;
+            }
+          }
+          select.value = "default";
+          applyTemplate();
+        }
+      }
+
+      function toggleSearchPanel() {
+        document.getElementById("templateForm").classList.add("hidden");
+        document.getElementById("searchPanel").style.display = "block";
+        document.getElementById("searchbtn").style.display = "none";
+        document.getElementById("searching").style.display = "block";
+        showBasic();
+      }
+
+      function showBasic() {
+        document.getElementById("searchBasic").style.display = "block";
+        document.getElementById("advancedPanel").style.display = "none";
+        document.getElementById("btnBasic").classList.add("active-btn");
+        document.getElementById("btnAdvanced").classList.remove("active-btn");
+      }
+
+      function showAdvanced() {
+        document.getElementById("searchBasic").style.display = "none";
+        document.getElementById("advancedPanel").style.display = "block";
+        document.getElementById("btnBasic").classList.remove("active-btn");
+        document.getElementById("btnAdvanced").classList.add("active-btn");
+      }
+
+      function toggleValueField(select) {
+        const valueField = select.parentNode.querySelector(
+          select.classList.contains("advCondition") ? ".advValue" : "#advValue"
+        );
+        if (select.value === "is_empty" || select.value === "is_not_empty") {
+          valueField.style.display = "none";
+        } else {
+          valueField.style.display = "inline-block";
+        }
+      }
+
+      function addMoreRow() {
+        const container = document.getElementById("additionalRows");
+        const newRow = document.createElement("div");
+        newRow.className = "adv-row";
+        newRow.innerHTML = `
+                <select class="advField">
+                    ${availableFields
+                      .filter(
+                        (field) =>
+                          field.searchMode === "advanced" ||
+                          field.searchMode === "all"
+                      )
+                      .map(
+                        (field) =>
+                          `<option value="${field.value}">${field.label}</option>`
+                      )
+                      .join("")}
+                </select>
+                <select class="advCondition" onchange="toggleValueField(this)">
+                    <option value="is">is</option>
+                    <option value="is_not">is not</option>
+                    <option value="begins_with">begins with</option>
+                    <option value="ends_with">ends with</option>
+                    <option value="contains">contains</option>
+                    <option value="not_contains">not contains</option>
+                    <option value="is_not_empty">is not empty</option>
+                    <option value="is_empty">is empty</option>
+                </select>
+                <input type="text" class="advValue">
+            `;
+        container.appendChild(newRow);
+        document.getElementById("removeRowBtn").style.display = "inline-block";
+        const newCondition = newRow.querySelector(".advCondition");
+        toggleValueField(newCondition);
+      }
+
+      function removeLastRow() {
+        const container = document.getElementById("additionalRows");
+        if (!container) return;
+        const rows = container.querySelectorAll(".adv-row");
+        if (rows.length > 0) {
+          rows[rows.length - 1].remove();
+          if (container.querySelectorAll(".adv-row").length === 0) {
+            document.getElementById("removeRowBtn").style.display = "none";
+          }
+        }
+      }
+
+      function generateSearch(advanced = false) {
+        if (advanced) {
+          const mainField = document.getElementById("advField").value;
+          const mainCondition = document.getElementById("advCondition").value;
+          const mainValue = document
+            .getElementById("advValue")
+            .value.trim()
+            .toLowerCase();
+
+          const fields = [
+            {
+              field: mainField,
+              condition: mainCondition,
+              value: mainValue,
+            },
+          ];
+
+          const rows = document.querySelectorAll(".adv-row");
+          rows.forEach((row) => {
+            fields.push({
+              field: row.querySelector(".advField").value,
+              condition: row.querySelector(".advCondition").value,
+              value: row.querySelector(".advValue").value.trim().toLowerCase(),
+            });
+          });
+
+          const matchMode = document.querySelector(
+            'input[name="matchMode"]:checked'
+          ).value;
+
+          filteredData = data.filter((row) => {
+            const results = fields.map((f) => {
+              const fieldVal = String(row[f.field] || "").toLowerCase();
+              switch (f.condition) {
+                case "is":
+                  return fieldVal === f.value;
+                case "is_not":
+                  return fieldVal !== f.value;
+                case "begins_with":
+                  return fieldVal.startsWith(f.value);
+                case "ends_with":
+                  return fieldVal.endsWith(f.value);
+                case "contains":
+                  return fieldVal.includes(f.value);
+                case "not_contains":
+                  return !fieldVal.includes(f.value);
+                case "is_empty":
+                  return fieldVal === "";
+                case "is_not_empty":
+                  return fieldVal !== "";
+                default:
+                  return true;
+              }
+            });
+
+            if (matchMode === "all") {
+              return results.every(Boolean);
+            } else {
+              return results.some(Boolean);
+            }
+          });
+        } else {
+          const searchInputs = {
+            callTracking: document
+              .getElementById("callTracking")
+              .value.trim()
+              .toLowerCase(),
+            callRecording: document
+              .getElementById("callRecording")
+              .value.trim()
+              .toLowerCase(),
+            leadCapture: document
+              .getElementById("leadCapture")
+              .value.trim()
+              .toLowerCase(),
+            callLogSync: document
+              .getElementById("callLogSync")
+              .value.trim()
+              .toLowerCase(),
+            callRecordingStatus: document
+              .getElementById("callRecordingStatus")
+              .value.trim()
+              .toLowerCase(),
+            simDetails: document
+              .getElementById("simDetails")
+              .value.trim()
+              .toLowerCase(),
+            lastCallSyncTime: document
+              .getElementById("lastCallSyncTime")
+              .value.trim(),
+            deviceDetails: document
+              .getElementById("deviceDetails")
+              .value.trim()
+              .toLowerCase(),
+            deviceId: document
+              .getElementById("deviceId")
+              .value.trim()
+              .toLowerCase(),
+            appVersionSearch: document
+              .getElementById("appVersionSearch")
+              .value.trim()
+              .toLowerCase(),
+            allowedPermissions: document
+              .getElementById("allowedPermissions")
+              .value.trim()
+              .toLowerCase(),
+            imeiRestriction: document
+              .getElementById("imeiRestriction")
+              .value.trim()
+              .toLowerCase(),
+            permissionDetails: document
+              .getElementById("permissionDetails")
+              .value.trim()
+              .toLowerCase(),
+            userName: document
+              .getElementById("userName")
+              .value.trim()
+              .toLowerCase(),
+          };
+
+          filteredData = data.filter((row) => {
+            return (
+              (!searchInputs.callTracking ||
+                String(row.callTracking || "")
+                  .toLowerCase()
+                  .includes(searchInputs.callTracking)) &&
+              (!searchInputs.callRecording ||
+                String(row.callRecording || "")
+                  .toLowerCase()
+                  .includes(searchInputs.callRecording)) &&
+              (!searchInputs.leadCapture ||
+                String(row.leadCapture || "")
+                  .toLowerCase()
+                  .includes(searchInputs.leadCapture)) &&
+              (!searchInputs.callLogSync ||
+                String(row.callLogSync || "")
+                  .toLowerCase()
+                  .includes(searchInputs.callLogSync)) &&
+              (!searchInputs.callRecordingStatus ||
+                String(row.callRecordingStatus || "")
+                  .toLowerCase()
+                  .includes(searchInputs.callRecordingStatus)) &&
+              (!searchInputs.simDetails ||
+                String(row.simDetails || "")
+                  .toLowerCase()
+                  .includes(searchInputs.simDetails)) &&
+              (!searchInputs.lastCallSyncTime ||
+                String(row.lastCallSyncTime || "").includes(
+                  searchInputs.lastCallSyncTime
+                )) &&
+              (!searchInputs.deviceDetails ||
+                String(row.deviceDetails || "")
+                  .toLowerCase()
+                  .includes(searchInputs.deviceDetails)) &&
+              (!searchInputs.deviceId ||
+                String(row.deviceId || "")
+                  .toLowerCase()
+                  .includes(searchInputs.deviceId)) &&
+              (!searchInputs.appVersionSearch ||
+                String(row.appVersionSearch || "")
+                  .toLowerCase()
+                  .includes(searchInputs.appVersionSearch)) &&
+              (!searchInputs.allowedPermissions ||
+                String(row.allowedPermissions || "")
+                  .toLowerCase()
+                  .includes(searchInputs.allowedPermissions)) &&
+              (!searchInputs.imeiRestriction ||
+                String(row.imeiRestriction || "")
+                  .toLowerCase()
+                  .includes(searchInputs.imeiRestriction)) &&
+              (!searchInputs.permissionDetails ||
+                String(row.permissionDetails || "")
+                  .toLowerCase()
+                  .includes(searchInputs.permissionDetails)) &&
+              (!searchInputs.userName ||
+                String(row.userName || "")
+                  .toLowerCase()
+                  .includes(searchInputs.userName))
+            );
+          });
+        }
+        currentPage = 1;
+        applyTemplate();
+      }
+
+      function clearSearch() {
+        document.getElementById("callTracking").value = "";
+        document.getElementById("callRecording").value = "";
+        document.getElementById("leadCapture").value = "";
+        document.getElementById("callLogSync").value = "";
+        document.getElementById("callRecordingStatus").value = "";
+        document.getElementById("simDetails").value = "";
+        document.getElementById("lastCallSyncTime").value = "";
+        document.getElementById("deviceDetails").value = "";
+        document.getElementById("deviceId").value = "";
+        document.getElementById("appVersionSearch").value = "";
+        document.getElementById("allowedPermissions").value = "";
+        document.getElementById("imeiRestriction").value = "";
+        document.getElementById("permissionDetails").value = "";
+        document.getElementById("userName").value = "";
+
+        document.getElementById("advValue").value = "";
+        const advRows = document.querySelectorAll(".adv-row");
+        advRows.forEach((row) => row.remove());
+        document.getElementById("removeRowBtn").style.display = "none";
+      }
+      let previousValues = {};
+
+      function editDataOfMobileSettings() {
+        const editableFields = [
+          "LeadCapture",
+          "CallTracking",
+          "CallRecording",
+          "ErrorLog",
+        ];
+
+        // Store original checked values for cancel
+        editableFields.forEach((f) => {
+          const cb = document.getElementById(`detail${f}`);
+          previousValues[`detail${f}`] = cb.checked;
+
+          // Hide text span, show checkbox
+          document.getElementById(`detail${f}Text`).style.display = "none";
+          cb.style.display = "inline-block";
+          cb.disabled = false;
+        });
+
+        // Disable text inputs (if any) and style
+        document
+          .querySelectorAll("#detailsPage input[type='text']")
+          .forEach((input) => {
+            input.disabled = true;
+            input.style.backgroundColor = "#f5f5f5";
+          });
+
+        document.getElementById("editBtn").style.display = "none";
+        document.getElementById("saveCancelContainer").style.display = "flex";
+      }
+
+      function cancelEdit() {
+        const editableFields = [
+          "LeadCapture",
+          "CallTracking",
+          "CallRecording",
+          "ErrorLog",
+        ];
+
+        editableFields.forEach((f) => {
+          const cb = document.getElementById(`detail${f}`);
+          const textSpan = document.getElementById(`detail${f}Text`);
+
+          // Restore previous checked state
+          cb.checked = previousValues[`detail${f}`];
+
+          // Hide checkbox
+          cb.style.display = "none";
+          cb.disabled = true;
+
+          // Update and show text span
+          textSpan.textContent = cb.checked ? "Yes" : "No";
+          textSpan.style.display = "inline-block";
+        });
+
+        document.getElementById("editBtn").style.display = "inline-block";
+        document.getElementById("saveCancelContainer").style.display = "none";
+      }
+
+      function saveMobileSettingsData() {
+        const payload = {
+          leadCapture: document.getElementById("detailLeadCapture").checked
+            ? "Yes"
+            : "No",
+          callTracking: document.getElementById("detailCallTracking").checked
+            ? "Yes"
+            : "No",
+          callRecording: document.getElementById("detailCallRecording").checked
+            ? "Yes"
+            : "No",
+          errorLog: document.getElementById("detailErrorLog").checked
+            ? "Yes"
+            : "No",
+        };
+        const id = document.getElementById("detailSettingId").value;
+
+        fetch(`/api/mobilesettings/${id}`, {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(payload),
+        })
+          .then((response) => {
+            if (!response.ok) throw new Error("Network error");
+            return response.json();
+          })
+          .then((data) => {
+            alert("Settings saved successfully!");
+
+            // Reset to view mode
+            [
+              "LeadCapture",
+              "CallTracking",
+              "CallRecording",
+              "ErrorLog",
+            ].forEach((f) => {
+              const cb = document.getElementById(`detail${f}`);
+              cb.style.display = "none";
+              cb.disabled = true;
+              const textSpan = document.getElementById(`detail${f}Text`);
+              textSpan.textContent = cb.checked ? "Yes" : "No";
+              textSpan.style.display = "inline-block";
+            });
+
+            // Show Edit button, hide Save/Cancel
+            document.getElementById("editBtn").style.display = "inline-block";
+            document.getElementById("saveCancelContainer").style.display =
+              "none";
+
+            fetchData(); // Refresh table
+          })
+          .catch((error) => {
+            console.error("Error saving:", error);
+            alert("Failed to save settings.");
+          });
+      }
+
+      function cancelSearch() {
+        clearSearch();
+        document.getElementById("searching").style.display = "none";
+        document.getElementById("searchbtn").style.display = "block";
+        filteredData = [...data];
+        applyTemplate();
+      }
+      // New functions for tab switching
+      function showSettingsSection(section) {
+        const userSettingsSection = document.getElementById(
+          "userSettingsSection"
+        );
+        const globalSettingsSection = document.getElementById(
+          "globalSettingsSection"
+        );
+        const userSettingsTab = document.getElementById("userSettingsTab");
+        const globalSettingsTab = document.getElementById("globalSettingsTab");
+
+        if (section === "user") {
+          userSettingsSection.classList.remove("hidden");
+          globalSettingsSection.classList.add("hidden");
+          userSettingsTab.classList.add("active");
+          globalSettingsTab.classList.remove("active");
+          document.getElementById("detailsPage").classList.add("hidden"); // Ensure details page is hidden when switching tabs
+        } else if (section === "global") {
+          userSettingsSection.classList.add("hidden");
+          globalSettingsSection.classList.remove("hidden");
+          userSettingsTab.classList.remove("active");
+          globalSettingsTab.classList.add("active");
+          document.getElementById("detailsPage").classList.add("hidden"); // Ensure details page is hidden when switching tabs
+        }
+      }
+    </script>
+  </body>
+</html>

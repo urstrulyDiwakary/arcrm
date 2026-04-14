@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Usage Report</title>
+  <script src="/js/tailwind.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+    body {
+      background-color: #f8f9fa;
+      padding: 1rem;
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 10px; }
+    ::-webkit-scrollbar-thumb { background: #888; border-radius: 10px; }
+    ::-webkit-scrollbar-thumb:hover { background: #555; }
+
+    .loading-overlay {
+      position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(255, 255, 255, 0.8); display: flex;
+      justify-content: center; align-items: center; z-index: 100;
+      border-radius: 0.5rem;
+    }
+    .spinner {
+      border: 4px solid rgba(0, 0, 0, 0.1); width: 36px; height: 36px;
+      border-radius: 50%; border-left-color: #28a745;
+      animation: spin 1s ease infinite;
+    }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+    .report-group-container {
+        margin-bottom: 2rem; /* Spacing between tables */
+        border: 1px solid #e0e0e0;
+        border-radius: 0.5rem;
+        overflow: hidden;
+    }
+
+    .report-group-header {
+        background-color: #e9ecef;
+        font-weight: bold;
+        padding: 10px 15px;
+        font-size: 1.1em;
+        color: #343a40;
+        border-bottom: 1px solid #e0e0e0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .report-group-table {
+        width: 100%;
+        border-collapse: collapse;
+        background-color: white;
+    }
+
+    .report-group-table th, .report-group-table td {
+      border: 1px solid #ddd; padding: 10px 12px; text-align: left; font-size: 0.9em;
+    }
+    .report-group-table thead th {
+      background-color: #28a745; color: white; font-weight: bold;
+    }
+    .report-group-table tbody tr:nth-child(even) { background-color: #f9f9f9; }
+    .report-group-table tbody tr:hover { background-color: #e8f5e9; }
+
+
+    /* Export Modal Styles */
+    .export-modal-overlay {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      background-color: rgba(0, 0, 0, 0.6); display: flex;
+      justify-content: center; align-items: center; z-index: 1000;
+    }
+    .export-modal-content {
+      background-color: white; padding: 20px; border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2); width: 400px;
+      max-width: 90%; position: relative;
+    }
+    .export-modal-header {
+      display: flex; justify-content: space-between; align-items: center;
+      background-color: #28a745; color: white; padding: 15px;
+      border-top-left-radius: 8px; border-top-right-radius: 8px;
+      margin: -20px -20px 20px -20px;
+    }
+    .export-modal-header h3 { margin: 0; font-size: 1.25rem; font-weight: 600; }
+    .export-modal-close-button {
+      background: none; border: none; font-size: 1.5rem; cursor: pointer; color: white;
+    }
+    .export-modal-close-button:hover { color: #eee; }
+    .export-modal-body label {
+      display: block; margin-bottom: 5px; font-weight: bold; color: #333;
+    }
+    .export-modal-body input[type="text"] {
+      width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px;
+      margin-bottom: 15px; font-size: 14px;
+    }
+    .export-modal-footer {
+      display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;
+    }
+    .export-modal-footer button {
+      padding: 8px 15px; border-radius: 5px; border: none; cursor: pointer;
+      font-size: 14px; transition: background-color 0.2s ease-in-out;
+    }
+    .export-modal-footer .export-button { background-color: #28a745; color: white; }
+    .export-modal-footer .export-button:hover { background-color: #218838; }
+    .export-modal-footer .cancel-button { background-color: #e0e0e0; color: #333; }
+    .export-modal-footer .cancel-button:hover { background-color: #ccc; }
+
+    button .lucide { vertical-align: middle; }
+
+        /* Filter mode buttons */
+        .filter-mode-buttons {
+        display: flex;
+        margin-bottom: 1rem;
+    }
+    .filter-mode-buttons button {
+        padding: 0.5rem 1rem;
+        border: 1px solid #ccc;
+        border-radius: 0.25rem;
+        background-color: #f0f0f0;
+        cursor: pointer;
+        transition: background-color 0.2s ease-in-out;
+    }
+    .filter-mode-buttons button.active {
+        background-color: #28a745;
+        color: white;
+        border-color: #28a745;
+    }
+    .filter-mode-buttons button:first-child {
+        border-top-right-radius: 0;
+        border-bottom-right-radius: 0;
+    }
+    .filter-mode-buttons button:last-child {
+        border-top-left-radius: 0;
+        border-bottom-left-radius: 0;
+    }
+    /* Advanced filter row styles */
+    .advanced-filter-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 1rem;
+        align-items: center;
+        margin-bottom: 1rem;
+        padding: 1rem;
+        border: 1px solid #eee;
+        border-radius: 0.5rem;
+        background-color: #f9f9f9;
+    }
+    .advanced-filter-row:first-child .row-operator-container {
+        visibility: hidden; /* Hide operator for the first row */
+    }
+    .advanced-filter-row .remove-row-button {
+        background-color: #dc3545;
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 0.25rem;
+        cursor: pointer;
+        transition: background-color 0.2s ease-in-out;
+    }
+    .advanced-filter-row .remove-row-button:hover {
+        background-color: #c82333;
+    }
+  </style>
+</head>
+<body class="min-h-screen">
+
+  <main class="p-6 bg-white rounded-lg shadow-md max-w-full mx-auto relative">
+    <div id="loadingIndicator" class="loading-overlay hidden">
+      <div class="spinner"></div>
+    </div>
+
+    <div class="flex justify-between items-center mb-4">
+      <h2 id="reportTitleElement" class="text-xl font-semibold text-gray-800">CRM Usage Details</h2>
+      <div class="flex items-center space-x-3">
+        <button id="backButton" class="flex items-center px-4 py-2 bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200 transition-colors duration-200">
+          <i data-lucide="chevron-left" class="mr-1"></i>Back
+        </button>
+        <button id="generateButton" class="flex items-center px-4 py-2 bg-[#28a745] text-white rounded-md hover:bg-[#218838] transition-colors duration-200">
+          <i data-lucide="refresh-cw" class="mr-1 h-4 w-4"></i>Generate
+        </button>
+        <button id="exportButton" class="flex items-center px-4 py-2 bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200 transition-colors duration-200">
+          <i data-lucide="download" class="mr-1"></i>Export
+        </button>
+        <button id="printButton" class="flex items-center px-4 py-2 bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200 transition-colors duration-200">
+          <i data-lucide="printer" class="mr-1"></i>Print
+        </button>
+        <button id="showFilterButton" class="flex items-center px-4 py-2 bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200 transition-colors duration-200">
+          <i data-lucide="filter" class="mr-1"></i>Show Filter
+          <span id="filterIcon" class="ml-1"><i data-lucide="chevron-down"></i></span>
+        </button>
+      </div>
+    </div>
+
+    <div id="filterOptions" class="mb-4 p-4 bg-gray-50 rounded-md border border-gray-200 hidden">
+        <div class="filter-mode-buttons mb-4">
+            <button id="basicFilterBtn" class="active">Basic</button>
+            <button id="advancedFilterBtn">Advanced</button>
+        </div>
+
+        <div id="basicFiltersContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        </div>
+
+        <div id="advancedFiltersContainer" class="hidden">
+            <div class="flex items-center mb-4 space-x-4">
+                <label class="inline-flex items-center">
+                    <input type="radio" class="form-radio" name="matchType" value="AND" checked>
+                    <span class="ml-2">Match all the following</span>
+                </label>
+                <label class="inline-flex items-center">
+                    <input type="radio" class="form-radio" name="matchType" value="OR">
+                    <span class="ml-2">Match any of the following</span>
+                </label>
+            </div>
+            <div id="advancedFilterRowsContainer">
+            </div>
+            <button id="addMoreFilterBtn" class="mt-4 px-4 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 transition-colors duration-200">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plus inline-block mr-1"><path d="M12 5v14M5 12h14"/></svg>
+                More
+            </button>
+        </div>
+    </div>
+
+    <div id="reportTablesContainer" class="overflow-x-auto">
+      </div>
+  </main>
+
+  <div id="exportReportModal" class="export-modal-overlay hidden">
+    <div class="export-modal-content">
+      <div class="export-modal-header">
+        <h3>Export report</h3>
+        <button class="export-modal-close-button" id="closeExportReportModal">&times;</button>
+      </div>
+      <div class="export-modal-body">
+        <label for="exportType">Type</label>
+        <input type="text" id="exportType" value="html" readonly class="mb-4 bg-gray-100 cursor-not-allowed">
+        <label for="exportFileName">Enter file name</label>
+        <input type="text" id="exportFileName" value="UsageReport.html">
+      </div>
+      <div class="export-modal-footer">
+        <button class="export-button" id="confirmExportButton"><i data-lucide="download" class="mr-1"></i>Export</button>
+        <button class="cancel-button" id="cancelExportButton"><i data-lucide="x" class="mr-1"></i>Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    lucide.createIcons();
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const reportTitleElement = document.getElementById('reportTitleElement');
+        const reportTablesContainer = document.getElementById('reportTablesContainer'); // New container for tables
+        const loadingIndicator = document.getElementById('loadingIndicator');
+
+        // Control buttons
+        const backButton = document.getElementById('backButton');
+        const generateButton = document.getElementById('generateButton');
+        const exportButton = document.getElementById('exportButton');
+        const printButton = document.getElementById('printButton');
+        const showFilterButton = document.getElementById('showFilterButton');
+        const filterOptions = document.getElementById('filterOptions');
+        const filterIcon = document.getElementById('filterIcon');
+
+        // Export Modal elements
+        const exportReportModal = document.getElementById('exportReportModal');
+        const closeExportReportModalButton = document.getElementById('closeExportReportModal');
+        const confirmExportButton = document.getElementById('confirmExportButton');
+        const cancelExportButton = document.getElementById('cancelExportButton');
+        const exportFileNameInput = document.getElementById('exportFileName');
+
+
+        // Filter mode buttons
+      const basicFilterBtn = document.getElementById('basicFilterBtn');
+      const advancedFilterBtn = document.getElementById('advancedFilterBtn');
+      const basicFiltersContainer = document.getElementById('basicFiltersContainer');
+      const advancedFiltersContainer = document.getElementById('advancedFiltersContainer');
+      const advancedFilterRowsContainer = document.getElementById('advancedFilterRowsContainer');
+      const addMoreFilterBtn = document.getElementById('addMoreFilterBtn');
+      const matchTypeRadioBtns = document.querySelectorAll('input[name="matchType"]'); 
+      let availableFiltersForUI = []; // From metadata, to populate filter UI shell
+
+      const operatorOptions = [
+        { value: 'equals', text: 'is' },
+        { value: 'notEquals', text: 'is not' },
+        { value: 'beginsWith', text: 'begins with' },
+        { value: 'endsWith', text: 'ends with' },
+        { value: 'contains', text: 'contains' },
+        { value: 'noContains', text: 'not contains' },
+        { value: 'isEmpty', text: 'is empty' },
+        { value: 'isNotEmpty', text: 'is not empty' }
+      ];
+
+      const dateOperatorOptions = [
+        { value: 'Custom', text: 'Custom' },
+        { value: 'Today', text: 'Today' },
+        { value: 'Yesterday', text: 'Yesterday' },
+        { value: 'Tomorrow', text: 'Tomorrow' },
+        { value: 'Last_Week', text: 'Last Week' },
+        { value: 'Current_Week', text: 'Current week' },
+        { value: 'Next_Week', text: 'Next Week' },
+        { value: 'Last_Month', text: 'Last Month' },
+        { value: 'Current_Month', text: 'Current Month' },
+        { value: 'Next_Month', text: 'Next Month' },
+        { value: 'Last_7_Days', text: 'Last 7 Days' },
+        { value: 'Next_7_Days', text: 'Next 7 Days' },
+        { value: 'Last_30_Days', text: 'Last 30 Days' },
+        { value: 'Next_30_Days', text: 'Next 30 Days' },
+        { value: 'Last_60_Days', text: 'Last 60 Days' },
+        { value: 'Next_60_Days', text: 'Next 60 Days' },
+        { value: 'Last_90_Days', text: 'Last 90 Days' },
+        { value: 'Next_90_Days', text: 'Next 90 Days' },
+        { value: '1_Quarter', text: '1 Quarter' },
+        { value: '2_Quarter', text: '2 Quarter' },
+        { value: '3_Quarter', text: '3 Quarter' },
+        { value: '4_Quarter', text: '4 Quarter' },
+        { value: 'Last_Quarter', text: 'Last Quarter' },
+        { value: 'Current_Quarter', text: 'Current Quarter' },
+        { value: 'Next_Quarter', text: 'Next Quarter' },
+        { value: 'Current_Year', text: 'Current Year' },
+        { value: 'Next_Year', text: 'Next Year' },
+        { value: 'Last_Year', text: 'Last Year' },
+        { value: 'QTD', text: 'QTD(Quarter Start Till Date)' },
+        { value: 'MTD', text: 'MTD(Month start to till date)' },
+        { value: 'YTD', text: 'YTD(Start of year to till date)' },
+        { value: 'Date_is_not_empty', text: 'Date is not empty' },
+        { value: 'Date_is_empty', text: 'Date is empty' }
+      ];
+      const API_BASE_URL = '/api/reports';
+      // Function to get reportId from URL parameters
+    const getParamsFromUrl = (key) => {
+      const urlParams = new URLSearchParams(window.location.search);
+      return urlParams.get(key);
+    };
+        const reportId = getParamsFromUrl('reportId');
+        const reportEntity = getParamsFromUrl('reportEntity'); // Default to empty if not provided
+        
+        const API_USAGE_REPORT_URL = `/api/reports/generateUsageReport/${reportId}/${reportEntity}`; // Changed API endpoint
+        let columnHeaders = [ // Manually define headers based on the desired output
+            { fieldName: "User Name", key: "username" },
+            { fieldName: "Mobile No.", key: "mobile" },
+            { fieldName: "Last Action", key: "activity" },
+            { fieldName: "Last Active Date/ Time", key: "time" },
+            { fieldName: "Accessed Via", key: "screen" }
+        ];
+
+        const toggleLoading = (show) => {
+            loadingIndicator.classList.toggle('hidden', !show);
+        };
+
+        async function fetchUsageReportData() {
+            toggleLoading(true);
+            try {
+                const response = await fetch(API_USAGE_REPORT_URL);
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                return await response.json();
+            } catch (error) {
+                console.error("Error fetching usage report data:", error);
+                reportTablesContainer.innerHTML = `<div class="text-center py-4 text-gray-600">Error loading data.</div>`;
+                return null;
+            } finally {
+                toggleLoading(false);
+            }
+        }
+        
+        async function fetchReportMetadata(id) {
+            toggleLoading(true);
+            try {
+                const response = await fetch(`${API_BASE_URL}/${reportId}`);
+                if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                const data = await response.json();
+                reportTitleElement.textContent = data.reportName || "Report";
+                document.title = data.reportName || "Report";
+
+                columnHeaders = JSON.parse(data.fieldSelection).row || [];
+                
+                availableFiltersForUI = JSON.parse(data.filters || "[]");
+                renderBasicFilterFieldsUI(); // Populate filter UI shell
+                return data;
+            } catch (error) {
+                console.error("Error fetching report metadata:", error);
+                reportTitleElement.textContent = "Error Loading Report Metadata";
+                return null;
+            } finally {
+                toggleLoading(false);
+            }
+        }
+
+        function renderTableHeaders(tableHeadElement) {
+            tableHeadElement.innerHTML = '';
+            const tr = document.createElement('tr');
+            columnHeaders.forEach(header => {
+                const th = document.createElement('th');
+                th.textContent = header.fieldName.split(":")[1] || header.fieldName; // Use the part after the colon
+                tr.appendChild(th);
+            });
+            tableHeadElement.appendChild(tr);
+        }
+
+        function renderTableData(reportApiResponse) {
+            reportTablesContainer.innerHTML = ''; // Clear previous tables
+            if (!reportApiResponse || !reportApiResponse.data) {
+                reportTablesContainer.innerHTML = `<div class="text-center py-4 text-gray-600">No data available.</div>`;
+                return;
+            }
+
+            const data = reportApiResponse.data;
+            const groups = ["Today", "Yesterday", "Last 3 Days", "Last 7 Days", "More Than 7 Days"];
+            let hasAnyData = false;
+
+            groups.forEach(groupName => {
+                const groupData = data[groupName];
+                const groupContainer = document.createElement('div');
+                groupContainer.className = 'report-group-container';
+
+                const groupHeader = document.createElement('div');
+                groupHeader.className = 'report-group-header';
+                groupHeader.innerHTML = `<span>${groupName}</span><span class="text-sm">Active Users: ${groupData ? groupData.length : 0}</span>`;
+                groupContainer.appendChild(groupHeader);
+
+                const table = document.createElement('table');
+                table.className = 'report-group-table';
+                const thead = document.createElement('thead');
+                const tbody = document.createElement('tbody');
+                
+                table.appendChild(thead);
+                table.appendChild(tbody);
+                groupContainer.appendChild(table);
+
+                renderTableHeaders(thead); // Render headers for each new table
+
+                if (groupData && groupData.length > 0) {
+                    hasAnyData = true;
+                    groupData.forEach(item => {
+                        const tr = document.createElement('tr');
+                        columnHeaders.forEach(headerInfo => {
+                            const td = document.createElement('td');
+                            const userOrAuditKey = headerInfo.fieldId.split(".")[0];
+                            const key = headerInfo.fieldId.split(".")[1];
+                            let value = item[userOrAuditKey][key]; // Access data using actual fieldName
+                            if (value === null || value === undefined) {
+                                value = '';
+                            } else if (headerInfo.type === 'date' && value) {
+                                try { value = new Date(value).toLocaleDateString(); } catch (e) { /* keep original if invalid */ }
+                            } else if (headerInfo.type === 'number' && typeof value === 'number') {
+                                value = value.toLocaleString();
+                                // Calculate sum, max, min, and count for numeric fields
+                                sum += item[userOrAuditKey][key];
+                                count++;
+                                max = Math.max(max, item[userOrAuditKey][key]);
+                                min = Math.min(min, item[userOrAuditKey][key]);
+                            }
+                            td.textContent = value;
+                            tr.appendChild(td);
+                        });
+                        tbody.appendChild(tr);
+                    });
+                } else {
+                    const emptyRow = document.createElement('tr');
+                    const emptyCell = document.createElement('td');
+                    emptyCell.colSpan = columnHeaders.length;
+                    emptyCell.className = 'text-center py-4 text-gray-500';
+                    emptyCell.textContent = `No data available for ${groupName}.`;
+                    emptyRow.appendChild(emptyCell);
+                    tbody.appendChild(emptyRow);
+                }
+                reportTablesContainer.appendChild(groupContainer);
+            });
+
+            if (!hasAnyData) {
+                reportTablesContainer.innerHTML = `<div class="text-center py-4 text-gray-600">No usage data available across all periods.</div>`;
+            }
+        }
+
+        async function loadUsageReport() {
+            await fetchReportMetadata();
+            const reportData = await fetchUsageReportData();
+            if (reportData) {
+                renderTableData(reportData);
+            }
+        }
+
+        // Event Listeners
+        backButton.addEventListener('click', () => { window.location.href = '/reports.html'; }); // Assuming a reports listing page
+        printButton.addEventListener('click', () => { window.print(); });
+        generateButton.addEventListener('click', () => {
+            loadUsageReport();
+        });
+
+        exportButton.addEventListener('click', () => {
+            exportReportModal.classList.remove('hidden');
+        });
+        closeExportReportModalButton.addEventListener('click', () => exportReportModal.classList.add('hidden'));
+        cancelExportButton.addEventListener('click', () => exportReportModal.classList.add('hidden'));
+        confirmExportButton.addEventListener('click', () => {
+            const fileName = exportFileNameInput.value || 'UsageReport.html';
+            // Get the content of the entire container holding all tables
+            const contentToExport = reportTablesContainer.innerHTML;
+            const title = reportTitleElement.textContent;
+
+            // Include styles for individual tables in the exported HTML
+            const htmlContent = `
+                <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><title>${title}</title>
+                <style>
+                    body{font-family:Arial,sans-serif;margin:20px}
+                    .report-group-container{margin-bottom:2rem;border:1px solid #e0e0e0;border-radius:0.5rem;overflow:hidden;}
+                    .report-group-header{background-color:#e9ecef;font-weight:bold;padding:10px 15px;font-size:1.1em;color:#343a40;border-bottom:1px solid #e0e0e0;display:flex;justify-content:space-between;align-items:center;}
+                    .report-group-table{width:100%;border-collapse:collapse;background-color:white;}
+                    .report-group-table th,.report-group-table td{border:1px solid #ddd;padding:10px 12px;text-align:left;font-size:0.9em;}
+                    .report-group-table thead th{background-color:#28a745;color:white;font-weight:bold;}
+                    .report-group-table tbody tr:nth-child(even){background-color:#f9f9f9;}
+                    .report-group-table tbody tr:hover{background-color:#e8f5e9;}
+                    .text-center{text-align:center;}
+                    .py-4{padding-top:1rem;padding-bottom:1rem;}
+                    .text-gray-500{color:#6b7280;}
+                    .text-gray-600{color:#4b5563;}
+                </style>
+                </head><body><h1>${title}</h1>${contentToExport}</body></html>`;
+            
+            const blob = new Blob([htmlContent], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url; a.download = fileName;
+            document.body.appendChild(a); a.click(); document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            exportReportModal.classList.add('hidden');
+        });
+
+        showFilterButton.addEventListener('click', () => {
+            filterOptions.classList.toggle('hidden');
+            const isHidden = filterOptions.classList.contains('hidden');
+            filterIcon.innerHTML = isHidden ? '<i data-lucide="chevron-down"></i>' : '<i data-lucide="chevron-up"></i>';
+            lucide.createIcons();
+        });
+
+        // Initial Load
+        loadUsageReport();
+
+
+        function renderBasicFilterFieldsUI() {
+            basicFiltersContainer.innerHTML = ''; // Clear previous
+            if (availableFiltersForUI && availableFiltersForUI.length > 0) {
+                availableFiltersForUI.forEach(filter => {
+                    const fieldDiv = document.createElement('div');
+                    fieldDiv.className = 'flex flex-col';
+
+                    const label = document.createElement('label');
+                    label.setAttribute('for', `filter-${filter.fieldId}`);
+                    label.className = "text-sm font-medium text-gray-700 mb-1";
+                    label.textContent = filter.fieldName.split(':')[1];
+                    fieldDiv.appendChild(label);
+
+                    let inputElement;
+                    switch (filter.type) {
+                        case 'user': case 'text': case 'email': case 'phone':
+                            inputElement = document.createElement('input');
+                            inputElement.type = filter.type === 'phone' ? 'tel' : 'text';
+                            break;
+                        case 'number':
+                            inputElement = document.createElement('input');
+                            inputElement.type = 'number';
+                            break;
+                        case 'date': case 'datetime':
+                            inputElement = document.createElement('input');
+                            inputElement.type = 'date';
+                            break;
+                        case 'select':
+                            inputElement = document.createElement('select');
+                            const defaultOption = document.createElement('option');
+                            defaultOption.value = '';
+                            defaultOption.textContent = `-- Select ${filter.fieldName.split(':')[1]} --`;
+                            inputElement.appendChild(defaultOption);
+                            // TODO: Populate select options if provided in filter.options or a known list
+                            break;
+                        default:
+                            inputElement = document.createElement('input');
+                            inputElement.type = 'text';
+                    }
+                    inputElement.id = `filter-${filter.fieldId}`;
+                    inputElement.name = filter.fieldId;
+                    inputElement.className = 'p-2 border border-gray-300 rounded-md shadow-sm focus:ring-[#28a745] focus:border-[#28a745]';
+                    fieldDiv.appendChild(inputElement);
+                    basicFiltersContainer.appendChild(fieldDiv);
+                });
+            } else {
+                basicFiltersContainer.innerHTML = '<p class="col-span-full text-gray-500">No filter options defined for this report.</p>';
+            }
+        }
+
+        // Function to add an advanced filter row
+      const addAdvancedFilterRow = () => {
+        const rowDiv = document.createElement('div');
+        rowDiv.className = 'advanced-filter-row';
+
+        const rowOperatorContainer = document.createElement('div');
+        rowOperatorContainer.className = 'flex flex-col row-operator-container';
+        const rowOperatorLabel = document.createElement('label');
+        rowOperatorLabel.textContent = 'Logic';
+        const rowOperatorSelect = document.createElement('select');
+        rowOperatorSelect.className = 'p-2 border border-gray-300 rounded-md';
+        rowOperatorSelect.innerHTML = '<option value="AND">AND</option><option value="OR">OR</option>';
+        // rowOperatorContainer.appendChild(rowOperatorLabel);
+        rowOperatorContainer.appendChild(rowOperatorSelect);
+        rowDiv.appendChild(rowOperatorContainer);
+
+        const fieldSelectContainer = document.createElement('div');
+        fieldSelectContainer.className = 'flex flex-col';
+        const fieldSelectLabel = document.createElement('label');
+        fieldSelectLabel.textContent = 'Field';
+        const fieldSelect = document.createElement('select');
+        fieldSelect.className = 'p-2 border border-gray-300 rounded-md';
+        fieldSelect.innerHTML = '<option value="">--Select Field--</option>';
+        availableFiltersForUI.forEach(filter => {
+          const option = document.createElement('option');
+          option.value = filter.fieldId;
+          option.textContent = filter.fieldName.split(':')[1];
+          fieldSelect.appendChild(option);
+        });
+        // fieldSelectContainer.appendChild(fieldSelectLabel);
+        fieldSelectContainer.appendChild(fieldSelect);
+        rowDiv.appendChild(fieldSelectContainer);
+
+        const operatorContainer = document.createElement('div');
+        operatorContainer.className = 'flex flex-col';
+        const operatorLabel = document.createElement('label');
+        operatorLabel.textContent = 'Operator';
+        const operatorSelect = document.createElement('select');
+        operatorSelect.className = 'p-2 border border-gray-300 rounded-md';
+        operatorOptions.forEach(op => {
+          const option = document.createElement('option');
+          option.value = op.value;
+          option.textContent = op.text;
+          operatorSelect.appendChild(option);
+        });
+        // operatorContainer.appendChild(operatorLabel);
+        operatorContainer.appendChild(operatorSelect);
+        rowDiv.appendChild(operatorContainer);
+
+        const dateOperatorContainer = document.createElement('div');
+        dateOperatorContainer.className = 'flex flex-col hidden'; // Hidden by default
+        const dateOperatorLabel = document.createElement('label');
+        dateOperatorLabel.textContent = 'Date Range';
+        const dateOperatorSelect = document.createElement('select');
+        dateOperatorSelect.className = 'p-2 border border-gray-300 rounded-md';
+        dateOperatorOptions.forEach(op => {
+          const option = document.createElement('option');
+          option.value = op.value;
+          option.textContent = op.text;
+          dateOperatorSelect.appendChild(option);
+        });
+        // dateOperatorContainer.appendChild(dateOperatorLabel);
+        dateOperatorContainer.appendChild(dateOperatorSelect);
+        rowDiv.appendChild(dateOperatorContainer);
+
+
+        const valueContainer = document.createElement('div');
+        valueContainer.className = 'flex flex-col';
+        const valueLabel = document.createElement('label');
+        valueLabel.textContent = 'Value';
+        const valueInput = document.createElement('input');
+        valueInput.type = 'text';
+        valueInput.className = 'p-2 border border-gray-300 rounded-md';
+        // valueContainer.appendChild(valueLabel);
+        valueContainer.appendChild(valueInput);
+        rowDiv.appendChild(valueContainer);
+
+        const removeButtonContainer = document.createElement('div');
+        removeButtonContainer.className = 'flex items-end';
+        const removeButton = document.createElement('button');
+        removeButton.className = 'remove-row-button';
+        removeButton.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x inline-block mr-1"><path d="M18 6 6 18M6 6l12 12"/></svg>Remove';
+        removeButton.addEventListener('click', () => {
+          rowDiv.remove();
+        });
+        removeButtonContainer.appendChild(removeButton);
+        rowDiv.appendChild(removeButtonContainer);
+
+        // Event listener for field selection change
+        fieldSelect.addEventListener('change', () => {
+          const selectedFieldId = fieldSelect.value;
+          const selectedFilter = availableFiltersForUI.find(f => f.fieldId === selectedFieldId);
+
+          if (selectedFilter && (selectedFilter.type === 'date' || selectedFilter.type === 'datetime')) {
+            operatorContainer.classList.add('hidden');
+            valueContainer.style.visibility = 'hidden';
+            dateOperatorContainer.classList.remove('hidden');
+            dateOperatorSelect.value = 'Today'; // Default for date operators
+          } else {
+            operatorContainer.classList.remove('hidden');
+            valueContainer.style.visibility = 'visible';
+            dateOperatorContainer.classList.add('hidden');
+            operatorSelect.value = 'equals'; // Default for non-date operators
+            valueInput.type = selectedFilter ? (selectedFilter.type === 'phone' ? 'tel' : selectedFilter.type) : 'text';
+            valueInput.placeholder = ''; // Clear placeholder
+            // Handle 'is empty' and 'is not empty' operators
+          if (operatorSelect.value === 'isEmpty' || operatorSelect.value === 'isNotEmpty') {
+            valueContainer.classList.add('hidden');
+          } else {
+            valueContainer.classList.remove('hidden');
+          }
+        }
+          
+        });
+
+        // Event listener for operator selection change
+        operatorSelect.addEventListener('change', () => {
+          if (operatorSelect.value === 'isEmpty' || operatorSelect.value === 'isNotEmpty') {
+            valueContainer.classList.add('hidden');
+          } else {
+            valueContainer.classList.remove('hidden');
+          }
+        });
+
+        // Event listener for date operator selection change
+        dateOperatorSelect.addEventListener('change', () => {
+          if (dateOperatorSelect.value === 'Custom') {
+            valueInput.type = 'date';
+            valueContainer.classList.remove('hidden');
+          } else if (dateOperatorSelect.value === 'Date_is_empty' || dateOperatorSelect.value === 'Date_is_not_empty') {
+            valueContainer.classList.add('hidden');
+          } else {
+            valueContainer.classList.add('hidden'); // Hide value input for predefined date ranges
+          }
+        });
+
+
+        advancedFilterRowsContainer.appendChild(rowDiv);
+      };
+
+      function toggleMatchType(radio) {
+        const isAndMatch = radio.value === 'AND';
+        const rows = advancedFilterRowsContainer.querySelectorAll('.row-operator-container');
+        rows.forEach((row, index) => {
+          const operatorSelect = row.querySelector('select');
+          operatorSelect.value = isAndMatch ? 'AND' : 'OR';
+        //   if (index === 0) {
+        //     operatorSelect.classList.add('hidden'); // Hide operator for the first row
+        //   } else {
+        //     operatorSelect.classList.remove('hidden');
+        //   }
+        });
+      }
+
+        // Filter mode button event listeners
+        basicFilterBtn.addEventListener('click', () => {
+          currentFilterMode = 'basic';
+          basicFilterBtn.classList.add('active');
+          advancedFilterBtn.classList.remove('active');
+          basicFiltersContainer.classList.remove('hidden');
+          advancedFiltersContainer.classList.add('hidden');
+      });
+
+      advancedFilterBtn.addEventListener('click', () => {
+          currentFilterMode = 'advanced';
+          advancedFilterBtn.classList.add('active');
+          basicFilterBtn.classList.remove('active');
+          basicFiltersContainer.classList.add('hidden');
+          advancedFiltersContainer.classList.remove('hidden');
+          // Ensure at least one row is present when switching to advanced mode
+          if (advancedFilterRowsContainer.children.length === 0) {
+              addAdvancedFilterRow();
+          }
+      });
+
+      addMoreFilterBtn.addEventListener('click', addAdvancedFilterRow);
+      matchTypeRadioBtns.forEach(radio => {
+            radio.addEventListener('change', () => {
+                toggleMatchType(radio);
+            });
+        });
+
+    });
+
+    
+  </script>
+</body>
+</html>

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ARCRM - CRM Integrations</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+        body {
+            background-color: #f8f9fa;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .container {
+            /* max-width: 900px; */
+            width: 100%;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            margin-top: 20px;
+        }
+        .integration-container {
+            display: grid;
+            grid-template-columns: auto auto auto;
+            gap: 20px;
+            justify-content: center;
+        }
+        .integration-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            width: 300px;
+            height: 300px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 40px;
+        }
+        .integration-card img {
+            width: 150px;
+        }
+        .button {
+            margin-top: 10px;
+            padding: 5px 10px;
+            border: none;
+            background: green;
+            color: white;
+            cursor: pointer;
+            border-radius: 5px;
+        }
+        @media (max-width: 768px) {
+            .container {
+                width: 95%;
+                padding: 15px;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <h2 style="text-align:center;">CRM Integrations</h2>
+        <div class="integration-container">
+            <div class="integration-card">
+                <img src="integration_images/facebook.png" width="300px"/>
+                <h3>FB Lead Ads Forms</h3>
+                <button class="button" onclick="window.location.href='facebook_leads.html'">Create Your Mapping</button>
+            </div>
+            <div class="integration-card">
+                <img src="integration_images/googleLeadForm.067b33d01ba2e459c7ba.png" width="300px"/>
+                <h3>Google Lead Ads Forms</h3>
+                <button class="button" onclick="window.location.href='webhook.html?leadSource=Google Ad'">Create Your Mapping</button>
+            </div>
+            <div class="integration-card">
+                <img src="integration_images/indiamart.png" width="300px"/>
+                <h3>IndiaMart Lead Ads Forms</h3>
+                <button class="button" onclick="window.location.href='webhook.html?leadSource=Indiamart'">Create Your Mapping</button>
+            </div>
+            <div class="integration-card">
+                <img src="integration_images/webhook.png" width="300px"/>
+                <h3>Webhooks</h3>
+                <button class="button"  onclick="window.location.href='webhook.html'">Create Webhooks</button>
+            </div>
+            <div class="integration-card">
+                <img src="integration_images/99acres.png" width="300px"/>
+                <h3>99 Acres Ads Forms</h3>
+                <button class="button" onclick="window.location.href='webhook.html?leadSource=99 Acres'">Create Your Mapping</button>
+            </div>
+            <div class="integration-card">
+                <img src="integration_images/Housing_Dot_co.png" width="300px"/>
+                <h3>Housing Lead Ads Forms</h3>
+                <button class="button" onclick="window.location.href='webhook.html?leadSource=Housing.com'">Create Your Mapping</button>
+            </div>
+            <div class="integration-card">
+                <img src="integration_images/JustDial.png" width="300px"/>
+                <h3>JustDial Lead Ads Forms</h3>
+                <button class="button" onclick="window.location.href='webhook.html?leadSource=Justdial'">Create Your Mapping</button>
+            </div>
+            <div class="integration-card">
+                <img src="integration_images/Magic_Bricks.png" width="300px"/>
+                <h3>MagicBricks Lead Ads Forms</h3>
+                <button class="button" onclick="window.location.href='webhook.html?leadSource=Magic Bricks'">Create Your Mapping</button>
+            </div>
+            <div class="integration-card">
+                <img src="integration_images/Sulekha.png" width="300px"/>
+                <h3>Sulekha Lead Ads Forms</h3>
+                <button class="button" onclick="window.location.href='webhook.html?leadSource=Sulekha'">Create Your Mapping</button>
+            </div>
+            <div class="integration-card">
+                <img src="integration_images/link_generator.png" width="300px"/>
+                <h3>Whatsapp Link Generator</h3>
+                <button class="button" onclick="window.location.href='whatsapp_link_generator.html'">Create Your Mapping</button>
+            </div>
+            <div class="integration-card">
+                <img src="integration_images/website_chat.png" width="300px"/>
+                <h3>WhatsApp Chat</h3>
+                <button class="button" onclick="window.location.href='whatsapp_link_generator.html?whatsAppNo=9712841240'">Create Your Mapping</button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

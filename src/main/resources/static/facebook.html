@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Facebook Lead Form Mapper</title>
+  <style>
+    body { font-family: Arial; padding: 20px; }
+    label, select, input { display: block; margin: 10px 0; width: 300px; }
+  </style>
+</head>
+<body>
+
+  <h2>Facebook Lead Ads Mapper</h2>
+  <button onclick="connectFacebook()">Connect Facebook</button>
+
+  <label>Facebook Ad Mapper Name</label>
+  <input type="text" id="mapperName" placeholder="Enter mapper name"/>
+
+  <label>Select Facebook Page</label>
+  <select id="pageDropdown" onchange="loadForms()"></select>
+
+  <label>Select Form</label>
+  <select id="formDropdown" onchange="loadFields()"></select>
+
+  <div id="fieldsContainer"></div>
+
+  <script>
+    let accessToken = '';
+    async function connectFacebook() {
+      const res = await fetch("/api/facebook/auth-url");
+      const authUrl = await res.text();
+      window.location.href = authUrl;
+    }
+
+    // After redirection from Facebook
+    window.onload = async () => {
+      const params = new URLSearchParams(window.location.search);
+      if (params.has('code')) {
+        const code = params.get('code');
+        const res = await fetch(`/api/facebook/callback?code=${code}`);
+        const data = await res.json();
+        accessToken = data.access_token;
+        loadPages();
+      }
+    }
+
+    async function loadPages() {
+      const res = await fetch(`/api/facebook/pages?access_token=${accessToken}`);
+      const data = await res.json();
+      const dropdown = document.getElementById('pageDropdown');
+      dropdown.innerHTML = data.data.map(page =>
+        `<option value="${page.id}">${page.name}</option>`
+      ).join('');
+    }
+
+    async function loadForms() {
+      const pageId = document.getElementById('pageDropdown').value;
+      const res = await fetch(`/api/facebook/forms?page_id=${pageId}&access_token=${accessToken}`);
+      const data = await res.json();
+      const dropdown = document.getElementById('formDropdown');
+      dropdown.innerHTML = data.data.map(form =>
+        `<option value="${form.id}">${form.name || form.id}</option>`
+      ).join('');
+    }
+
+    async function loadFields() {
+      const formId = document.getElementById('formDropdown').value;
+      const res = await fetch(`/api/facebook/form-fields?form_id=${formId}&access_token=${accessToken}`);
+      const data = await res.json();
+      const container = document.getElementById('fieldsContainer');
+      container.innerHTML = '<h4>Form Fields:</h4>';
+      data.questions?.forEach(q => {
+        container.innerHTML += `<div>
+          <label>${q.label}</label>
+          <input placeholder="Map to app field" />
+        </div>`;
+      });
+    }
+  </script>
+</body>
+</html>

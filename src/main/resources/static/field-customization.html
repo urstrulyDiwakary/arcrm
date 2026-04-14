@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <script src="js/administration.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        /* Form control area */
+        .form-controls {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .form-group {
+            display: flex;
+            align-items: center;
+            margin-right: 20px;
+        }
+        
+        label {
+            margin-right: 10px;
+            font-weight: 500;
+        }
+        
+        select, button {
+            padding: 8px 12px;
+            border-radius: 4px;
+            border: 1px solid #ddd;
+        }
+        
+        button {
+            background-color: #fff;
+            cursor: pointer;
+            margin-left: 10px;
+            font-weight: 500;
+        }
+        
+        button.primary {
+            background-color: #2e8ae6;
+            color: #fff;
+            border-color: #2e8ae6;
+        }
+        
+        /* Field sections */
+        .section {
+            background-color: #f0f0f0;
+            margin-bottom: 10px;
+            border-radius: 4px;
+        }
+        
+        .section-header {
+            padding: 10px 15px;
+            background-color: #e0e0e0;
+            border-radius: 4px 4px 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .section-title {
+            display: flex;
+            align-items: center;
+        }
+        
+        .section-title input[type="checkbox"] {
+            margin-right: 10px;
+        }
+        
+        .section-controls {
+            display: flex;
+        }
+        
+        .section-control {
+            margin-left: 10px;
+            cursor: pointer;
+            color: #555;
+            padding: 0px;
+            background-color: transparent;
+        }
+        
+        .show-default {
+            margin-left: 10px;
+            display: flex;
+            align-items: center;
+        }
+        
+        /* Field items */
+        .field-items {
+            padding: 5px 15px;
+        }
+        
+        .field-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .field-item:last-child {
+            border-bottom: none;
+        }
+        
+        .field-name {
+            display: flex;
+            align-items: center;
+        }
+        
+        .field-name input[type="checkbox"] {
+            margin-right: 10px;
+        }
+        
+        .field-name span {
+            color: #333;
+        }
+        
+        .color-highlight {
+            color: #07b53b;
+        }
+        
+        .field-controls {
+            display: flex;
+        }
+        
+        .field-control {
+            margin-left: 20px;
+            color: #2e8ae6;
+            cursor: pointer;
+            text-decoration: none;
+        }
+        
+        .field-control:hover {
+            text-decoration: underline;
+        }
+        
+        /* Icons */
+        .icon {
+            font-size: 14px;
+            margin: 0 5px;
+        }
+        
+        /* Checkbox styling */
+        input[type="checkbox"] {
+            width: 16px;
+            height: 16px;
+        }
+
+        .form-container{
+            padding: 10px;
+            border: 1px solid #e0e0e0;
+            border-radius:0px 4px;
+        }
+        .formDiv{
+            border: 1px solid #e0e0e0;
+        }
+        .header-row{
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            /* padding: 10px 0; */
+            border-bottom: 1px solid #e0e0e0;
+            background-color: #e0e0e0;
+        }
+        .strikethrough{
+            text-decoration: line-through;
+            color: #999;
+        }
+    </style>
+</head>
+<body>
+       <!-- Form controls -->
+       <div class="form-controls">
+        <div class="form-group">
+            <label for="form-select">Choose a form</label>
+            <select id="form-select">
+                
+            </select>
+        </div>
+        <button id="add-field-btn" onclick="addField()">Add Field</button>
+        <button id="save-changes-btn" class="primary" onclick="updateForm()">Save Changes</button>
+    </div>
+    
+    <div class="formDiv" id="formDiv">
+        
+    </div>
+</div>
+
+<!-- <script>
+    // Add basic interactivity
+    document.addEventListener('DOMContentLoaded', function() {
+        // Tab switching
+        const tabs = document.querySelectorAll('.tab');
+        tabs.forEach(tab => {
+            tab.addEventListener('click', function() {
+                tabs.forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+        
+        // Toggle sections
+        const sectionCheckboxes = document.querySelectorAll('.section-title input[type="checkbox"]');
+        sectionCheckboxes.forEach(checkbox => {
+            checkbox.addEventListener('change', function() {
+                const section = this.closest('.section');
+                const fieldItems = section.querySelector('.field-items');
+                if (fieldItems) {
+                    fieldItems.style.display = this.checked ? 'block' : 'none';
+                }
+            });
+        });
+        
+        // Add Field button
+        document.getElementById('add-field-btn').addEventListener('click', function() {
+            alert('Add Field functionality would open a dialog to add new fields');
+        });
+        
+        // Save Changes button
+        document.getElementById('save-changes-btn').addEventListener('click', function() {
+            alert('Changes saved successfully!');
+        });
+        
+        // Edit and Hide links
+        const fieldControls = document.querySelectorAll('.field-control');
+        fieldControls.forEach(control => {
+            control.addEventListener('click', function(e) {
+                e.preventDefault();
+                const action = this.textContent;
+                const fieldName = this.closest('.field-item').querySelector('label').textContent;
+                alert(`${action} action for ${fieldName}`);
+            });
+        });
+    });
+</script> -->
+<!-- Add Field Modal -->
+<div id="addFieldModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.5); z-index: 1000; overflow-y: auto;">
+    <div style="background: #fff; width: 400px; margin: 100px auto; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);">
+        <h2 style="margin-bottom: 20px;">Add Field</h2>
+        <form id="addFieldForm">
+            <div style="margin-bottom: 15px;">
+                <label for="group" style="display: block; margin-bottom: 5px;">Group</label>
+                <select id="group-select" name="group" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                </select>
+            </div>
+            <div style="margin-bottom: 15px;">
+                <label for="fieldName" style="display: block; margin-bottom: 5px;">Field Name</label>
+                <input type="text" id="fieldName" name="fieldName" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+            </div>
+            <div style="margin-bottom: 15px;">
+                <label for="fieldType" style="display: block; margin-bottom: 5px;">Field Type</label>
+                <select id="fieldType" name="fieldType" onchange="fieldTypeChanged(this)" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                    <option value="text">Text</option>
+                    <option value="number">Number</option>
+                    <option value="date">Date</option>
+                    <option value="dateTime">Date Time</option>
+                    <option value="boolean">Boolean</option>
+                    <option value="select">Dropdown</option>
+                    <option value="textarea">Textarea</option>
+                    <option value="email">Email</option>
+                    <option value="phone">Mobile Number</option>
+                    <option value="user">User</option>
+                </select>
+                <div id="dropdownOptions" style="display: none; margin-top: 15px;">
+                        <label for="optionInput" style="margin-bottom: 5px;">Add Dropdown Option</label>
+                        <div style="display: flex; align-items: center; margin-bottom: 10px;">
+                            <input type="text" id="optionInput" name="optionInput" placeholder="Enter option value" style="flex: 1; padding: 8px; border: 1px solid #ddd; border-radius: 4px; margin-right: 10px;">
+                            <button type="button" onclick="addOption()" style="padding: 8px 12px; border: none; background-color: #07b53b; color: #fff; border-radius: 4px; cursor: pointer;">Add</button>
+                            <button type="button" onclick="removeSelectedOption()" style="padding: 8px 12px; border: none; background-color: #e74c3c; color: #fff; border-radius: 4px; cursor: pointer; margin-left: 10px;">Remove</button>
+                        </div>
+                        <label for="optionsDropdown" style="margin-bottom: 5px;">Options</label>
+                        <div style="display: flex; align-items: center;">
+                            <select id="optionsDropdown" name="optionsDropdown" size="5" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;"></select>
+                            <div style="display: flex; flex-direction: column; margin-left: 10px;">
+                                <button type="button" onclick="moveOptionUp()" style="padding: 5px; margin-bottom: 5px; border: none; background-color: #2e8ae6; color: #fff; border-radius: 4px; cursor: pointer;">&#9650;</button>
+                                <button type="button" onclick="moveOptionDown()" style="padding: 5px; border: none; background-color: #2e8ae6; color: #fff; border-radius: 4px; cursor: pointer;">&#9660;</button>
+                            </div>
+                        </div>
+                        </select>
+                </div>
+            </div>
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; margin-bottom: 5px;">
+                    <input type="checkbox" id="isMandatory" name="isMandatory" style="margin-right: 5px;"> Is Mandatory
+                </label>
+            </div>
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; margin-bottom: 5px;">
+                    <input type="checkbox" id="needForMassEdit" name="needForMassEdit" style="margin-right: 5px;"> Need for Mass Edit
+                </label>
+            </div>
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; margin-bottom: 5px;">Search Mode</label>
+                    <select  id="searchMode" name="searchMode" style="margin-right: 5px;"> 
+                        <option value="all">All</option>
+                        <option value="basic">Basic</option>
+                        <option value="advanced">Advanced</option>
+                        <option value="search">Search</option>
+                </select>
+            </div>
+            <div style="margin-bottom: 15px;">
+                <label style="display: block; margin-bottom: 5px;">
+                    <input type="checkbox" id="fieldMapping" name="fieldMapping" style="margin-right: 5px;"> Need for Field Mapping
+                </label>
+            </div>
+            <div style="text-align: right;">
+                <button type="button" onclick="closeModal()" style="padding: 8px 12px; border: 1px solid #ddd; background-color: #fff; border-radius: 4px; cursor: pointer; margin-right: 10px;">Cancel</button>
+                <button type="button" style="padding: 8px 12px; border: none; background-color: #07b53b; color: #fff; border-radius: 4px; cursor: pointer;" onclick="addFieldToGroup()" id="addFieldButton">Add</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Add Group Modal -->
+<div id="addGroupModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.5); z-index: 1000; overflow-y: auto;">
+    <div style="background: #fff; width: 400px; margin: 100px auto; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);">
+        <h2 style="margin-bottom: 20px;">Add Group</h2>
+        <form id="addGroupForm">
+            <div style="margin-bottom: 15px;">
+                <label for="groupName" style="display: block; margin-bottom: 5px;">Group Name</label>
+                <input type="text" id="groupName" name="groupName" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+            </div>
+            <div style="margin-bottom: 15px;">
+                <label for="groupLayout" style="display: block; margin-bottom: 5px;">Group Layout</label>
+                <select id="groupLayout" name="groupLayout" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                    <option value="1_Column">1 Column</option>
+                    <option value="2_Columns">2 Columns</option>
+                    <option value="3_Columns">3 Columns</option>
+                </select>
+            </div>
+            <div style="text-align: right;">
+                <button type="button" onclick="closeAddGroupDialog()" style="padding: 8px 12px; border: 1px solid #ddd; background-color: #fff; border-radius: 4px; cursor: pointer; margin-right: 10px;">Cancel</button>
+                <button type="button" style="padding: 8px 12px; border: none; background-color: #07b53b; color: #fff; border-radius: 4px; cursor: pointer;" onclick="addGroup()" id="addGroupButton">Add</button>
+            </div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,3210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Facebook Mapping</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="js/tailwind.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+        /* Styles for the active tab button, changed to green */
+        .tab-button.active {
+            border-bottom: 2px solid green; /* Green 500 */
+            color: green; /* Green 500 */
+            font-weight: 600;
+        }
+        /* Common styles for input fields, focus ring changed to green */
+        .input-field {
+            @apply p-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500;
+        }
+        /* Custom styling for pagination buttons */
+        .pagination-button {
+            @apply px-3 py-1 border border-gray-300 rounded-md text-gray-700 hover:bg-gray-100 transition-colors duration-200;
+        }
+        .pagination-button.active {
+            @apply bg-green-500 text-white border-green-500 hover:bg-green-600;
+        }
+
+         /* Search Form Styles */
+      #mainSearchForm {
+        display: none; /* Hidden by default */
+        flex-direction: column;
+        gap: 10px;
+        padding: 20px; /* Larger padding for web */
+        background-color: #fff;
+        border-radius: 5px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        margin-left: 20px;
+        margin-right: 20px;
+        margin-bottom: 20px;
+        margin-top: 0;
+        /* Remove margin-top to position it directly below the filter bar */
+        position: relative; /* Ensure it stays in the flow */
+        z-index: 1; /* Ensure it is below the topbar */
+      }
+
+      /* Adjust the margin-top of the filter bar when the search form is visible */
+      #mainSearchForm:not([style*="display: none"]) + .filter-bar {
+        margin-top: 20px; /* Add space between search form and filter bar */
+      }
+
+      #addTemplateDiv:not([style*="display: none"]) + .filter-bar {
+        margin-top: 20px; /* Add space between search form and filter bar */
+      }
+
+      .mainTabButtons {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 20px;
+      }
+
+      .mainTabButtons button {
+        padding: 10px 20px; /* Larger padding for web */
+        border: 1px solid #ccc;
+        background-color: #fff;
+        cursor: pointer;
+        font-size: 16px; /* Larger font size for web */
+        border-radius: 5px;
+      }
+
+      .mainTabButtons button.activeTab {
+        background-color: #28a745;
+        color: white;
+        border-color: #28a745;
+      }
+
+      .mainFormContainer {
+        display: none;
+        padding: 20px; /* Larger padding for web */
+        background-color: #fff;
+        border-radius: 5px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      }
+
+      .mainFormContainer.visibleForm {
+        display: block;
+      }
+
+      .mainFormGrid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr); /* 4 columns for web */
+        gap: 15px; /* Larger gap for web */
+      }
+
+      .mainMatchOptions label {
+        font-size: 12px; /* Smaller font size */
+        display: inline-flex;
+        align-items: center;
+        white-space: nowrap; /* Prevent wrapping */
+        margin-right: 15px; /* Add spacing between labels */
+      }
+
+      .mainMatchOptions {
+        display: flex;
+        justify-content: flex-start; /* Align horizontally */
+        gap: 10px; /* Add spacing between options */
+        margin-bottom: 10px; /* Add spacing below the options */
+      }
+
+      /* Align radio buttons near the label */
+      .mainMatchOptions label {
+        display: flex;
+        align-items: center;
+        gap: 5px; /* Add spacing between the radio button and label text */
+      }
+
+      .templateVisibilityAction {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        width: 20px;
+      }
+
+      input,
+      select {
+        width: 100%;
+        padding: 8px; /* Larger padding for web */
+        border-radius: 5px;
+        border: 1px solid #ccc;
+        font-size: 14px; /* Larger font size for web */
+        box-sizing: border-box;
+      }
+
+      input[type="date"] {
+        font-family: Arial, sans-serif;
+      }
+
+      .mainAdvancedRow {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 10px;
+      }
+
+      #advancedFields {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+
+      .andLabel {
+        font-weight: bold;
+        color: #555;
+        min-width: 30px;
+        display: flex;
+      }
+
+      .mainActionButtons {
+        /* margin-bottom: 5px;  */
+        padding: 5px 5px;
+        padding-bottom: 15px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .mainActionButtons button {
+        padding: 8px 15px; /* Larger padding for web */
+        border-radius: 5px;
+        border: none;
+        cursor: pointer;
+        font-size: 14px; /* Larger font size for web */
+        margin-bottom: 10px;
+      }
+
+      .mainActionButtons button:hover {
+        background-color: #28a745;
+        color: white;
+      }
+
+      .mainButtonsContainer {
+        display: flex;
+        justify-content: flex-start;
+        margin-top: 20px;
+        gap: 10px;
+      }
+
+      .mainButtonsContainer button {
+        border-radius: 5px;
+        padding: 8px 15px; /* Larger padding for web */
+        font-size: 14px; /* Larger font size for web */
+        background-color: #fff;
+        border: 1px solid #ccc;
+        cursor: pointer;
+      }
+
+      .mainButtonsContainer button.generateBtn {
+        background-color: #28a745;
+        color: white;
+        border-color: #28a745;
+      }
+
+      .mainButtonsContainer #cancelsearch {
+        background-color: red;
+        color: white;
+      }
+
+      /* Advanced filter row styles */
+      .advanced-filter-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 1rem;
+        align-items: center;
+        margin-bottom: 1rem;
+        padding: 1rem;
+        border: 1px solid #eee;
+        border-radius: 0.5rem;
+        background-color: #f9f9f9;
+      }
+      .advanced-filter-row:first-child .row-operator-container {
+        display: none; /* Hide operator for the first row */
+      }
+      .advanced-filter-row .remove-row-button {
+        background-color: #dc3545;
+        color: white;
+        padding: 0.5rem 1rem;
+        border-radius: 0.25rem;
+        cursor: pointer;
+        transition: background-color 0.2s ease-in-out;
+      }
+      .advanced-filter-row .remove-row-button:hover {
+        background-color: #c82333;
+      }
+      input.valueInput {
+        width: 350px; /* Adjusted width for advanced inputs */
+      }
+
+      input.valueInputDate {
+        width: 300px; /* Adjusted width for advanced inputs */
+      }
+
+      .logic-operator-dropdown-hidden {
+        width: 100px; /* Decreased width for AND/OR dropdown */
+      }
+      .fieldType {
+        width: 200px; /* Adjusted width for field type select */
+      }
+      .logic-operator-dropdown {
+        width: 100px; /* Decreased width for AND/OR dropdown */
+      }
+      .conditionSelect {
+        width: 125px; /* Adjusted width for condition select */
+      }
+
+      .mainAdvancedRow {
+        gap: 15px; /* Adjusted gap for better spacing */
+      }
+      .template-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px; /* Adjusted spacing between elements */
+      }
+
+      /* Style Save and Close buttons */
+      button[onclick="saveTemplate()"],
+      button[onclick="closeTemplateDialog()"] {
+        padding: 8px 15px; /* Match padding with other buttons */
+        border-radius: 5px;
+        border: 1px solid #ccc;
+        background-color: #fff;
+        cursor: pointer;
+        font-size: 14px;
+        transition: background-color 0.3s ease;
+      }
+
+      button[onclick="saveTemplate()"]:hover,
+      button[onclick="closeTemplateDialog()"]:hover {
+        background-color: #28a745;
+        color: white;
+        border-color: #28a745;
+      }
+
+      button#moveLeft,
+      button#moveRight,
+      button#moveUp,
+      button#moveDown {
+        background-color: #f0f0f0;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 20px;
+        cursor: pointer;
+        font-size: 14px;
+        transition: background-color 0.3s ease;
+      }
+
+      button#moveLeft:hover,
+      button#moveRight:hover,
+      button#moveUp:hover,
+      button#moveDown:hover {
+        background-color: #d6d6d6;
+      }
+
+      button#moveLeft:focus,
+      button#moveRight:focus,
+      button#moveUp:focus,
+      button#moveDown:focus {
+        outline: none;
+        box-shadow: 0 0 5px rgba(40, 167, 69, 0.5);
+      }
+
+      #addTemplateDiv {
+        display: none;
+        padding: 20px;
+        background-color: #fff;
+        border-radius: 8px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        margin-left: 20px;
+        margin-right: 20px;
+        position: relative;
+        margin-top: 30px;
+      }
+      .custom-date-input {
+        width: 200px;
+      }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+    <!-- Header/Navigation Bar -->
+    <div class="bg-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <nav class="flex space-x-4">
+                <button id="connectAccountTab" class="tab-button px-3 py-2 text-gray-600 hover:text-gray-900 rounded-md transition-colors duration-200">Connect Account</button>
+                <button id="mapFieldTab" class="tab-button px-3 py-2 text-gray-600 hover:text-gray-900 rounded-md transition-colors duration-200">Map Field</button>
+                <button id="viewLogTab" class="tab-button px-3 py-2 text-gray-600 hover:text-gray-900 rounded-md transition-colors duration-200">View Log</button>
+            </nav>
+        </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-6 flex-grow">
+        <!-- Go Back button (common to all views) -->
+        <button class="flex items-center text-gray-600 hover:text-gray-900 mb-6" onclick="window.history.back()">
+            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+            Go Back
+        </button>
+
+        <!-- Main content area where different views will be rendered -->
+        <div id="contentArea" class="bg-white p-6 rounded-lg shadow-md">
+
+            <!-- Connect Account View (initially hidden, shown on tab click) -->
+            <div id="connectAccountView" class="hidden">
+                <div class="flex justify-end mb-6">
+                    <button id="connectFacebookBtn" class="bg-[green] text-white px-4 py-2 rounded-md hover:bg-green-600 transition-colors duration-200">
+                        Connect Facebook Account
+                    </button>
+                </div>
+                <h2 class="text-xl font-semibold mb-4">Connected Facebook Account List</h2>
+                <div class="overflow-x-auto">
+                    <table class="min-w-full bg-white border border-gray-200 rounded-lg">
+                        <thead>
+                            <tr class="bg-gray-100 text-left text-gray-600 uppercase text-sm leading-normal">
+                                <th class="py-3 px-6 text-left">#</th>
+                                <th class="py-3 px-6 text-left">Account Name</th>
+                                <th class="py-3 px-6 text-left">Status</th>
+                                <th class="py-3 px-6 text-left">Remove</th>
+                            </tr>
+                        </thead>
+                        <tbody class="text-gray-700 text-sm" id="connectedAccountsList">
+                            <!-- Connected accounts will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Map Field View (initially hidden, shown on tab click or cancel) -->
+            <div id="mapFieldView" class="hidden">
+                <div class="flex space-x-4 mb-6">
+                    <button class="bg-gray-200 text-gray-700 px-4 py-2 rounded-md hover:bg-gray-300 transition-colors duration-200 flex items-center">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-3-3v6m-6 4h12a2 2 0 002-2V7a2 2 0 00-2-2H9a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                        Go to List
+                    </button>
+                    <button id="createMappingBtn" class="bg-green-500 text-white px-4 py-2 rounded-md hover:bg-green-600 transition-colors duration-200 flex items-center">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2h14a2 2 0 002-2V7a2 2 0 00-2-2z"></path></svg>
+                        Create Facebook Mapping
+                    </button>
+                </div>
+                <h2 class="text-xl font-semibold mb-4">Facebook Mapping List</h2>
+                <div class="overflow-x-auto">
+                    <table class="min-w-full bg-white border border-gray-200 rounded-lg">
+                        <thead>
+                            <tr class="bg-gray-100 text-left text-gray-600 uppercase text-sm leading-normal">
+                                <th class="py-3 px-6 text-left">Facebook Scanner Name</th>
+                                <th class="py-3 px-6 text-left">Remove</th>
+                            </tr>
+                        </thead>
+                        <tbody class="text-gray-700 text-sm" id="facebookMappingList">
+                             <!-- Mappings will be populated here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Create Facebook Mapping Form (initially hidden, shown on createMappingBtn click) -->
+            <div id="createMappingForm" class="hidden">
+                <h2 class="text-xl font-semibold mb-6">Facebook Details:</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                    <div>
+                        <label for="mapperName" class="block text-gray-700 text-sm font-bold mb-2">Facebook Mapper Name</label>
+                        <input type="text" id="mapperName" class="input-field w-full" placeholder="Enter mapper name">
+                    </div>
+                    <div>
+                        <label for="fbAccount" class="block text-gray-700 text-sm font-bold mb-2">Select Facebook Account</label>
+                        <select id="fbAccount" class="input-field w-full">
+                            <option value="">-- Select Facebook Account --</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="selectPage" class="block text-gray-700 text-sm font-bold mb-2">Select Page</label>
+                        <select id="selectPage" class="input-field w-full" disabled>
+                            <option value="">-- Select Page --</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="selectFbForm" class="block text-gray-700 text-sm font-bold mb-2">Select FB Form</label>
+                        <select id="selectFbForm" class="input-field w-full" disabled>
+                            <option value="">-- Select FB Form --</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button class="bg-gray-200 text-gray-700 px-4 py-2 rounded-md hover:bg-gray-300 transition-colors duration-200 flex items-center mb-8">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-3-3v6m-6 4h12a2 2 0 002-2V7a2 2 0 00-2-2H9a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                    Lead Ads Testing Tool
+                </button>
+
+                <h2 class="text-xl font-semibold mb-4">Field Mappings:</h2>
+                <div class="overflow-x-auto mb-8">
+                    <table class="min-w-full bg-white border border-gray-200 rounded-lg">
+                        <thead>
+                            <tr class="bg-gray-100 text-left text-gray-600 uppercase text-sm leading-normal">
+                                <th class="py-3 px-6 text-left">Field Name</th>
+                                <th class="py-3 px-6 text-left">Facebook field</th>
+                                <th class="py-3 px-6 text-left">Default Value</th>
+                            </tr>
+                        </thead>
+                        <tbody class="text-gray-700 text-sm" id="fieldMappingsTableBody">
+                            <!-- Field mapping rows will be dynamically populated here -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="flex justify-end space-x-4">
+                    <button id="saveMappingBtn" class="bg-green-500 text-white px-6 py-2 rounded-md hover:bg-green-600 transition-colors duration-200 flex items-center">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"></path></svg>
+                        Save
+                    </button>
+                    <button id="cancelMappingBtn" class="bg-gray-200 text-gray-700 px-6 py-2 rounded-md hover:bg-gray-300 transition-colors duration-200 flex items-center">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                        Cancel
+                    </button>
+                </div>
+            </div>
+
+            <!-- View Log View (newly added, initially hidden) -->
+            <div id="viewLogView" class="hidden">
+                <h2 class="text-xl font-semibold mb-4">Facebook Log</h2>
+                <div class="mb-6">
+                  <div class="flex items-center gap-2 mb-6">
+                    <button
+                      class="bg-green-500 text-white px-4 py-2 rounded-md hover:bg-green-600 transition-colors duration-200 flex items-center"
+                      id="searchBtn"
+                      onclick="toggleSearch()"
+                    >
+                      <svg
+                        class="w-5 h-5 mr-2"
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                        xmlns="http://www.w3.org/2000/svg"
+                      >
+                        <path
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          stroke-width="2"
+                          d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                        ></path>
+                      </svg>
+                      Search
+                    </button>
+                  </div>
+      
+                  <div id="addTemplateDiv" style="display: none">
+                    <div style="margin-bottom: 20px">
+                      <label for="templateName">Template Name:</label>
+                      <input
+                        type="text"
+                        id="templateName"
+                        placeholder="Enter template name"
+                        style="width: 100%; padding: 10px; margin-top: 5px"
+                      />
+                    </div>
+                    <div style="margin-bottom: 20px" class="templateVisibilityAction">
+                      <label>
+                        <span>Private</span>
+                      </label>
+                      <input
+                        type="checkbox"
+                        name="templateVisibility"
+                        id="templateVisibility"
+                        value="private"
+                        checked
+                      />
+                    </div>
+                    <div style="display: flex; gap: 20px">
+                      <div
+                        style="
+                          flex: 1;
+                          border: 1px solid #ccc;
+                          border-radius: 8px;
+                          position: relative;
+                          padding: 10px;
+                        "
+                      >
+                        <div
+                          style="
+                            position: absolute;
+                            top: -12px;
+                            left: 10px;
+                            background: #fff;
+                            padding: 0 5px;
+                          "
+                        >
+                          Web
+                        </div>
+                        <div style="display: flex; gap: 10px">
+                          <div style="flex: 1">
+                            <table
+                              style="
+                                width: 100%;
+                                border-collapse: collapse;
+                                height: 200px;
+                                font-size: 12px;
+                              "
+                            >
+                              <tbody id="webFields"></tbody>
+                            </table>
+                          </div>
+                          <div
+                            style="
+                              display: flex;
+                              flex-direction: column;
+                              justify-content: center;
+                              gap: 10px;
+                            "
+                          >
+                            <button
+                              onclick="moveFields('webFields', 'webSelectedFields')"
+                              id="moveLeft"
+                            >
+                              →
+                            </button>
+                            <button
+                              onclick="moveFields('webSelectedFields', 'webFields')"
+                              id="moveRight"
+                            >
+                              ←
+                            </button>
+                          </div>
+                          <div>
+                            <table
+                              style="
+                                width: 100%;
+                                border-collapse: collapse;
+                                display: block;
+                                max-height: 300px;
+                                overflow-y: auto;
+                              "
+                            >
+                              <thead>
+                                <tr>
+                                  <th>
+                                    <input
+                                      type="checkbox"
+                                      onclick="toggleAllCheckboxes(this, 'webSelectedFields')"
+                                    />
+                                  </th>
+                                  <th>Field</th>
+                                  <th>Acs Order</th>
+                                </tr>
+                              </thead>
+                              <tbody id="webSelectedFields"></tbody>
+                            </table>
+                          </div>
+                          <div
+                            style="
+                              display: flex;
+                              flex-direction: column;
+                              justify-content: center;
+                              gap: 10px;
+                            "
+                          >
+                            <button
+                              onclick="moveFieldUp('webSelectedFields')"
+                              id="moveUp"
+                            >
+                              ↑
+                            </button>
+                            <button
+                              onclick="moveFieldDown('webSelectedFields')"
+                              id="moveDown"
+                            >
+                              ↓
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                      <div
+                        style="
+                          flex: 1;
+                          border: 1px solid #ccc;
+                          border-radius: 8px;
+                          position: relative;
+                          padding: 10px;
+                        "
+                      >
+                        <div
+                          style="
+                            position: absolute;
+                            top: -12px;
+                            left: 10px;
+                            background: #fff;
+                            padding: 0 5px;
+                          "
+                        >
+                          Mobile
+                        </div>
+                        <div style="display: flex; gap: 10px">
+                          <div style="flex: 1">
+                            <table
+                              style="
+                                width: 100%;
+                                border-collapse: collapse;
+                                height: 200px;
+                                font-size: 12px;
+                              "
+                            >
+                              <tbody id="mobileFields"></tbody>
+                            </table>
+                          </div>
+                          <div
+                            style="
+                              display: flex;
+                              flex-direction: column;
+                              justify-content: center;
+                              gap: 10px;
+                            "
+                          >
+                            <button
+                              onclick="moveFields('mobileFields', 'mobileSelectedFields')"
+                              id="moveLeft"
+                            >
+                              →
+                            </button>
+                            <button
+                              onclick="moveFields('mobileSelectedFields', 'mobileFields')"
+                              id="moveRight"
+                            >
+                              ←
+                            </button>
+                          </div>
+                          <div>
+                            <table
+                              style="
+                                width: 100%;
+                                border-collapse: collapse;
+                                display: block;
+                                max-height: 300px;
+                                overflow-y: auto;
+                              "
+                            >
+                              <thead>
+                                <tr>
+                                  <th>
+                                    <input
+                                      type="checkbox"
+                                      onclick="toggleAllCheckboxes(this, 'mobileSelectedFields')"
+                                    />
+                                  </th>
+                                  <th>Field</th>
+                                  <th>Acs Order</th>
+                                </tr>
+                              </thead>
+                              <tbody id="mobileSelectedFields"></tbody>
+                            </table>
+                          </div>
+                          <div
+                            style="
+                              display: flex;
+                              flex-direction: column;
+                              justify-content: center;
+                              gap: 10px;
+                            "
+                          >
+                            <button
+                              onclick="moveFieldUp('mobileSelectedFields')"
+                              id="moveUp"
+                            >
+                              ↑
+                            </button>
+                            <button
+                              onclick="moveFieldDown('mobileSelectedFields')"
+                              id="moveDown"
+                            >
+                              ↓
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div
+                      style="
+                        display: flex;
+                        justify-content: flex-end;
+                        gap: 10px;
+                        margin-top: 20px;
+                      "
+                    >
+                      <button
+                        onclick="saveTemplate()"
+                        style="display: flex; align-items: center; gap: 5px"
+                        id="saveTemplateButton"
+                      >
+                        💾 Save
+                      </button>
+                      <button
+                        onclick="closeTemplateDialog()"
+                        style="display: flex; align-items: center; gap: 5px"
+                      >
+                        ❌ Close
+                      </button>
+                    </div>
+                  </div>
+                  <div id="search-main-div">
+                    <!-- Search Form (Initially Hidden) -->
+                    <div id="mainSearchForm">
+                      <!-- Tabs -->
+                      <!-- Tabs -->
+                      <div class="mainTabButtons">
+                        <button
+                          id="basicBtn"
+                          class="activeTab"
+                          onclick="showForm('basic')"
+                        >
+                          Basic
+                        </button>
+                        <button id="advancedBtn" onclick="showForm('advanced')">
+                          Advanced
+                        </button>
+                      </div>
+      
+                      <!-- Basic Form -->
+                      <form id="basicForm" class="mainFormContainer visibleForm">
+                        <div class="mainFormGrid">
+                          <input
+                            type="text"
+                            placeholder="Caller Phone No"
+                            name="callerPhoneNo"
+                          />
+                          <input
+                            type="email"
+                            placeholder="Contact Phone No"
+                            name="contactPhoneNumber"
+                          />
+                          <input
+                            type="text"
+                            placeholder="Call Type"
+                            name="callType"
+                          />
+                          <input
+                            type="text"
+                            onfocus="(this.type='date')"
+                            onblur="(this.type='text')"
+                            placeholder="Start Date"
+                            name="startTime"
+                          />
+                          <input
+                            type="text"
+                            onfocus="(this.type='date')"
+                            onblur="(this.type='text')"
+                            placeholder="End Date"
+                            name="endTime"
+                          />
+                          <input type="text" placeholder="Feedback" name="feedback" />
+                          <input
+                            type="text"
+                            placeholder="Caller Name"
+                            name="callerName"
+                          />
+                          <input
+                            type="text"
+                            placeholder="Contact Name"
+                            name="contactName"
+                          />
+                        </div>
+                      </form>
+      
+                      <!-- Advanced Form -->
+                      <form id="advancedForm" class="mainFormContainer">
+                        <!-- Match Options -->
+                        <div class="mainMatchOptions" id="mainMatchOptions">
+                          <label>
+                            Match all the following
+                            <input
+                              type="radio"
+                              name="match"
+                              value="AND"
+                              checked
+                              onclick="updateOperators('AND')"
+                          /></label>
+      
+                          <label>
+                            Match any of the following
+                            <input
+                              type="radio"
+                              name="match"
+                              value="OR"
+                              onclick="updateOperators('OR')"
+                          /></label>
+                        </div>
+      
+                        <!-- Advanced Fields Container -->
+                        <div id="advancedFields">
+                          <!-- Initial Row -->
+                          <div style="margin-bottom: 10px">
+                            <div class="mainAdvancedRow" id="mainAdvancedRow">
+                              <select
+                                style="visibility: hidden"
+                                class="logic-operator-dropdown-hidden"
+                              >
+                                <option>ADD</option>
+                              </select>
+                              <select
+                                class="fieldType"
+                                onchange="handleDateFieldChange(this)"
+                              >
+                                <option value="callerPhoneNo">Caller Phone No</option>
+                                <option value="contactPhoneNumber">
+                                  Contact Phone No
+                                </option>
+                                <option value="callType">Call Type</option>
+                                <option value="startTime">Start Date</option>
+                                <option value="endTime">End Date</option>
+                                <option value="contactName">Contact Name</option>
+                              </select>
+                              <select
+                                class="conditionSelect"
+                                onchange="handleConditionChange(this)"
+                              >
+                                <option value="equals">is</option>
+                                <option value="notEquals">is not</option>
+                                <option value="beginsWith">begins with</option>
+                                <option value="endsWith">ends with</option>
+                                <option value="contains">contains</option>
+                                <option value="noContains">not contains</option>
+                                <option value="isEmpty">is empty</option>
+                                <option value="isNotEmpty">is not empty</option>
+                              </select>
+                              <input
+                                type="text"
+                                class="valueInput"
+                                style="visibility: visible"
+                                id="advancedValue"
+                              />
+                            </div>
+                          </div>
+                          <!-- Action Buttons -->
+                          <div class="mainActionButtons">
+                            <button onclick="addRow()" type="button">More</button>
+                            <button
+                              onclick="removeRow()"
+                              type="button"
+                              style="display: none"
+                              id="fewerButton"
+                            >
+                              Fewer
+                            </button>
+                          </div>
+                        </div>
+                      </form>
+      
+                      <!-- Footer Buttons -->
+                      <div class="mainButtonsContainer">
+                        <button class="generateBtn" onclick="searchRecords(event)">
+                          Generate
+                        </button>
+                        <button onclick="clearForm()">Clear</button>
+                        <button id="cancelsearch" onclick="cancelSearch()">
+                          Cancel Search
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+      
+                <div
+                  class="filter-bar flex flex-wrap items-center justify-between gap-4 mb-4"
+                >
+                  <label class="flex items-center gap-2 text-gray-700">
+                    Records per page:
+                    <select id="recordsPerPage" class="input-field">
+                      <option value="10">10</option>
+                      <option value="25">25</option>
+                      <option value="50" selected>50</option>
+                      <option value="100">100</option>
+                      <option value="250">250</option>
+                      <option value="500">500</option>
+                      <option value="1000">1000</option>
+                    </select>
+                  </label>
+                  <div class="pagination-controls flex items-center gap-2">
+                    <button class="pagination-button" onclick="previousPage()">
+                      «
+                    </button>
+                    <span id="pagination-info" class="px-2 text-gray-700"
+                      >0-0 / 0</span
+                    >
+                    <button class="pagination-button" onclick="nextPage()">»</button>
+                    <button
+                      class="bg-gray-200 text-gray-700 px-3 py-1 rounded-md hover:bg-gray-300 transition-colors duration-200 flex items-center"
+                      onclick="refreshLog()"
+                    >
+                      Refresh
+                    </button>
+                  </div>
+                  <div class="template-actions flex items-center gap-2">
+                    <select id="templateDropdown" class="input-field">
+                      <option value="78">Active Users</option>
+                    </select>
+                    <button
+                      onclick="addTemplate()"
+                      title="Add Template"
+                      class="text-gray-600 hover:text-gray-900 text-xl"
+                      style="background: none; border: none; cursor: pointer"
+                    >
+                      ➕
+                    </button>
+                    <button
+                      onclick="editTemplate()"
+                      title="Edit Template"
+                      class="text-gray-600 hover:text-gray-900 text-xl"
+                      style="background: none; border: none; cursor: pointer"
+                    >
+                      ✏️
+                    </button>
+                    <button
+                      onclick="copyTemplate()"
+                      title="Copy Template"
+                      class="text-gray-600 hover:text-gray-900 text-xl"
+                      style="background: none; border: none; cursor: pointer"
+                    >
+                      📋
+                    </button>
+                    <button
+                      onclick="deleteTemplate()"
+                      title="Delete Template"
+                      class="text-gray-600 hover:text-gray-900 text-xl"
+                      style="background: none; border: none; cursor: pointer"
+                      id="deleteTemplateButton"
+                    >
+                      🗑️
+                    </button>
+                  </div>
+                </div>
+                <div class="overflow-x-auto">
+                  <table
+                    class="min-w-full bg-white border border-gray-200 rounded-lg"
+                  >
+                    <thead>
+                      <tr
+                        class="bg-gray-100 text-left text-gray-600 uppercase text-sm leading-normal"
+                      >
+                        <th class="py-3 px-4 text-left"></th>
+                        <th class="py-3 px-4 text-left">RECEIVED DATE</th>
+                        <th class="py-3 px-4 text-left">STATUS</th>
+                        <th class="py-3 px-4 text-left">LEAD GEN ID</th>
+                        <th class="py-3 px-4 text-left">FAILED REASON</th>
+                      </tr>
+                    </thead>
+                    <tbody class="text-gray-700 text-sm" id="logTableBody">
+      
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+        </div>
+    </div>
+
+    <script>
+         // Placeholder for other functions or global variables
+      let currentPage = 0;
+      let totalPages = 0;
+      let templatesArray = []; // To store fetched templates
+      const allFields = [
+        {
+          value: "accountInfo",
+          label: "Account Info",
+          type: "text",
+          visible: true,
+          searchId: "accountInfo",
+          searchMode: "all",
+        },
+        {
+          value: "leadId",
+          label: "Lead Id",
+          type: "text",
+          visible: true,
+          searchId: "leadId",
+          searchMode: "all",
+        },
+        {
+          value: "leadData",
+          label: "Content",
+          type: "text",
+          visible: true,
+          searchId: "leadData",
+          searchMode: "all",
+        },
+        {
+          value: "failedReason",
+          label: "Failed Reason",
+          type: "text",
+          visible: true,
+          searchId: "failedReason",
+          searchMode: "all",
+        },{
+          value: "leadCreatedTime",
+          label: "Lead Created Time",
+          type: "datetime",
+          visible: true,
+          searchId: "leadCreatedTime",
+          searchMode: "all",
+        },{
+          value: "leadUpdatedTime",
+          label: "Lead Updated Time",
+          type: "datetime",
+          visible: true,
+          searchId: "leadUpdatedTime",
+          searchMode: "all",
+        },
+        
+      ];
+
+      const dateFields = [];
+
+      const dateTimeFields = ["leadCreatedTime","leadUpdatedTime"];
+
+      function populateLeadFilterDropdown(templates) {
+        const dropdown = document.getElementById("templateDropdown");
+        dropdown.innerHTML = ""; // Clear existing options
+
+        templates.forEach((template) => {
+          const option = document.createElement("option");
+          option.value = template.templateId;
+          option.textContent = template.name;
+          dropdown.appendChild(option);
+        });
+        const storedTemplateId = localStorage.getItem("selectedTemplateId");
+        if (
+          storedTemplateId &&
+          templates.some(
+            (template) => template.templateId === parseInt(storedTemplateId)
+          )
+        ) {
+          dropdown.value = storedTemplateId; // Set default value from localStorage
+        } else if (templates.length > 0) {
+          dropdown.value = templates[0].templateId; // Set default value to the first template
+          localStorage.setItem("selectedTemplateId", templates[0].templateId); // Store the first template ID in localStorage
+        }
+        //   dropdown.value = templates[0].id; // Set default value to the first template
+      }
+
+      // Function to activate tabs and show/hide views
+      function activateTabAndShowView(tabButton, viewDiv) {
+        document
+          .querySelectorAll(".tab-button")
+          .forEach((btn) => btn.classList.remove("active"));
+        document
+          .querySelectorAll("#contentArea > div")
+          .forEach((div) => div.classList.add("hidden")); // Hide all direct children of contentArea
+        tabButton?.classList.add("active");
+        viewDiv.classList.remove("hidden");
+        goBackBtn.classList.add("hidden"); // Hide go back by default on tab switch
+        // When switching to View Log, ensure addTemplateDiv is hidden by default
+        if (viewDiv.id === "viewLogView") {
+          const addTemplateDiv = document.getElementById("addTemplateDiv");
+          if (addTemplateDiv) {
+            addTemplateDiv.style.display = "none";
+          }
+        }
+      }
+
+      function searchRecords(event) {
+        event.preventDefault();
+        const activeForm = document.querySelector(".activeTab").id;
+        if (activeForm === "basicBtn") {
+          basicRecordsSearch();
+        } else if (activeForm === "advancedBtn") {
+          const recordsPerPage = document.getElementById("recordsPerPage");
+          fetchRecords(currentPage, recordsPerPage.value,getAdvancedSearchFormRows());
+        }
+      }
+
+      function basicRecordsSearch() {
+        const basicForm = document.getElementById("basicForm");
+        const inputs = basicForm.querySelectorAll("input, select, textarea");
+        const queryParams = new URLSearchParams();
+        const recordsPerPage = document.getElementById("recordsPerPage");
+        let pageSize = parseInt(recordsPerPage ? recordsPerPage.value : 50);
+        const searchCriteriaList = {criteriaList:[],operations:[]}
+        inputs.forEach((input,index) => {
+          if (input.name && input.value.trim() !== "") {
+            queryParams.append(input.name, input.value.trim());
+            searchCriteriaList.criteriaList.push({
+              key:input.name,
+              value:input.value.trim(),
+              operation:"equals"
+            })
+            if(index>0){
+              searchCriteriaList.operations.add("AND");
+            }
+          }
+        });
+        fetchRecords(currentPage, recordsPerPage.value, searchCriteriaList);
+      }
+
+      // Placeholder for fetchRecords - this needs to be implemented based on actual API
+      async function fetchRecords(page = 1, size = 50, filters = {}) {
+        console.log("Fetching records...", { page, size, filters });
+        const recordsPerPageSelect = document.getElementById("recordsPerPage");
+        const recordsPerPage = recordsPerPageSelect
+          ? recordsPerPageSelect.value
+          : 50;
+        let url = `/api/facebook-lead-logs/search?page=${page}&size=${recordsPerPage}`;
+        if (Object.keys(filters).length > 0) {
+          // In a real application, you'd serialize filters into query parameters
+          // For this example, we'll just log them.
+          console.log("Applying filters:", filters);
+          // Example of how you might add them to the URL for a GET request:
+          // url += `&criteriaList=${encodeURIComponent(JSON.stringify(filters.criteriaList))}`;
+          // url += `&operations=${encodeURIComponent(JSON.stringify(filters.operations))}`;
+        }
+        // Mock API call
+        try {
+          const response = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body:
+              Object.keys(filters).length > 0
+                ? JSON.stringify(filters)
+                : undefined,
+          });
+          const data = await response.json();
+          totalPages = data.totalPages; // Assuming API returns total pages
+          const startIndex =
+            data.pageable.pageNumber * data.pageable.pageSize + 1;
+          let endIndex = startIndex + data.content.length - 1;
+          if (endIndex > data.totalElements) {
+            endIndex = data.totalElements;
+          }
+          const paginationInfo = document.getElementById("pagination-info");
+          paginationInfo.innerHTML = `${startIndex} - ${endIndex} / ${data.totalElements}`;
+          renderTable(data.content);
+        } catch (error) {
+          console.error("Error fetching records:", error);
+        }
+      }
+
+      function renderTable(data) {
+        const logTableBody = document.querySelector("#logTableBody");
+        logTableBody.innerHTML = ""; // Clear existing rows
+
+        data.forEach((record) => {
+          const row = document.createElement("tr");
+          row.classList.add("border-b", "border-gray-200", "hover:bg-gray-50");
+
+          const date = new Date(record.createdAt);
+          const formattedDate = date.toLocaleDateString("en-GB", {
+            day: "2-digit",
+            month: "short",
+            year: "numeric",
+          });
+          const formattedTime = date.toLocaleTimeString("en-US", {
+            hour: "2-digit",
+            minute: "2-digit",
+            hour12: true,
+          });
+
+          row.innerHTML = `
+                <td class="py-3 px-4">
+                    <input type="checkbox" class="form-checkbox h-4 w-4 text-green-600 rounded" />
+                </td>
+                <td class="py-3 px-4">${formattedDate}<br />${formattedTime}</td>
+                <td class="py-3 px-4">${record.status}</td>
+                <td class="py-3 px-4">${record.webHookId}</td>
+                <td class="py-3 px-4">${record.failedReason}</td>
+            `;
+          logTableBody.appendChild(row);
+        });
+      }
+
+      // Placeholder for refreshLog function
+      function refreshLog() {
+        console.log("Refreshing log...");
+        fetchRecords(
+          currentPage,
+          document.getElementById("recordsPerPage").value
+        );
+      }
+
+      // Placeholder for previousPage function
+      function previousPage() {
+        console.log("Previous page clicked.");
+        if (currentPage > 1) {
+          currentPage--;
+          fetchRecords(
+            currentPage,
+            document.getElementById("recordsPerPage").value,
+            getAdvancedFilters()
+          );
+        }
+      }
+
+      // Placeholder for nextPage function
+      function nextPage() {
+        console.log("Next page clicked.");
+        // In a real app, you'd check against totalPages from the API
+        if (currentPage < totalPages) {
+          currentPage++;
+          fetchRecords(
+            currentPage,
+            document.getElementById("recordsPerPage").value,
+            getAdvancedFilters()
+          );
+        }
+      }
+
+      // Placeholder for getAdvancedFilters function
+      function getAdvancedFilters() {
+        const rows = document.querySelectorAll(".mainAdvancedRow");
+        const conjunctions = [];
+        const searchCriteria = [];
+        rows.forEach((row, index) => {
+          const key = row.querySelector(".fieldType").value;
+          let operation = row.querySelector(".conditionSelect").value;
+          let value = row.querySelector(".valueInput").value;
+
+          if (dateFields.includes(key) || dateTimeFields.includes(key)) {
+            const dateCondition = row.querySelector(".dateCondition").value;
+            if (dateCondition === "Custom") {
+              value = JSON.stringify({
+                startDate:
+                  row
+                    .querySelector("#customDateInputs")
+                    .querySelector(`#${key}startDate`).value +
+                  (dateFields.includes(key) ? "T00:00" : ""),
+                endDate:
+                  row
+                    .querySelector("#customDateInputs")
+                    .querySelector(`#${key}endDate`).value +
+                  (dateFields.includes(key) ? "T23:59" : ""),
+              });
+            } else {
+              value = dateCondition;
+            }
+            operation = dateFields.includes(key) ? "date" : "dateTime";
+          }
+
+          if (key && operation && value) {
+            searchCriteria.push({ key, operation, value });
+          } else if (
+            (operation === "isEmpty" ||
+              operation === "isNotEmpty" ||
+              operation === "isCurrentUser" ||
+              operation === "isNotCurrentUser") &&
+            key &&
+            operation
+          ) {
+            searchCriteria.push({ key, operation });
+          }
+
+          if (index > 0) {
+            const conjunction = row.querySelector(
+              ".logic-operator-dropdown"
+            ).value;
+            if (conjunction) {
+              conjunctions.push(conjunction);
+            }
+          }
+        });
+
+        return {
+          criteriaList: searchCriteria,
+          operations: conjunctions,
+        };
+      }
+
+      function addTemplate() {
+        const addTemplateDiv = document.getElementById("addTemplateDiv");
+
+        if (addTemplateDiv) {
+          //closeSearch();
+          showAdvancedSearch();
+          // document.querySelector('#basicBtn').disabled= true;
+          addTemplateDiv.style.display = "block";
+          const templateNameInput = document.getElementById("templateName");
+          templateNameInput.value = "";
+          const webSelectedFields =
+            document.getElementById("webSelectedFields");
+          const mobileSelectedFields = document.getElementById(
+            "mobileSelectedFields"
+          );
+          const webFields = document.getElementById("webFields");
+          const mobileFields = document.getElementById("mobileFields");
+
+          if (
+            webSelectedFields &&
+            mobileSelectedFields &&
+            webFields &&
+            mobileFields
+          ) {
+            // Clear selected fields
+            webSelectedFields.innerHTML = "";
+            mobileSelectedFields.innerHTML = "";
+
+            // Add all fields back to the left panel
+            webFields.innerHTML = "";
+            mobileFields.innerHTML = "";
+
+            allFields.forEach((field) => {
+              const row = document.createElement("tr");
+              row.innerHTML = `
+                      <td style="padding: 5px;"><input type="checkbox" value="${field.name}" /></td>
+                      <td style="padding: 5px;">${field.label}</td>
+                  `;
+              webFields.appendChild(row);
+
+              const mobileRow = row.cloneNode(true);
+              mobileFields.appendChild(mobileRow);
+            });
+          }
+        } else {
+          console.error("Add Template Div not found in the DOM");
+        }
+      }
+
+      function showAdvancedSearch(searchCriteriaList) {
+        removeExtraAdvancedRows();
+        const basicForm = document.getElementById("basicForm");
+        const advancedForm = document.getElementById("advancedForm");
+        const basicBtn = document.getElementById("basicBtn");
+        const advancedBtn = document.getElementById("advancedBtn");
+
+        if (basicForm) basicForm.style.display = "none";
+        if (advancedForm) advancedForm.style.display = "block";
+        if (basicBtn) basicBtn.style.display = "none";
+        if (advancedBtn) advancedBtn.style.display = "none";
+        if (
+          searchCriteriaList &&
+          searchCriteriaList.criteriaList &&
+          searchCriteriaList.operations
+        ) {
+          populateAdvancedFormRows(searchCriteriaList);
+        }
+        document.querySelector("#mainSearchForm").style.display = "block";
+      }
+      function removeExtraAdvancedRows() {
+        const advancedForm = document.getElementById("advancedForm");
+        const mainAdvancedRow = document.getElementById("mainAdvancedRow");
+        const advancedFormRows =
+          advancedForm.querySelectorAll(".mainAdvancedRow");
+        advancedFormRows.forEach((row) => {
+          if (row !== mainAdvancedRow) {
+            row.remove();
+          }
+        });
+        const fewerButton = document.querySelector("#fewerButton");
+        if (fewerButton) {
+          fewerButton.style.display = "none";
+        }
+      }
+      function moveFields(moveFrom, moveTo) {
+        if (
+          moveFrom === "webFields" ||
+          moveFrom === "mobileFields" ||
+          moveFrom === "editWebFields" ||
+          moveFrom === "editMobileFields"
+        ) {
+          const fromTbody = document.getElementById(moveFrom);
+          const toTbody = document.getElementById(
+            moveFrom === "webFields"
+              ? "webSelectedFields"
+              : "mobileSelectedFields"
+          );
+
+          if (!fromTbody || !toTbody) {
+            console.error("Source or destination table not found in the DOM");
+            return;
+          }
+
+          const selectedRows = Array.from(
+            fromTbody.querySelectorAll("tr input[type='checkbox']:checked")
+          ).map((checkbox) => checkbox.closest("tr"));
+
+          selectedRows.forEach((row) => {
+            const newRow = row.cloneNode(true);
+            const sortDropdown = document.createElement("select");
+            sortDropdown.classList.add("sort-dropdown");
+            const ascOption = document.createElement("option");
+            ascOption.value = "ASC";
+            ascOption.textContent = "ASC";
+            const descOption = document.createElement("option");
+            descOption.value = "DESC";
+            descOption.textContent = "DESC";
+            //   sortDropdown.style.width = "80%";
+            //   sortDropdown.style.border = "1px solid #ccc";
+            //   sortDropdown.style.margin = "10px auto";
+            //   sortDropdown.style.display = "block";
+            //   sortDropdown.style.textAlign = "center";
+            //   sortDropdown.style.appearance = "none";
+            //   sortDropdown.style.background = "none";
+            sortDropdown.appendChild(ascOption);
+            sortDropdown.appendChild(descOption);
+            const sortDropdownCell = document.createElement("td");
+            sortDropdownCell.appendChild(sortDropdown);
+            newRow.appendChild(sortDropdownCell);
+            // newRow.appendChild(sortDropdown);
+            const checkbox = newRow.querySelector("input[type='checkbox']");
+            if (checkbox) {
+              checkbox.checked = false;
+            }
+            toTbody.appendChild(newRow);
+            row.remove();
+          });
+        } else if (
+          moveFrom === "webSelectedFields" ||
+          moveFrom === "mobileSelectedFields" ||
+          moveFrom === "editWebSelectedFields" ||
+          moveFrom === "editMobileSelectedFields"
+        ) {
+          const fromTbody = document.getElementById(moveFrom);
+          const toTbody = document.getElementById(
+            moveFrom === "webSelectedFields" ? "webFields" : "mobileFields"
+          );
+
+          if (!fromTbody || !toTbody) {
+            console.error("Source or destination table not found in the DOM");
+            return;
+          }
+
+          const selectedRows = Array.from(
+            fromTbody.querySelectorAll("tr input[type='checkbox']:checked")
+          ).map((checkbox) => checkbox.closest("tr"));
+
+          selectedRows.forEach((row) => {
+            const newRow = row.cloneNode(true);
+            const sortDropdownCell = newRow.querySelector("td:last-child");
+            if (sortDropdownCell) {
+              sortDropdownCell.remove();
+            }
+            const checkbox = newRow.querySelector("input[type='checkbox']");
+            if (checkbox) {
+              checkbox.checked = false;
+            }
+            toTbody.appendChild(newRow);
+            row.remove();
+          });
+        } else {
+          console.error("Invalid moveFrom value");
+        }
+      }
+
+      function saveTemplate() {
+        let url = "/api/template/add";
+        const saveButton = document.getElementById("saveTemplateButton");
+        if (saveButton && saveButton.getAttribute("data-mode") === "edit") {
+          const templateDropdown = document.getElementById("templateDropdown");
+          if (templateDropdown) {
+            const templateId = templateDropdown.value;
+            url = `/api/template/edit/${templateId}`;
+          }
+        }
+        const templateName = document.getElementById("templateName").value;
+        const webSelectedFields = document
+          .getElementById("webSelectedFields")
+          .querySelectorAll("tr");
+        const mobileSelectedFields = document
+          .getElementById("mobileSelectedFields")
+          .querySelectorAll("tr");
+
+        const isPrivate = document.getElementById("templateVisibility").checked;
+
+        const webFields = Array.from(webSelectedFields).map((row) => {
+          return {
+            fieldName: row.querySelector("td:nth-child(2)").textContent,
+            fieldId: row.querySelector("input[type='checkbox']").value,
+            sortOrder: row.querySelector(".sort-dropdown").value,
+          };
+        });
+
+        const mobileFields = Array.from(mobileSelectedFields).map((row) => {
+          return {
+            fieldName: row.querySelector("td:nth-child(2)").textContent,
+            fieldId: row.querySelector("input[type='checkbox']").value,
+            sortOrder: row.querySelector(".sort-dropdown").value,
+          };
+        });
+
+        const templateData = {
+          name: templateName,
+          webFields: JSON.stringify(webFields),
+          mobileFields: JSON.stringify(mobileFields),
+          searchCriteriaList: JSON.stringify(getAdvancedSearchFormRows()),
+          userId: "Admin_User",
+          privateTemplate: isPrivate,
+          pageId: "facebook_lead_log",
+        };
+
+        fetch(url, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(templateData),
+        })
+          .then((response) => response.text())
+          .then((data) => {
+            alert("Template saved successfully!");
+            location.reload();
+          })
+          .catch((error) => {
+            console.error("Error saving template:", error);
+            alert("Error saving template. Please try again.");
+          });
+      }
+
+      function populateAdvancedFormFields() {
+        const fieldTypeDropdown = document.querySelector(".fieldType");
+        if (fieldTypeDropdown) {
+          fieldTypeDropdown.innerHTML = ""; // Clear existing options
+          allFields.forEach((field) => {
+            if (
+              field.visible === false ||
+              field.searchMode === "basic" ||
+              field.searchMode === "none" ||
+              !field.searchMode
+            ) {
+              return; // Skip rendering if the field is not visible
+            }
+            const option = document.createElement("option");
+            option.value = field.searchId;
+            option.textContent = field.label;
+            fieldTypeDropdown.appendChild(option);
+          });
+        }
+      }
+      function populateBasicFormFields() {
+        const basicFormGrid = document.querySelector(
+          "#basicForm .mainFormGrid"
+        );
+        if (!basicFormGrid) {
+          console.error("Basic form grid not found in the DOM");
+          return;
+        }
+
+        basicFormGrid.innerHTML = ""; // Clear existing fields
+
+        allFields.forEach((field) => {
+          if (
+            field.visible === false ||
+            field.searchMode === "advanced" ||
+            field.searchMode === "none" ||
+            !field.searchMode
+          ) {
+            return; // Skip rendering if the field is not visible or not for basic search
+          }
+
+          const fieldWrapper = document.createElement("div");
+          fieldWrapper.classList.add("form-group");
+
+          const label = document.createElement("label");
+          label.textContent = field.label;
+          label.setAttribute("for", field.name);
+          fieldWrapper.appendChild(label);
+
+          let inputElement;
+
+          switch (field.type) {
+            case "text":
+            case "email":
+            case "number":
+            case "date":
+              inputElement = document.createElement("input");
+              inputElement.type = field.type;
+              break;
+
+            case "textarea":
+              inputElement = document.createElement("textarea");
+              break;
+
+            case "select":
+              inputElement = document.createElement("select");
+              if (field.options) {
+                field.options.split(" | ").forEach((option) => {
+                  const optionElement = document.createElement("option");
+                  optionElement.value = option;
+                  optionElement.textContent = option;
+                  inputElement.appendChild(optionElement);
+                });
+              }
+              break;
+
+            case "checkbox":
+              inputElement = document.createElement("input");
+              inputElement.type = "checkbox";
+              break;
+
+            case "radio":
+              inputElement = document.createElement("div");
+              if (field.options && Array.isArray(field.options)) {
+                field.options.forEach((option) => {
+                  const radioWrapper = document.createElement("div");
+                  const radioInput = document.createElement("input");
+                  radioInput.type = "radio";
+                  radioInput.name = field.name;
+                  radioInput.value = option.value;
+
+                  const radioLabel = document.createElement("label");
+                  radioLabel.textContent = option.label;
+
+                  radioWrapper.appendChild(radioInput);
+                  radioWrapper.appendChild(radioLabel);
+                  inputElement.appendChild(radioWrapper);
+                });
+              }
+              break;
+
+            default:
+              inputElement = document.createElement("input");
+              inputElement.type = "text"; // Default to text input if type is unknown
+              break;
+          }
+
+          if (inputElement) {
+            if (
+              field.type !== "number" &&
+              field.type !== "date" &&
+              field.type !== "dateTime" &&
+              field.type !== "select"
+            ) {
+              inputElement.addEventListener(
+                "input",
+                debounce((event) => {
+                  const inputValue = event.target.value;
+                  if (inputValue.trim() !== "") {
+                    fetch(
+                      `/api/fieldSearch/WebhookLog/${field.searchId}/${inputValue}`
+                    )
+                      .then((response) => response.json())
+                      .then((data) => {
+                        console.log("Search results:", data);
+                        // Create a dropdown to display search results
+                        const dropdown = document.createElement("ul");
+                        dropdown.classList.add("search-results-dropdown");
+
+                        // Populate the dropdown with search results
+                        data.forEach((item) => {
+                          const listItem = document.createElement("li");
+                          listItem.textContent = item; // Adjust based on your data structure
+                          listItem.addEventListener("click", () => {
+                            inputElement.value = item; // Populate the input field with the selected value
+                            dropdown.remove(); // Remove the dropdown after selection
+                          });
+                          dropdown.appendChild(listItem);
+                        });
+                        // Position the dropdown near the input field
+                        dropdown.style.position = "absolute";
+                        dropdown.style.top = `${
+                          inputElement.offsetTop + inputElement.offsetHeight
+                        }px`;
+                        dropdown.style.left = `${inputElement.offsetLeft}px`;
+                        dropdown.style.zIndex = "1000";
+                        dropdown.style.backgroundColor = "#fff";
+                        dropdown.style.border = "1px solid #ccc";
+                        dropdown.style.boxShadow =
+                          "0 4px 6px rgba(0, 0, 0, 0.1)";
+                        dropdown.style.padding = "5px";
+                        dropdown.style.listStyle = "none";
+                        dropdown.style.maxHeight = "150px";
+                        dropdown.style.overflowY = "auto";
+                        dropdown.style.width = `${inputElement.offsetWidth}px`;
+
+                        // Close the dropdown if clicked outside
+                        document.addEventListener("click", (event) => {
+                          if (
+                            !dropdown.contains(event.target) &&
+                            event.target !== inputElement
+                          ) {
+                            dropdown.remove();
+                          }
+                        });
+                        // Remove any existing dropdown and append the new one
+                        const existingDropdown =
+                          inputElement.parentNode.querySelector(
+                            ".search-results-dropdown"
+                          );
+                        if (existingDropdown) {
+                          existingDropdown.remove();
+                        }
+                        inputElement.parentNode.appendChild(dropdown);
+                      })
+                      .catch((error) =>
+                        console.error("Error fetching field search:", error)
+                      );
+                  }
+                }, 3000)
+              ); // Adjust debounce delay as needed
+            }
+
+            // Debounce function
+            function debounce(func, delay) {
+              let timeout;
+              return function (...args) {
+                clearTimeout(timeout);
+                timeout = setTimeout(() => func.apply(this, args), delay);
+              };
+            }
+            inputElement.id = field.name;
+            inputElement.name = field.searchId;
+            fieldWrapper.appendChild(inputElement);
+          }
+
+          basicFormGrid.appendChild(fieldWrapper);
+        });
+      }
+
+      handleDateFieldChange = function (selectElem) {
+        const conditionDropdown = selectElem.nextElementSibling;
+        const valueInput = conditionDropdown.nextElementSibling;
+        const mainAdvancedRow = valueInput.closest(".mainAdvancedRow");
+        // Check if the selected field is a date-related field
+        if (
+          dateFields.includes(selectElem.value) ||
+          dateTimeFields.includes(selectElem.value)
+        ) {
+          // Hide the condition dropdown
+          if (mainAdvancedRow.querySelector(".dateCondition")) {
+            mainAdvancedRow.querySelector(".dateCondition").value = "Today";
+            handleDateConditionChange({
+              target: mainAdvancedRow.querySelector(".dateCondition"),
+            });
+            return;
+          }
+          conditionDropdown.style.display = "none";
+          valueInput.style.display = "none";
+          // Change valueInput type to select and populate it with options
+          const dateCondition = document.createElement("select");
+          dateCondition.classList.add("conditionSelect");
+          dateCondition.id = "advancedValue";
+          dateCondition.classList.add("dateCondition");
+          dateCondition.innerHTML = `
+        <option value="Custom">Custom</option>
+        <option value="Today" selected>Today</option>
+        <option value="Yesterday">Yesterday</option>
+        <option value="Tomorrow">Tomorrow</option>
+        <option value="Last_Week">Last Week</option>
+        <option value="Current_Week">Current week</option>
+        <option value="Next_Week">Next Week</option>
+        <option value="Last_Month">Last Month</option>
+        <option value="Current_Month">Current Month</option>
+        <option value="Next_Month">Next Month</option>
+        <option value="Last_7_Days">Last 7 Days</option>
+        <option value="Next_7_Days">Next 7 Days</option>
+        <option value="Last_30_Days">Last 30 Days</option>
+        <option value="Next_30_Days">Next 30 Days</option>
+        <option value="Last_60_Days">Last 60 Days</option>
+        <option value="Next_60_Days">Next 60 Days</option>
+        <option value="Last_90_Days">Last 90 Days</option>
+        <option value="Next_90_Days">Next 90 Days</option>
+        <option value="1_Quarter">1 Quarter</option>
+        <option value="2_Quarter">2 Quarter</option>
+        <option value="3_Quarter">3 Quarter</option>
+        <option value="4_Quarter">4 Quarter</option>
+        <option value="Last_Quarter">Last Quarter</option>
+        <option value="Current_Quarter">Current Quarter</option>
+        <option value="Next_Quarter">Next Quarter</option>
+        <option value="Current_Year">Current Year</option>
+        <option value="Next_Year">Next Year</option>
+        <option value="Last_Year">Last Year</option>
+        <option value="QTD">QTD(Quarter Start Till Date)</option>
+        <option value="MTD">MTD(Month start to till date)</option>
+        <option value="YTD">YTD(Start of year to till date)</option>
+        <option value="Date_is_not_empty">Date is not empty</option>
+        <option value="Date_is_empty">Date is empty</option>
+    `;
+          mainAdvancedRow.appendChild(dateCondition);
+          dateCondition.addEventListener("change", function (e) {
+            handleDateConditionChange(e);
+          });
+
+          function handleDateConditionChange(e) {
+            const selectedCondition = e.target.value;
+            if (selectedCondition === "Custom") {
+              const customDateInputs = document.createElement("div");
+              customDateInputs.id = "customDateInputs";
+              customDateInputs.innerHTML = `
+      <label for=${
+        selectElem.value + "startDate"
+      } class="custom-date-input">Start Date:</label>
+      <input type=${
+        dateTimeFields.includes(selectElem.value) ? "datetime-local" : "date"
+      } class="custom-date-input" placeholder="Start Date" id=${
+                selectElem.value + "startDate"
+              } />
+      <label for=${
+        selectElem.value + "endDate"
+      } class="custom-date-input">End Date:</label>
+      <input type=${
+        dateTimeFields.includes(selectElem.value) ? "datetime-local" : "date"
+      } class="custom-date-input" placeholder="End Date" id=${
+                selectElem.value + "endDate"
+              } />
+    `;
+              if (mainAdvancedRow) {
+                mainAdvancedRow.appendChild(customDateInputs);
+              }
+            } else {
+              // Remove custom date inputs if they exist
+              const customDateInputs =
+                mainAdvancedRow.querySelector("#customDateInputs");
+              if (customDateInputs) customDateInputs.remove();
+            }
+          }
+        } else {
+          // Restore default condition options
+          conditionDropdown.style.display = "block"; // Show the condition dropdown
+          valueInput.style.display = "block"; // Show the value input
+          conditionDropdown.innerHTML = `
+                <option value="equals">is</option>
+                  <option value="notEquals">is not</option>
+                  <option value="beginsWith">begins with</option>
+                  <option value="endsWith">ends with</option>
+                  <option value="contains">contains</option>
+                  <option value="noContains">not contains</option>
+                  <option value="isEmpty">is empty</option>
+                  <option value="isNotEmpty">is not empty</option>
+            `;
+          conditionDropdown.innerHTML =
+            conditionDropdown.innerHTML +
+            `${
+              selectElem.value === "leadOwner"
+                ? `<option value="isCurrentUser">is current user</option>
+      <option value="isNotCurrentUser">is not current user</option>
+      <option value="reportsTo">reports to</option>`
+                : ""
+            }`;
+          valueInput.type = "text"; // Change input type back to text
+          mainAdvancedRow
+            .querySelectorAll(".custom-date-input")
+            .forEach((input) => {
+              input.remove(); // Remove custom date inputs if they exist
+            });
+          mainAdvancedRow
+            .querySelectorAll(".dateCondition")
+            .forEach((select) => {
+              select.remove(); // Remove date condition select if it exists
+            });
+          handleConditionChange(conditionDropdown);
+        }
+
+        // Call handleConditionChange to hide/show input based on current condition.
+      };
+
+      // NEW: Define handleConditionChange globally
+      function handleConditionChange(conditionSelect) {
+        // Find the parent row
+        const row = conditionSelect.closest(".mainAdvancedRow");
+
+        // Ensure the row was found
+        if (!row) {
+          console.error("Could not find parent row for conditionSelect");
+          return;
+        }
+
+        // Find the valueInput within the row
+        const valueInput = row.querySelector(".valueInput");
+
+        // Ensure the valueInput was found
+        if (!valueInput) {
+          console.error("Could not find valueInput in the row");
+          return;
+        }
+
+        const selectedCondition = conditionSelect.value;
+        console.log("14. Selected condition:", selectedCondition);
+
+        if (
+          selectedCondition === "isEmpty" ||
+          selectedCondition === "isNotEmpty" ||
+          selectedCondition === "isCurrentUser" ||
+          selectedCondition === "isNotCurrentUser"
+        ) {
+          valueInput.style.display = "none"; // Hide input for these conditions
+        } else {
+          valueInput.style.display = "block"; // Show input for other conditions
+        }
+      }
+
+      function populateAdvancedFormRows(searchCriteriaList) {
+        const advancedForm = document.getElementById("advancedForm");
+        const mainAdvancedRow = document.getElementById("mainAdvancedRow");
+
+        searchCriteriaList.criteriaList.forEach((criteria, index) => {
+          const newRow = mainAdvancedRow.cloneNode(true);
+          newRow.style.display = "block";
+
+          // Set field type and value
+          const fieldTypeSelect = newRow.querySelector(".fieldType");
+          fieldTypeSelect.value = criteria.key;
+          fieldTypeSelect.innerText = criteria.fieldName;
+
+          // Handle condition and value input
+          const conditionSelect = newRow.querySelector(".conditionSelect");
+          const valueInput = newRow.querySelector(".valueInput");
+
+          if (
+            criteria.operation === "date" ||
+            criteria.operation === "dateTime"
+          ) {
+            // Replace conditionSelect with dateCondition dropdown
+            const dateCondition = document.createElement("select");
+            dateCondition.classList.add("conditionSelect", "dateCondition");
+            dateCondition.innerHTML = `
+      <option value="Custom">Custom</option>
+      <option value="Today" selected>Today</option>
+      <option value="Yesterday">Yesterday</option>
+      <option value="Tomorrow">Tomorrow</option>
+      <option value="Last_Week">Last Week</option>
+      <option value="Current_Week">Current week</option>
+      <option value="Next_Week">Next Week</option>
+      <option value="Last_Month">Last Month</option>
+      <option value="Current_Month">Current Month</option>
+      <option value="Next_Month">Next Month</option>
+      <option value="Last_7_Days">Last 7 Days</option>
+      <option value="Next_7_Days">Next 7 Days</option>
+      <option value="Last_30_Days">Last 30 Days</option>
+      <option value="Next_30_Days">Next 30 Days</option>
+      <option value="Last_60_Days">Last 60 Days</option>
+      <option value="Next_60_Days">Next 60 Days</option>
+      <option value="Last_90_Days">Last 90 Days</option>
+      <option value="Next_90_Days">Next 90 Days</option>
+      <option value="1_Quarter">1 Quarter</option>
+      <option value="2_Quarter">2 Quarter</option>
+      <option value="3_Quarter">3 Quarter</option>
+      <option value="4_Quarter">4 Quarter</option>
+      <option value="Last_Quarter">Last Quarter</option>
+      <option value="Current_Quarter">Current Quarter</option>
+      <option value="Next_Quarter">Next Quarter</option>
+      <option value="Current_Year">Current Year</option>
+      <option value="Next_Year">Next Year</option>
+      <option value="Last_Year">Last Year</option>
+      <option value="QTD">QTD(Quarter Start Till Date)</option>
+      <option value="MTD">MTD(Month start to till date)</option>
+      <option value="YTD">YTD(Start of year to till date)</option>
+      <option value="Date_is_not_empty">Date is not empty</option>
+      <option value="Date_is_empty">Date is empty</option>
+      `;
+            conditionSelect.replaceWith(dateCondition);
+
+            // Handle custom date inputs if "Custom" is selected
+            dateCondition.addEventListener("change", function (e) {
+              const selectedCondition = e.target.value;
+              const customDateInputs =
+                newRow.querySelector("#customDateInputs");
+
+              if (selectedCondition === "Custom") {
+                if (!customDateInputs) {
+                  const customInputs = document.createElement("div");
+                  customInputs.id = "customDateInputs";
+                  customInputs.innerHTML = `
+          <label for="${
+            criteria.key
+          }startDate" class="custom-date-input">Start Date:</label>
+          <input type="${
+            criteria.operation === "date" ? "date" : "datetime-local"
+          }" class="custom-date-input" id="${criteria.key}startDate" />
+          <label for="${
+            criteria.key
+          }endDate" class="custom-date-input">End Date:</label>
+          <input type="${
+            criteria.operation === "date" ? "date" : "datetime-local"
+          }" class="custom-date-input" id="${criteria.key}endDate" />
+        `;
+                  newRow.appendChild(customInputs);
+                }
+              } else if (customDateInputs) {
+                customDateInputs.remove();
+              }
+            });
+          } else {
+            // Set condition and value for non-date fields
+            conditionSelect.value = criteria.operation;
+            valueInput.value = criteria.value;
+          }
+
+          // Set logic operator
+          const logicOperatorDropdown = document.createElement("select");
+          logicOperatorDropdown.classList.add("logic-operator-dropdown");
+          const andOption = document.createElement("option");
+          andOption.value = "AND";
+          andOption.textContent = "AND";
+          const orOption = document.createElement("option");
+          orOption.value = "OR";
+          orOption.textContent = "OR";
+          if (index > 0) {
+            searchCriteriaList.operations[index - 1] === "AND"
+              ? (andOption.selected = true)
+              : (orOption.selected = true);
+          }
+          logicOperatorDropdown.appendChild(andOption);
+          logicOperatorDropdown.appendChild(orOption);
+          newRow.appendChild(logicOperatorDropdown);
+
+          // Add remove button
+          const removeButton = document.createElement("button");
+          removeButton.textContent = "Remove";
+          removeButton.classList.add("remove-row-button");
+          removeButton.addEventListener("click", function () {
+            newRow.remove();
+          });
+          newRow.appendChild(removeButton);
+
+          advancedForm.appendChild(newRow);
+        });
+      }
+
+      function getAdvancedSearchFormRows() {
+        const rows = document.querySelectorAll(".mainAdvancedRow");
+        const conjunctions = [];
+        const searchCriteria = [];
+        rows.forEach((row, index) => {
+          const key = row.querySelector(".fieldType").value;
+          let operation = row.querySelector(".conditionSelect").value;
+          let value = row.querySelector(".valueInput").value;
+
+          if (dateFields.includes(key) || dateTimeFields.includes(key)) {
+            const dateCondition = row.querySelector(".dateCondition").value;
+            if (dateCondition === "Custom") {
+              value = JSON.stringify({
+                startDate:
+                  row
+                    .querySelector("#customDateInputs")
+                    .querySelector(`#${key}startDate`).value +
+                  (dateFields.includes(key) ? "T00:00" : ""),
+                endDate:
+                  row
+                    .querySelector("#customDateInputs")
+                    .querySelector(`#${key}endDate`).value +
+                  (dateFields.includes(key) ? "T23:59" : ""),
+              });
+            } else {
+              value = dateCondition;
+            }
+            operation = dateFields.includes(key) ? "date" : "dateTime";
+          }
+
+          if (key && operation && value) {
+            searchCriteria.push({ key, operation, value });
+          } else if (
+            (operation === "isEmpty" ||
+              operation === "isNotEmpty" ||
+              operation === "isCurrentUser" ||
+              operation === "isNotCurrentUser") &&
+            key &&
+            operation
+          ) {
+            searchCriteria.push({ key, operation });
+          }
+
+          if (index > 0) {
+            const conjunction = row.querySelector(
+              ".logic-operator-dropdown"
+            ).value;
+            if (conjunction) {
+              conjunctions.push(conjunction);
+            }
+          }
+        });
+
+        return {
+          criteriaList: searchCriteria,
+          operations: conjunctions,
+        };
+      }
+      function editTemplate() {
+        const addTemplateDiv = document.getElementById("addTemplateDiv");
+        if (addTemplateDiv) {
+          addTemplateDiv.style.display = "block";
+          //closeSearch();
+          const templateDropdown = document.getElementById("templateDropdown");
+          if (templateDropdown) {
+            const selectedTemplateId = templateDropdown.value;
+            console.log("Selected Template ID:", selectedTemplateId);
+
+            // Fetch selected fields for editing
+            fetch("/api/template/" + selectedTemplateId)
+              .then((response) => {
+                if (!response.ok) {
+                  throw new Error("Network response was not ok");
+                }
+                return response.json();
+              })
+              .then((response) => {
+                const templateName =
+                  addTemplateDiv.querySelector("#templateName");
+                if (templateName) {
+                  templateName.value = response.name;
+                }
+                const templateVisibility = addTemplateDiv.querySelector(
+                  "#templateVisibility"
+                );
+                if (templateVisibility) {
+                  templateVisibility.checked = response.privateTemplate;
+                }
+                const selectedWebFields = JSON.parse(response.webFields);
+                const selectedMobileFields = JSON.parse(response.mobileFields);
+                const searchCriteriaList = JSON.parse(
+                  response.searchCriteriaList
+                );
+                // showAdvancedSearch(searchCriteriaList);
+                // Filter out selected fields
+                const remainingWebFields = allFields.filter(
+                  (field) =>
+                    !selectedWebFields.some(
+                      (selectedField) => selectedField.fieldId === field.value
+                    )
+                );
+
+                const remainingMobileFields = allFields.filter(
+                  (field) =>
+                    !selectedMobileFields.some(
+                      (selectedField) => selectedField.fieldId === field.value
+                    )
+                );
+
+                // Render remaining fields in webFields and mobileFields
+                const webFields = document.getElementById("webFields");
+                const mobileFields = document.getElementById("mobileFields");
+                const saveButton =
+                  document.getElementById("saveTemplateButton");
+                if (saveButton) {
+                  saveButton.setAttribute("data-mode", "edit");
+                }
+                if (webFields && mobileFields) {
+                  webFields.innerHTML = "";
+                  mobileFields.innerHTML = "";
+
+                  remainingWebFields.forEach((field) => {
+                    const row = document.createElement("tr");
+                    row.innerHTML = `
+                                                          <td style="padding: 5px;"><input type="checkbox" value="${field.value}" /></td>
+                                                          <td style="padding: 5px;">${field.label}</td>
+                                                  `;
+                    webFields.appendChild(row);
+                  });
+
+                  remainingMobileFields.forEach((field) => {
+                    const row = document.createElement("tr");
+                    row.innerHTML = `
+                                                              <td style="padding: 5px;"><input type="checkbox" value="${field.value}" /></td>
+                                                              <td style="padding: 5px;">${field.label}</td>
+                                                      `;
+                    mobileFields.appendChild(row.cloneNode(true));
+                  });
+                }
+
+                // Render selected fields in webSelectedFields and mobileSelectedFields
+                const webSelectedFields =
+                  document.getElementById("webSelectedFields");
+                const mobileSelectedFields = document.getElementById(
+                  "mobileSelectedFields"
+                );
+
+                if (webSelectedFields && mobileSelectedFields) {
+                  webSelectedFields.innerHTML = "";
+                  mobileSelectedFields.innerHTML = "";
+
+                  selectedWebFields.forEach((field) => {
+                    const row = document.createElement("tr");
+                    row.innerHTML = `
+                                          <td style="padding: 5px;"><input type="checkbox" value="${
+                                            field.fieldId
+                                          }" /></td>
+                                          <td style="padding: 5px;">${
+                                            field.fieldName
+                                          }</td>
+                                          <td style="padding: 5px;">
+                                                  <select class="sort-dropdown">
+                                                          <option value="ASC" ${
+                                                            field.sortOrder ===
+                                                            "ASC"
+                                                              ? "selected"
+                                                              : ""
+                                                          }>ASC</option>
+                                                          <option value="DESC" ${
+                                                            field.sortOrder ===
+                                                            "DESC"
+                                                              ? "selected"
+                                                              : ""
+                                                          }>DESC</option>
+                                                  </select>
+                                          </td>
+                                  `;
+                    webSelectedFields.appendChild(row);
+                  });
+
+                  selectedMobileFields.forEach((field) => {
+                    const row = document.createElement("tr");
+                    row.innerHTML = `
+                                          <td style="padding: 5px;"><input type="checkbox" value="${
+                                            field.fieldId
+                                          }" /></td>
+                                          <td style="padding: 5px;">${
+                                            field.fieldName
+                                          }</td>
+                                          <td style="padding: 5px;">
+                                                  <select class="sort-dropdown">
+                                                          <option value="ASC" ${
+                                                            field.sortOrder ===
+                                                            "ASC"
+                                                              ? "selected"
+                                                              : ""
+                                                          }>ASC</option>
+                                                          <option value="DESC" ${
+                                                            field.sortOrder ===
+                                                            "DESC"
+                                                              ? "selected"
+                                                              : ""
+                                                          }>DESC</option>
+                                                  </select>
+                                          </td>
+                                  `;
+                    mobileSelectedFields.appendChild(row);
+                  });
+                }
+              })
+              .catch((error) => {
+                console.error("Error fetching edit fields:", error);
+              });
+          } else {
+            console.error("Template dropdown not found in the DOM");
+          }
+        } else {
+          console.error("Add Template Div not found in the DOM");
+        }
+      }
+
+      function closeTemplateDialog() {
+        const addTemplateDiv = document.getElementById("addTemplateDiv");
+        if (addTemplateDiv) {
+          addTemplateDiv.style.display = "none";
+          document.querySelector("#mainSearchForm").style.display = "none";
+        } else {
+          console.error("Add Template Div not found in the DOM");
+        }
+      }
+
+      function copyTemplate() {
+        const addTemplateDiv = document.getElementById("addTemplateDiv");
+        if (addTemplateDiv) {
+          addTemplateDiv.style.display = "block";
+          //closeSearch();
+          const templateDropdown = document.getElementById("templateDropdown");
+          if (templateDropdown) {
+            const selectedTemplateId = templateDropdown.value;
+            console.log("Selected Template ID:", selectedTemplateId);
+
+            // Fetch selected fields for editing
+            fetch("/api/template/" + selectedTemplateId)
+              .then((response) => {
+                if (!response.ok) {
+                  throw new Error("Network response was not ok");
+                }
+                return response.json();
+              })
+              .then((response) => {
+                const templateName =
+                  addTemplateDiv.querySelector("#templateName");
+                if (templateName) {
+                  templateName.value = "";
+                }
+
+                const templateVisibility = addTemplateDiv.querySelector(
+                  "#templateVisibility"
+                );
+                if (templateVisibility) {
+                  templateVisibility.checked = response.privateTemplate;
+                }
+                const selectedWebFields = JSON.parse(response.webFields);
+                const selectedMobileFields = JSON.parse(response.mobileFields);
+
+                // Filter out selected fields
+                const remainingWebFields = allFields.filter(
+                  (field) =>
+                    !selectedWebFields.some(
+                      (selectedField) => selectedField.fieldId === field.value
+                    )
+                );
+
+                const remainingMobileFields = allFields.filter(
+                  (field) =>
+                    !selectedMobileFields.some(
+                      (selectedField) => selectedField.fieldId === field.value
+                    )
+                );
+                const saveButton =
+                  document.getElementById("saveTemplateButton");
+                if (saveButton) {
+                  saveButton.setAttribute("data-mode", "save");
+                }
+                // Render remaining fields in webFields and mobileFields
+                const webFields = document.getElementById("webFields");
+                const mobileFields = document.getElementById("mobileFields");
+
+                if (webFields && mobileFields) {
+                  webFields.innerHTML = "";
+                  mobileFields.innerHTML = "";
+
+                  remainingWebFields.forEach((field) => {
+                    const row = document.createElement("tr");
+                    row.innerHTML = `
+                                                          <td style="padding: 5px;"><input type="checkbox" value="${field.value}" /></td>
+                                                          <td style="padding: 5px;">${field.label}</td>
+                                                  `;
+                    webFields.appendChild(row);
+                  });
+
+                  remainingMobileFields.forEach((field) => {
+                    const row = document.createElement("tr");
+                    row.innerHTML = `
+                                                              <td style="padding: 5px;"><input type="checkbox" value="${field.value}" /></td>
+                                                              <td style="padding: 5px;">${field.label}</td>
+                                                      `;
+                    mobileFields.appendChild(row.cloneNode(true));
+                  });
+                }
+
+                // Render selected fields in webSelectedFields and mobileSelectedFields
+                const webSelectedFields =
+                  document.getElementById("webSelectedFields");
+                const mobileSelectedFields = document.getElementById(
+                  "mobileSelectedFields"
+                );
+
+                if (webSelectedFields && mobileSelectedFields) {
+                  webSelectedFields.innerHTML = "";
+                  mobileSelectedFields.innerHTML = "";
+
+                  selectedWebFields.forEach((field) => {
+                    const row = document.createElement("tr");
+                    row.innerHTML = `
+                                          <td style="padding: 5px;"><input type="checkbox" value="${
+                                            field.fieldId
+                                          }" /></td>
+                                          <td style="padding: 5px;">${
+                                            field.fieldName
+                                          }</td>
+                                          <td style="padding: 5px;">
+                                                  <select class="sort-dropdown" style="appearance: none; -moz-appearance: none; -webkit-appearance: none;">
+                                                          <option value="ASC" ${
+                                                            field.sortOrder ===
+                                                            "ASC"
+                                                              ? "selected"
+                                                              : ""
+                                                          }>ASC</option>
+                                                          <option value="DESC" ${
+                                                            field.sortOrder ===
+                                                            "DESC"
+                                                              ? "selected"
+                                                              : ""
+                                                          }>DESC</option>
+                                                  </select>
+                                          </td>
+                                  `;
+                    webSelectedFields.appendChild(row);
+                  });
+
+                  selectedMobileFields.forEach((field) => {
+                    const row = document.createElement("tr");
+                    row.innerHTML = `
+                                          <td style="padding: 5px;"><input type="checkbox" value="${
+                                            field.fieldId
+                                          }" /></td>
+                                          <td style="padding: 5px;">${
+                                            field.fieldName
+                                          }</td>
+                                          <td style="padding: 5px;">
+                                                  <select class="sort-dropdown" style="appearance: none; -moz-appearance: none; -webkit-appearance: none;">
+                                                          <option value="ASC" ${
+                                                            field.sortOrder ===
+                                                            "ASC"
+                                                              ? "selected"
+                                                              : ""
+                                                          }>ASC</option>
+                                                          <option value="DESC" ${
+                                                            field.sortOrder ===
+                                                            "DESC"
+                                                              ? "selected"
+                                                              : ""
+                                                          }>DESC</option>
+                                                  </select>
+                                          </td>
+                                  `;
+                    mobileSelectedFields.appendChild(row);
+                  });
+                }
+              })
+              .catch((error) => {
+                console.error("Error fetching edit fields:", error);
+              });
+          } else {
+            console.error("Template dropdown not found in the DOM");
+          }
+        } else {
+          console.error("Add Template Div not found in the DOM");
+        }
+      }
+
+      function deleteTemplate() {
+        const templateDropdown = document.getElementById("templateDropdown");
+        if (templateDropdown) {
+          const selectedTemplateId = templateDropdown.value;
+          console.log("Selected Template ID:", selectedTemplateId);
+
+          fetch(`/api/template/delete/${selectedTemplateId}`, {
+            method: "DELETE",
+          })
+            .then((response) => {
+              if (!response.ok) {
+                throw new Error("Network response was not ok");
+              }
+              return response.text();
+            })
+            .then((data) => {
+              alert("Template deleted successfully!");
+              location.reload();
+            })
+            .catch((error) => {
+              console.error("Error deleting template:", error);
+              alert("Error deleting template. Please try again.");
+            });
+        } else {
+          console.error("Template dropdown not found in the DOM");
+        }
+      }
+
+      function moveFieldUp(value) {
+        const tableBody = document.getElementById(value);
+        if (!tableBody) {
+          console.error("Table body not found in the DOM");
+          return;
+        }
+
+        const selectedRows = Array.from(
+          tableBody.querySelectorAll("tr input[type='checkbox']:checked")
+        ).map((checkbox) => checkbox.closest("tr"));
+
+        selectedRows.forEach((row) => {
+          const previousRow = row.previousElementSibling;
+          if (previousRow) {
+            tableBody.insertBefore(row, previousRow);
+          }
+        });
+      }
+
+      function moveFieldDown(value) {
+        const tableBody = document.getElementById(value);
+        if (!tableBody) {
+          console.error("Table body not found in the DOM");
+          return;
+        }
+
+        const selectedRows = Array.from(
+          tableBody.querySelectorAll("tr input[type='checkbox']:checked")
+        ).map((checkbox) => checkbox.closest("tr"));
+
+        selectedRows.reverse().forEach((row) => {
+          const nextRow = row.nextElementSibling;
+          if (nextRow) {
+            tableBody.insertBefore(nextRow, row);
+          }
+        });
+      }
+
+      function toggleSearch() {
+        // Toggle visibility of the search form on button click
+        closeTemplateDialog();
+        const searchForm = document.getElementById("mainSearchForm");
+        if (
+          searchForm.style.display === "" ||
+          searchForm.style.display === "none"
+        ) {
+          searchForm.style.display = "block";
+          const basicForm = document.getElementById("basicForm");
+          const advancedForm = document.getElementById("advancedForm");
+          const basicBtn = document.getElementById("basicBtn");
+          const advancedBtn = document.getElementById("advancedBtn");
+
+          if (basicForm) basicForm.style.display = "block";
+          if (advancedForm) advancedForm.style.display = "none";
+          if (basicBtn) basicBtn.style.display = "block";
+          if (advancedBtn) advancedBtn.style.display = "block";
+          //   document.querySelector('#basicBtn').classList.remove("hidden");
+        } else {
+          searchForm.style.display = "none";
+        }
+      }
+
+      function showForm(formName) {
+        const basicForm = document.getElementById("basicForm");
+        const advancedForm = document.getElementById("advancedForm");
+        const basicBtn = document.getElementById("basicBtn");
+        const advancedBtn = document.getElementById("advancedBtn");
+        if (formName === "basic") {
+          basicForm.style.display = "block";
+          basicBtn.classList.add("activeTab");
+          advancedForm.style.display = "none";
+          advancedBtn.classList.remove("activeTab");
+        } else if (formName === "advanced") {
+          basicForm.style.display = "none";
+          basicBtn.classList.remove("activeTab");
+          advancedForm.style.display = "block";
+          advancedBtn.classList.add("activeTab");
+        }
+      }
+
+      function addRow() {
+        const mainAdvancedRow = document.getElementById("mainAdvancedRow");
+        if (mainAdvancedRow) {
+          const newRow = mainAdvancedRow.cloneNode(true);
+          newRow.id = ""; // Clear the ID to avoid duplicates
+          const lastDropdown = newRow.querySelector(
+            ".logic-operator-dropdown-hidden"
+          );
+          if (lastDropdown) {
+            lastDropdown.remove();
+          }
+          const dropdown = document.createElement("select");
+          dropdown.classList.add("logic-operator-dropdown");
+          const andOption = document.createElement("option");
+          andOption.value = "AND";
+          andOption.textContent = "AND";
+          const orOption = document.createElement("option");
+          orOption.value = "OR";
+          orOption.textContent = "OR";
+
+          const mainMatchOptions = document.querySelector(
+            'input[name="match"]'
+          );
+          if (mainMatchOptions && mainMatchOptions.checked) {
+            andOption.selected = true;
+          } else {
+            orOption.selected = true;
+          }
+          dropdown.appendChild(andOption);
+          dropdown.appendChild(orOption);
+          newRow.insertBefore(dropdown, newRow.firstChild);
+          const fewerButton = document.querySelector("#fewerButton");
+          if (fewerButton) {
+            fewerButton.style.display = "block";
+          }
+          newRow.style["margin-top"] = "10px";
+          handleDateFieldChange(newRow.querySelector(".fieldType"));
+          mainAdvancedRow.parentNode.appendChild(newRow);
+        }
+      }
+
+      function removeRow() {
+        const mainAdvancedRow = document.getElementById("mainAdvancedRow");
+        const rows =
+          mainAdvancedRow.parentNode.querySelectorAll(".mainAdvancedRow");
+        if (rows.length > 1) {
+          rows[rows.length - 1].remove();
+          if (rows.length == 2) {
+            const fewerButton = document.querySelector("#fewerButton");
+            if (fewerButton) {
+              fewerButton.style.display = "none";
+            }
+          }
+        } else {
+          alert("At least one row should be present.");
+        }
+      }
+
+      function updateOperators(value) {
+        const rows = document.querySelectorAll(".mainAdvancedRow");
+        rows.forEach((row) => {
+          const logicOperatorDropdown = row.querySelector(
+            ".logic-operator-dropdown"
+          );
+          if (logicOperatorDropdown) {
+            logicOperatorDropdown.value = value;
+          }
+        });
+      }
+        document.addEventListener('DOMContentLoaded', () => {
+            // Get references to the main content views
+            const connectAccountView = document.getElementById('connectAccountView');
+            const mapFieldView = document.getElementById('mapFieldView');
+            const createMappingForm = document.getElementById('createMappingForm');
+            const viewLogView = document.getElementById('viewLogView'); // New View Log element
+
+            // Get references to the buttons
+            const connectAccountTab = document.getElementById('connectAccountTab');
+            const mapFieldTab = document.getElementById('mapFieldTab');
+            const viewLogTab = document.getElementById('viewLogTab');
+            const createMappingBtn = document.getElementById('createMappingBtn');
+            const cancelMappingBtn = document.getElementById('cancelMappingBtn');
+            const connectFacebookBtn = document.getElementById('connectFacebookBtn'); // Get the new button by its ID
+            const connectedAccountsList = document.getElementById('connectedAccountsList');
+            const saveMappingBtn = document.getElementById('saveMappingBtn'); // New save button
+
+            // Get references to the new dropdowns
+            const mapperNameInput = document.getElementById('mapperName');
+            const fbAccountSelect = document.getElementById('fbAccount');
+            const selectPageSelect = document.getElementById('selectPage');
+            const selectFbFormSelect = document.getElementById('selectFbForm');
+            const fieldMappingsTableBody = document.getElementById('fieldMappingsTableBody');
+            const facebookMappingList = document.getElementById('facebookMappingList'); // For Map Field table
+
+
+            let allFacebookAccounts = []; // To store the fetched Facebook accounts
+            let allFacebookPages = []; // To store the fetched Facebook pages
+
+
+            // Event listener for "Connect Facebook Account" button
+            if (connectFacebookBtn) {
+                connectFacebookBtn.addEventListener('click', async () => {
+                  const fbAuthLink = document.createElement('a');
+                  fbAuthLink.href = '/api/auth/facebook-login';
+                  fbAuthLink.target = '_blank'; // Open in a new tab
+                  fbAuthLink.click();
+                });
+            }
+
+            if(connectedAccountsList){
+              // Fetch Facebook data and populate the connected accounts list
+              const fetchConnectedFacebookAccounts = async () => {
+                try {
+                  const response = await fetch('/api/getFacebookData');
+                  if (!response.ok) {
+                    throw new Error('Failed to fetch Facebook data');
+                  }
+                  const facebookData = await response.json();
+                  allFacebookAccounts = facebookData; // Store fetched accounts
+
+                  // Clear existing rows
+                  connectedAccountsList.innerHTML = '';
+
+                  // Populate the table with fetched data
+                  facebookData.forEach((account, index) => {
+                    const row = document.createElement('tr');
+                    row.classList.add('border-b', 'border-gray-200', 'hover:bg-gray-50');
+
+                    row.innerHTML = `
+                      <td class="py-3 px-6">${index + 1}</td>
+                      <td class="py-3 px-6">${account.username}</td>
+                      <td class="py-3 px-6">Connected</td>
+                      <td class="py-3 px-6">
+                        <button id="remove-${account.id}" class="text-[green] hover:text-green-700">remove</button>
+                      </td>
+                    `;
+
+                    connectedAccountsList.appendChild(row);
+
+                    // Add event listener to the remove button
+                    const removeButton = document.getElementById(`remove-${account.id}`);
+                    if(removeButton) {
+                      removeButton.addEventListener('click', () => {
+                        console.log(`Remove account with ID: ${account.id}`);
+                        // Add logic to handle account removal
+                      });
+                    }
+                  });
+                } catch (error) {
+                  console.error('Error fetching Facebook data:', error);
+                }
+              };
+
+              // Call the function to fetch and display data
+              fetchConnectedFacebookAccounts();
+            }
+
+            /**
+             * Hides all content views.
+             */
+            const hideAllViews = () => {
+                connectAccountView.classList.add('hidden');
+                mapFieldView.classList.add('hidden');
+                createMappingForm.classList.add('hidden');
+                viewLogView.classList.add('hidden'); // Hide the new view log view as well
+            };
+
+            /**
+             * Activates the selected tab and displays its corresponding view.
+             * @param {HTMLElement} tabToActivate - The tab button to activate.
+             * @param {HTMLElement} viewToShow - The content view to display.
+             */
+            const activateTabAndShowView = (tabToActivate, viewToShow) => {
+                // Remove 'active' class from all tab buttons
+                const tabButtons = document.querySelectorAll('.tab-button');
+                tabButtons.forEach(btn => btn.classList.remove('active'));
+
+                // Add 'active' class to the clicked tab
+                tabToActivate.classList.add('active');
+
+                // Hide all views and then show the selected view
+                hideAllViews();
+                viewToShow.classList.remove('hidden');
+            };
+
+            // Function to populate the Facebook Account dropdown
+            const populateFacebookAccounts = () => {
+                fbAccountSelect.innerHTML = '<option value="">-- Select Facebook Account --</option>';
+                allFacebookAccounts.forEach(account => {
+                    const option = document.createElement('option');
+                    option.value = account.accessToken;
+                    option.setAttribute('data-account-id', account.id); // Store account ID
+                    option.textContent = account.username;
+                    fbAccountSelect.appendChild(option);
+                });
+                selectPageSelect.disabled = true;
+                selectFbFormSelect.disabled = true;
+                selectPageSelect.innerHTML = '<option value="">-- Select Page --</option>';
+                selectFbFormSelect.innerHTML = '<option value="">-- Select FB Form --</option>';
+            };
+
+            // Function to fetch and populate pages based on selected account
+            const fetchAndPopulatePages = async (accessToken) => {
+                selectPageSelect.innerHTML = '<option value="">-- Select Page --</option>';
+                selectFbFormSelect.innerHTML = '<option value="">-- Select FB Form --</option>';
+                selectPageSelect.disabled = true;
+                selectFbFormSelect.disabled = true;
+
+                if (!accessToken) {
+                    return;
+                }
+
+                try {
+                    const response = await fetch(`/api/pages?access_token=${accessToken}`);
+                    if (!response.ok) {
+                        throw new Error('Failed to fetch Facebook pages');
+                    }
+                    const data = await response.json();
+                    allFacebookPages = data.data; // Store fetched pages
+                    data.data.forEach(page => {
+                        const option = document.createElement('option');
+                        option.value = page.access_token; // Use page access token as value
+                        option.setAttribute('data-page-id', page.id); // Store page ID for later use
+                        option.textContent = page.name;
+                        selectPageSelect.appendChild(option);
+                    });
+                    selectPageSelect.disabled = false;
+                } catch (error) {
+                    console.error('Error fetching Facebook pages:', error);
+                    // Optionally, show an error message to the user
+                }
+            };
+
+            // Function to fetch and populate forms based on selected page
+            const fetchAndPopulateForms = async (pageAccessToken, pageId) => {
+                selectFbFormSelect.innerHTML = '<option value="">-- Select FB Form --</option>';
+                selectFbFormSelect.disabled = true;
+
+                if (!pageAccessToken || !pageId) {
+                    return;
+                }
+
+                try {
+                    const response = await fetch(`/api/facebook-forms?access_token=${pageAccessToken}&page_id=${pageId}`);
+                    if (!response.ok) {
+                        throw new Error('Failed to fetch Facebook forms');
+                    }
+                    const data = await response.json();
+                    data.data.forEach(form => {
+                        const option = document.createElement('option');
+                        option.value = form.id; // Assuming form ID is the value needed
+                        option.textContent = form.name;
+                        selectFbFormSelect.appendChild(option);
+                    });
+                    selectFbFormSelect.disabled = false;
+                } catch (error) {
+                    console.error('Error fetching Facebook forms:', error);
+                    // Optionally, show an error message to the user
+                }
+            };
+
+            // Function to fetch and populate field mappings from /api/forms
+            const fetchAndPopulateFieldMappings = async () => {
+                fieldMappingsTableBody.innerHTML = ''; // Clear existing rows
+                try {
+                    const response = await fetch('/api/forms/leads'); // Use '/api/forms' as per request
+                    if (!response.ok) {
+                        throw new Error('Failed to fetch form fields');
+                    }
+                    const formData = await response.json();
+                    if (formData.groups && formData.groups.length > 0) {
+                        formData.groups.forEach(group => {
+                            group.fields.forEach(field => {
+                                const row = document.createElement('tr');
+                                row.classList.add('border-b', 'border-gray-200', 'hover:bg-gray-50');
+                                row.setAttribute('data-field-name', field.name); // Store original field name for saving
+
+                                row.innerHTML = `
+                                    <td class="py-3 px-6">${field.label}</td>
+                                    <td class="py-3 px-6">
+                                        <input type="text" class="input-field w-full facebook-field-input" value="" placeholder="Enter Facebook field name">
+                                    </td>
+                                    <td class="py-3 px-6">
+                                        <input type="text" class="input-field w-full default-value-input" placeholder="Default value">
+                                    </td>
+                                `;
+                                fieldMappingsTableBody.appendChild(row);
+                            });
+                        });
+                    } else {
+                        fieldMappingsTableBody.innerHTML = `
+                            <tr>
+                                <td colspan="3" class="py-4 px-6 text-center text-gray-500">No fields found for mapping.</td>
+                            </tr>
+                        `;
+                    }
+                } catch (error) {
+                    console.error('Error fetching field mappings:', error);
+                    fieldMappingsTableBody.innerHTML = `
+                        <tr>
+                            <td colspan="3" class="py-4 px-6 text-center text-red-500">Error loading field mappings.</td>
+                        </tr>
+                    `;
+                }
+            };
+
+            // Function to fetch and display Facebook mappings in the Map Field tab
+            const fetchAndDisplayFacebookMappings = async () => {
+                facebookMappingList.innerHTML = ''; // Clear existing rows
+                try {
+                    const response = await fetch('/api/getFacebookData');
+                    if (!response.ok) {
+                        throw new Error('Failed to fetch Facebook mappings');
+                    }
+                    const mappingsData = await response.json();
+
+                    const filteredMappings = mappingsData.filter(item => item.mapperName !== null && item.mappings !== null);
+
+                    if (filteredMappings.length > 0) {
+                        filteredMappings.forEach(mapping => {
+                            const row = document.createElement('tr');
+                            row.classList.add('border-b', 'border-gray-200', 'hover:bg-gray-50');
+                            row.innerHTML = `
+                                <td class="py-3 px-6">${mapping.mapperName}</td>
+                                <td class="py-3 px-6">
+                                    <button class="text-[green] hover:text-green-700 remove-mapping-btn" data-mapping-id="${mapping.id}">remove</button>
+                                </td>
+                            `;
+                            facebookMappingList.appendChild(row);
+                            row.querySelectorAll('.remove-mapping-btn').forEach(button => {
+                            button.addEventListener('click', async (event) => {
+                                const mappingId = event.target.dataset.mappingId;
+                                console.log(`Attempting to remove mapping with ID: ${mappingId}`);
+                                try {
+                                    const payload = {
+                                        ...mapping,
+                                        mapperName: null,
+                                        mappings: null
+                                        // Include other fields if they are required by /api/createFacebookData
+                                        // e.g., username, accessToken, pageAccessToken, formId
+                                        // For simplicity, we are only nulling out mapperName and mappings
+                                        // In a real application, you might fetch the full object first
+                                        // or pass all existing fields if they cannot be null
+                                    };
+
+                                    const response = await fetch('/api/createFacebookData', {
+                                        method: 'POST',
+                                        headers: {
+                                            'Content-Type': 'application/json',
+                                        },
+                                        body: JSON.stringify(payload),
+                                    });
+
+                                    if (!response.ok) {
+                                        const errorData = await response.json();
+                                        throw new Error(`Failed to remove mapping: ${errorData.message || response.statusText}`);
+                                    }
+
+                                    console.log('Mapping removed successfully!');
+                                    // Refresh the list after successful removal
+                                    fetchAndDisplayFacebookMappings();
+                                } catch (error) {
+                                    console.error('Error removing mapping:', error);
+                                    // Show user-friendly error message
+                                }
+                            });
+                        });
+
+                        });
+
+                        // Add event listeners to the new remove buttons
+                        
+                    } else {
+                        facebookMappingList.innerHTML = `
+                            <tr>
+                                <td colspan="2" class="py-4 px-6 text-center text-gray-500">No mappings found. Click "Create Facebook Mapping" to add one.</td>
+                            </tr>
+                        `;
+                    }
+                } catch (error) {
+                    console.error('Error fetching Facebook mappings for display:', error);
+                    facebookMappingList.innerHTML = `
+                        <tr>
+                            <td colspan="2" class="py-4 px-6 text-center text-red-500">Error loading mappings.</td>
+                        </tr>
+                    `;
+                }
+            };
+
+
+            // Event listener for "Connect Account" tab
+            connectAccountTab.addEventListener('click', () => {
+                activateTabAndShowView(connectAccountTab, connectAccountView);
+                fetchConnectedFacebookAccounts(); // Refresh connected accounts list
+            });
+
+            // Event listener for "Map Field" tab
+            mapFieldTab.addEventListener('click', () => {
+                activateTabAndShowView(mapFieldTab, mapFieldView);
+                fetchAndDisplayFacebookMappings(); // Fetch and display mappings when tab is clicked
+            });
+
+            // Event listener for "View Log" tab
+            viewLogTab.addEventListener('click', () => {
+                activateTabAndShowView(viewLogTab, viewLogView);
+                fetch("/api/template/all?pageId=facebook_lead_log")
+            .then((response) => response.json())
+            .then((data) => {
+              templates = data.templates; // Store templates in global variable
+              populateLeadFilterDropdown(templates);
+            })
+            .then(() => {
+              // Call advanced-search API
+              const selectedTemplateId =
+                document.getElementById("templateDropdown").value;
+              const selectedTemplate = templates.find(
+                (template) =>
+                  template.templateId === parseInt(selectedTemplateId)
+              );
+
+              if (selectedTemplate) {
+                const searchCriteriaList = JSON.parse(
+                  selectedTemplate.searchCriteriaList
+                    ? selectedTemplate.searchCriteriaList
+                    : '{"criteriaList": [],"operations": []}'
+                );
+                populateAdvancedFormFields();
+                populateBasicFormFields();
+                fetchRecords(
+                  currentPage,
+                  document.getElementById("recordsPerPage").value,
+                  searchCriteriaList
+                ); // Fetch and render logs
+              }
+            })
+            .catch((error) =>
+              console.error("Error fetching templates:", error)
+            );
+            });
+
+            // Event listener for "Create Facebook Mapping" button
+            createMappingBtn.addEventListener('click', () => {
+                // Hide the Map Field list view
+                mapFieldView.classList.add('hidden');
+                // Show the Create Mapping form
+                createMappingForm.classList.remove('hidden');
+                // Ensure Map Field tab remains active visually
+                mapFieldTab.classList.add('active');
+
+                // Populate the Facebook accounts dropdown when the form is shown
+                populateFacebookAccounts();
+                // Populate the field mappings table
+                fetchAndPopulateFieldMappings();
+            });
+
+            // Event listener for the "Cancel" button in the form
+            cancelMappingBtn.addEventListener('click', () => {
+                // Hide the Create Mapping form
+                createMappingForm.classList.add('hidden');
+                // Show the Map Field list view
+                mapFieldView.classList.remove('hidden');
+                // Re-activate Map Field tab visually
+                mapFieldTab.classList.add('active');
+                connectAccountTab.classList.remove('active');
+                viewLogTab.classList.remove('active');
+            });
+
+            // Event listener for Facebook Account dropdown change
+            fbAccountSelect.addEventListener('change', (event) => {
+                const selectedAccessToken = event.target.value;
+                fetchAndPopulatePages(selectedAccessToken);
+            });
+
+            // Event listener for Select Page dropdown change
+            selectPageSelect.addEventListener('change', (event) => {
+                const selectedPageAccessToken = event.target.value;
+                const selectedPageOption = selectPageSelect.options[selectPageSelect.selectedIndex];
+                const selectedPageId = selectedPageOption.getAttribute('data-page-id');
+                fetchAndPopulateForms(selectedPageAccessToken, selectedPageId);
+            });
+
+            // Event listener for Save button
+            saveMappingBtn.addEventListener('click', async () => {
+                const mapperName = mapperNameInput.value.trim();
+                const selectedFbAccountOption = fbAccountSelect.options[fbAccountSelect.selectedIndex];
+                const facebookAccountId = selectedFbAccountOption.getAttribute('data-account-id');
+                const facebookPageId = selectPageSelect.options[selectPageSelect.selectedIndex].getAttribute('data-page-id');
+                const facebookFormId = selectFbFormSelect.value;
+
+                if (!mapperName || !facebookAccountId || !facebookPageId || !facebookFormId) {
+                    console.error('Please fill all required fields: Mapper Name, Facebook Account, Page, and Form.');
+                    // In a real app, you'd show a user-friendly error message here.
+                    return;
+                }
+
+                const fieldMappings = [];
+                const rows = fieldMappingsTableBody.querySelectorAll('tr');
+                rows.forEach(row => {
+                    const fieldName = row.querySelector('td:first-child').getAttribute('data-field-name') || row.querySelector('td:first-child').textContent.trim();
+                    const facebookFieldInput = row.querySelector('.facebook-field-input');
+                    const defaultValueInput = row.querySelector('.default-value-input');
+
+                    fieldMappings.push({
+                        fieldName: fieldName,
+                        facebookField: facebookFieldInput ? facebookFieldInput.value : '',
+                        defaultValue: defaultValueInput ? defaultValueInput.value : ''
+                    });
+                });
+
+                const payload = {
+                    id: parseInt(facebookAccountId), // Ensure ID is a number
+                    username: selectedFbAccountOption.textContent, // Get username from selected option
+                    accessToken: selectedFbAccountOption.value, // Get accessToken from selected option
+                    pageAccessToken: selectPageSelect.value, // Use the page access token
+                    formId: facebookFormId,
+                    mapperName: mapperName,
+                    mappings: JSON.stringify(fieldMappings) // Mappings as a JSON string
+                };
+
+                console.log('Saving mapping:', payload);
+
+                try {
+                    const response = await fetch('/api/createFacebookData', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(payload),
+                    });
+
+                    if (!response.ok) {
+                        const errorData = await response.json();
+                        throw new Error(`Failed to save mapping: ${errorData.message || response.statusText}`);
+                    }
+
+                    console.log('Mapping saved successfully!');
+                    cancelMappingBtn.click(); // Simulate clicking cancel to go back to list
+                    fetchAndDisplayFacebookMappings(); // Refresh mappings list after save
+                } catch (error) {
+                    console.error('Error saving mapping:', error);
+                    // In a real app, you'd show a user-friendly error message here.
+                }
+            });
+
+
+        // Function to render basic filter fields dynamically
+        function renderBasicFilterFieldsUI() {
+          basicFiltersContainer.innerHTML = "";
+          allFields.forEach((field) => {
+            const fieldDiv = document.createElement("div");
+            fieldDiv.classList.add("flex", "flex-col");
+            fieldDiv.innerHTML = `
+              <label for="basic-${
+                field.fieldId
+              }" class="block text-gray-700 text-sm font-bold mb-2">${
+              field.fieldName
+            }</label>
+              <input type="text" id="basic-${
+                field.fieldId
+              }" class="input-field w-full" placeholder="Enter ${field.fieldName.toLowerCase()}" />
+            `;
+            basicFiltersContainer.appendChild(fieldDiv);
+          });
+        }
+
+        // Function to add a new row for advanced filters
+        function addAdvancedFilterRow() {
+          const advancedFilterRowsContainer = document.getElementById(
+            "advancedFilterRowsContainer"
+          );
+          const rowCount = advancedFilterRowsContainer.children.length;
+
+          const row = document.createElement("div");
+          row.classList.add("advanced-filter-row");
+          row.innerHTML = `
+            <div class="row-operator-container ${
+              rowCount === 0 ? "hidden" : ""
+            }">
+              <select class="input-field w-full operator-select">
+                <option value="AND">AND</option>
+                <option value="OR">OR</option>
+              </select>
+            </div>
+            <select class="input-field w-full field-select">
+              ${allFields
+                .map(
+                  (field) =>
+                    `<option value="${field.fieldId}">${field.fieldName}</option>`
+                )
+                .join("")}
+            </select>
+            <select class="input-field w-full condition-select">
+              <option value="equals">Equals</option>
+              <option value="contains">Contains</option>
+              <option value="startsWith">Starts With</option>
+              <option value="endsWith">Ends With</option>
+            </select>
+            <input type="text" class="input-field w-full value-input" placeholder="Value" />
+            <button class="remove-row-button">Remove</button>
+          `;
+          advancedFilterRowsContainer.appendChild(row);
+
+          // Add event listener for remove button
+          row
+            .querySelector(".remove-row-button")
+            .addEventListener("click", (e) => {
+              e.target.closest(".advanced-filter-row").remove();
+              // After removing, check if the first row's operator needs to be hidden
+              const firstRowOperator =
+                advancedFilterRowsContainer.querySelector(
+                  ".advanced-filter-row .row-operator-container"
+                );
+              if (firstRowOperator) {
+                firstRowOperator.classList.add("hidden");
+              }
+            });
+
+          // Show operator for subsequent rows if this is not the first row and there's more than one row now
+          if (rowCount > 0) {
+            const firstRowOperator = advancedFilterRowsContainer.querySelector(
+              ".advanced-filter-row:first-child .row-operator-container"
+            );
+            if (
+              firstRowOperator &&
+              firstRowOperator.classList.contains("hidden") &&
+              advancedFilterRowsContainer.children.length > 1
+            ) {
+              firstRowOperator.classList.remove("hidden");
+            }
+          }
+        }
+
+        // Function to toggle match type (AND/OR) display
+        function toggleMatchType(selectedRadio) {
+          const rows = document.querySelectorAll(".advanced-filter-row");
+          rows.forEach((row, index) => {
+            const operatorContainer = row.querySelector(
+              ".row-operator-container"
+            );
+            if (operatorContainer) {
+              if (index === 0) {
+                operatorContainer.classList.add("hidden"); // Always hide for the first row
+              } else {
+                operatorContainer.classList.remove("hidden");
+                operatorContainer.querySelector(".operator-select").value =
+                  selectedRadio.value;
+              }
+            }
+          });
+        }
+
+       
+
+            // Set initial view to "Connect Account" on page load
+            activateTabAndShowView(connectAccountTab, connectAccountView);
+            // Initial fetch of connected accounts on page load for the 'Connect Account' tab
+            fetchConnectedFacebookAccounts();
+        });
+    </script>
+</body>
+</html>
